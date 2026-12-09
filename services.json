@@ -2,7 +2,7 @@
   "_note": "Single price list for book.html and the booking API. Keep in sync with services.html.",
   "packages": [
     { "id": "safety-check", "name": "Safety Check", "price": 20, "blurb": "Wash, air, safety inspection, bolt torque, chain lube." },
-    { "id": "tune-up", "name": "The Tune-Up", "price": 90, "blurb": "Safety Check + gear indexing, brake service, wheel true." },
+    { "id": "tune-up", "name": "The Tune-Up", "price": 100, "blurb": "Safety Check + gear indexing, brake service, wheel true." },
     { "id": "overhaul", "name": "Tune Up - Overhaul", "price": 150, "blurb": "Tune-Up + bearings, headset, BB, new shift & brake cables." },
     { "id": "dream-build", "name": "Dream Build", "price": null, "blurb": "Custom build consultation. Quoted after we talk through your build." }
   ],
