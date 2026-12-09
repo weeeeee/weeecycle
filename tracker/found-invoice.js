@@ -625,10 +625,11 @@ async function openFoundModal(initialBanner = null) {
                     </div>
                     <div class="fi-field fi-final-price">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <label for="fi-total" style="color:var(--accent);">Final Price Charged ($)</label>
+                            <label for="fi-total" style="color:var(--accent);">Final Price / Override Total ($)</label>
                             <button type="button" id="fi-auto-total" class="btn" style="padding:0.1rem 0.4rem;font-size:0.68rem;margin-bottom:0.2rem;" title="Recalculate from Subtotal + Tax - Discount">Auto</button>
                         </div>
-                        <input id="fi-total" type="number" step="0.01" min="0" value="0.00" required>
+                        <input id="fi-total" type="number" step="0.01" min="0" value="0.00" required title="Type the exact final price charged in Found">
+                        <div style="font-size:0.7rem;color:var(--text-muted);margin-top:0.25rem;">Type any amount here to override the calculated total.</div>
                     </div>
                 </div>
 
@@ -727,18 +728,35 @@ async function openFoundModal(initialBanner = null) {
 }
 
 function injectBookkeepingButton() {
+    // 1. Inject in Bookkeeping & Reconciliation sub-tab bar
     const buttons = Array.from(document.querySelectorAll('button.nav-tab'));
     const expensesBtn = buttons.find((b) => b.textContent.includes('Workshop Expenses'));
-    if (!expensesBtn || !expensesBtn.parentElement) return;
-    if (expensesBtn.parentElement.querySelector('#found-invoices-tab-btn')) return;
+    if (expensesBtn && expensesBtn.parentElement && !expensesBtn.parentElement.querySelector('#found-invoices-tab-btn')) {
+        const btn = document.createElement('button');
+        btn.id = 'found-invoices-tab-btn';
+        btn.type = 'button';
+        btn.className = 'btn nav-tab';
+        btn.textContent = '📥 Found Invoices';
+        btn.addEventListener('click', () => openFoundModal());
+        expensesBtn.parentElement.appendChild(btn);
+    }
 
-    const btn = document.createElement('button');
-    btn.id = 'found-invoices-tab-btn';
-    btn.type = 'button';
-    btn.className = 'btn nav-tab';
-    btn.textContent = '📥 Found Invoices';
-    btn.addEventListener('click', () => openFoundModal());
-    expensesBtn.parentElement.appendChild(btn);
+    // 2. Inject in Quotes & Invoices header action bar next to "+ Create New"
+    const invoicesArea = document.querySelector('.invoices-area');
+    if (invoicesArea && !invoicesArea.querySelector('#found-invoices-qi-btn')) {
+        const createBtn = Array.from(invoicesArea.querySelectorAll('button')).find((b) =>
+            b.textContent.includes('+ Create New')
+        );
+        if (createBtn && createBtn.parentElement) {
+            const btn = document.createElement('button');
+            btn.id = 'found-invoices-qi-btn';
+            btn.type = 'button';
+            btn.className = 'btn';
+            btn.textContent = '📥 Record Found Invoice';
+            btn.addEventListener('click', () => openFoundModal());
+            createBtn.parentElement.insertBefore(btn, createBtn);
+        }
+    }
 }
 
 function handleReopenOnLoad() {
