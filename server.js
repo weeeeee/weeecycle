@@ -211,11 +211,38 @@ try {
         ).all();
         if (missingTire.length) {
             const insertTire = workshopDb.prepare(
-                `INSERT INTO components (buildId,type,name,imageUrls,price,description,notes,sourceUrl,status) VALUES (?,'tire','','[]','','','','','planned')`
+                `INSERT INTO components (buildId,type,name,imageUrls,price,description,notes,sourceUrl,status) VALUES (?,'tire','Stock / Existing','[]','0.00','','','','installed')`
             );
             workshopDb.transaction(() => { for (const b of missingTire) insertTire.run(b.id); })();
             console.log(`Added Tire component to ${missingTire.length} existing build(s).`);
         }
+        const missingTube = workshopDb.prepare(
+            `SELECT id FROM builds WHERE id NOT IN (SELECT buildId FROM components WHERE type='innerTube')`
+        ).all();
+        if (missingTube.length) {
+            const insertTube = workshopDb.prepare(
+                `INSERT INTO components (buildId,type,name,imageUrls,price,description,notes,sourceUrl,status) VALUES (?,'innerTube','Stock / Existing','[]','0.00','','','','installed')`
+            );
+            workshopDb.transaction(() => { for (const b of missingTube) insertTube.run(b.id); })();
+            console.log(`Added Inner Tube component to ${missingTube.length} existing build(s).`);
+        }
+        const missingPedals = workshopDb.prepare(
+            `SELECT id FROM builds WHERE id NOT IN (SELECT buildId FROM components WHERE type='pedals')`
+        ).all();
+        if (missingPedals.length) {
+            const insertPedals = workshopDb.prepare(
+                `INSERT INTO components (buildId,type,name,imageUrls,price,description,notes,sourceUrl,status) VALUES (?,'pedals','Stock / Existing','[]','0.00','','','','installed')`
+            );
+            workshopDb.transaction(() => { for (const b of missingPedals) insertPedals.run(b.id); })();
+            console.log(`Added Pedals component to ${missingPedals.length} existing build(s).`);
+        }
+        workshopDb.prepare(
+            `UPDATE components
+             SET status='installed',
+                 name=CASE WHEN name IS NULL OR TRIM(name)='' THEN 'Stock / Existing' ELSE name END,
+                 price=CASE WHEN price IS NULL OR price='' THEN '0.00' ELSE price END
+             WHERE status='planned' OR (status='installed' AND (name IS NULL OR TRIM(name)=''))`
+        ).run();
     } catch (err) { console.error('Tire backfill failed:', err.message); }
 
     console.log('SQLite workshop database connected.');
@@ -880,7 +907,7 @@ app.get('/api/work-orders/:id/pdf', requireMechanicAuth, async (req, res) => {
 
 // ─── Builds, Components, Orders, Extras, Geometry ─────────────────────────────
 
-const BUILD_COMPONENT_TYPES = ['frame','wheelset','bottomBracket','crank','frontDerailleur','rearDerailleur','levers','cassette','chain','seat','seatPost','headset','stem','fork','handlebars','tire'];
+const BUILD_COMPONENT_TYPES = ['frame','wheelset','bottomBracket','crank','pedals','frontDerailleur','rearDerailleur','levers','cassette','chain','seat','seatPost','headset','stem','fork','handlebars','tire','innerTube'];
 
 // Helper: parse imageUrls JSON from SQLite row
 function parseImageUrls(row) {
@@ -918,8 +945,8 @@ app.post('/api/builds', requireMechanicAuth, (req, res) => {
         const components = [];
         workshopDb.transaction(() => {
             for (const type of BUILD_COMPONENT_TYPES) {
-                const ci = insertComp.run(buildId, type, '', '[]', '', '', '', '', 'planned');
-                components.push({ id: ci.lastInsertRowid, buildId, type, name: '', imageUrls: [], price: '', description: '', notes: '', sourceUrl: '', status: 'planned' });
+                const ci = insertComp.run(buildId, type, 'Stock / Existing', '[]', '0.00', '', '', '', 'installed');
+                components.push({ id: ci.lastInsertRowid, buildId, type, name: 'Stock / Existing', imageUrls: [], price: '0.00', description: '', notes: '', sourceUrl: '', status: 'installed' });
             }
         })();
 
@@ -963,9 +990,28 @@ app.post('/api/components', requireMechanicAuth, (req, res) => {
         const existing = workshopDb.prepare('SELECT * FROM components WHERE buildId=? AND type=?').get(buildId, type);
         if (existing) return res.json({ ...existing, imageUrls: parseImageUrls(existing) });
         const info = workshopDb.prepare(
-            `INSERT INTO components (buildId,type,name,imageUrls,price,description,notes,sourceUrl,status) VALUES (?,?,'','[]','','','','','planned')`
+            `INSERT INTO components (buildId,type,name,imageUrls,price,description,notes,sourceUrl,status) VALUES (?,?,'Stock / Existing','[]','0.00','','','','installed')`
         ).run(buildId, type);
-        res.json({ id: info.lastInsertRowid, buildId: parseInt(buildId), type, name: '', imageUrls: [], price: '', description: '', notes: '', sourceUrl: '', status: 'planned' });
+        res.json({ id: info.lastInsertRowid, buildId: parseInt(buildId), type, name: 'Stock / Existing', imageUrls: [], price: '0.00', description: '', notes: '', sourceUrl: '', status: 'installed' });
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// POST /api/builds/:id/complete-remaining — mark all unstarted/blank components as installed at $0.00
+app.post('/api/builds/:id/complete-remaining', requireMechanicAuth, (req, res) => {
+    const buildId = req.params.id;
+    try {
+        const build = workshopDb.prepare('SELECT id FROM builds WHERE id=?').get(buildId);
+        if (!build) return res.status(404).json({ error: 'Build not found.' });
+        const now = new Date().toISOString();
+        const info = workshopDb.prepare(
+            `UPDATE components
+             SET status='installed',
+                 name=CASE WHEN name IS NULL OR TRIM(name)='' THEN 'Stock / Existing' ELSE name END,
+                 price=CASE WHEN price IS NULL OR price='' THEN '0.00' ELSE price END
+             WHERE buildId=? AND (status='planned' OR name IS NULL OR TRIM(name)='')`
+        ).run(buildId);
+        workshopDb.prepare('UPDATE builds SET updatedAt=? WHERE id=?').run(now, buildId);
+        res.json({ success: true, updated: info.changes });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
