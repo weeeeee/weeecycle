@@ -5,10 +5,10 @@
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PXE6HLHC80"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-PXE6HLHC80');
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-PXE6HLHC80');
     </script>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -62,11 +62,21 @@
         }
     </script>
     <style>
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #050511; }
-        ::-webkit-scrollbar-thumb { background: #FF8000; border-radius: 4px; }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #050511;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #FF8000;
+            border-radius: 4px;
+        }
+
         .hero-gradient {
-            background: linear-gradient(180deg, rgba(5,5,17,0.3) 0%, rgba(5,5,17,0.8) 70%, rgba(5,5,17,1) 100%);
+            background: linear-gradient(180deg, rgba(5, 5, 17, 0.3) 0%, rgba(5, 5, 17, 0.8) 70%, rgba(5, 5, 17, 1) 100%);
         }
     </style>
     <link rel="icon" type="image/png" href="images/logo/gradient-bike.png" />
@@ -113,13 +123,16 @@
 
 </head>
 
-<body class="bg-brand-dark text-gray-200 font-body antialiased selection:bg-brand-orange selection:text-white pb-20 md:pb-0">
+<body
+    class="bg-brand-dark text-gray-200 font-body antialiased selection:bg-brand-orange selection:text-white pb-20 md:pb-0">
 
     <!-- Navigation -->
-    <nav class="fixed top-0 w-full z-50 bg-brand-dark/95 backdrop-blur border-b border-brand-orange/20 shadow-xl transition-all duration-300">
+    <nav
+        class="fixed top-0 w-full z-50 bg-brand-dark/95 backdrop-blur border-b border-brand-orange/20 shadow-xl transition-all duration-300">
         <div class="container mx-auto px-4 h-20 flex items-center justify-between">
             <a class="flex items-center group" href="#">
-                <img src="images/logo/logo-landscape.png" alt="Weeecycle.net" class="h-10 md:h-12 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,128,0,0.3)] transition transform group-hover:scale-105" />
+                <img src="images/logo/logo-landscape.png" alt="Weeecycle.net"
+                    class="h-10 md:h-12 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,128,0,0.3)] transition transform group-hover:scale-105" />
             </a>
             <div class="hidden md:flex items-center gap-8">
                 <a class="font-display text-lg text-brand-orange font-bold uppercase tracking-wide"
@@ -129,15 +142,20 @@
                 <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide"
                     href="https://weeecycle.substack.com" target="_blank" rel="noopener noreferrer">Substack</a>
                 <div class="relative group">
-                    <button class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide flex items-center gap-1.5">
-                        Your Garage <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-hover:rotate-180"></i>
+                    <button
+                        class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide flex items-center gap-1.5">
+                        Your Garage <i
+                            class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-hover:rotate-180"></i>
                     </button>
                     <div class="hidden group-hover:block absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50">
-                        <div class="bg-[#0B0B2B] border border-brand-orange/20 rounded-xl shadow-2xl overflow-hidden min-w-[210px]">
-                            <a href="tire-pressure.html" class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm border-b border-gray-800/60">
+                        <div
+                            class="bg-[#0B0B2B] border border-brand-orange/20 rounded-xl shadow-2xl overflow-hidden min-w-[210px]">
+                            <a href="tire-pressure.html"
+                                class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm border-b border-gray-800/60">
                                 <i class="fa-solid fa-gauge-high text-brand-orange/50 text-xs"></i> Tire Pressure Calc
                             </a>
-                            <a href="garage.html" class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm">
+                            <a href="garage.html"
+                                class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm">
                                 <i class="fa-solid fa-wrench text-brand-orange/50 text-xs"></i> Bike Mechanic
                             </a>
                         </div>
@@ -149,16 +167,21 @@
                     href="#contact">Contact Us</a>
                 <a class="bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider py-2 px-6 rounded transition transform hover:-translate-y-1 shadow-lg shadow-orange-900/50"
                     href="#services">Book Service</a>
-                <a class="bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold uppercase tracking-wider py-2 px-6 rounded transition transform hover:-translate-y-1 shadow-lg" href="donate.html">Donate a Bike</a>
+                <a class="bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold uppercase tracking-wider py-2 px-6 rounded transition transform hover:-translate-y-1 shadow-lg"
+                    href="donate.html">Donate a Bike</a>
                 <div class="flex items-center gap-4 border-l border-gray-700 pl-6 ml-2">
                     <a href="https://www.instagram.com/weeecycle/" target="_blank"
-                        class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-instagram text-xl"></i></a>
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-instagram text-xl"></i></a>
                     <a href="https://www.facebook.com/profile.php?id=61584485203543" target="_blank"
-                        class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-facebook text-xl"></i></a>
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-facebook text-xl"></i></a>
                     <a href="https://www.youtube.com/@weeecycle" target="_blank"
-                        class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-youtube text-xl"></i></a>
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-youtube text-xl"></i></a>
                     <a href="https://www.tiktok.com/@weeecycling" target="_blank"
-                        class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-tiktok text-xl"></i></a>
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-tiktok text-xl"></i></a>
                 </div>
             </div>
             <button class="md:hidden text-white hover:text-brand-orange transition"
@@ -167,13 +190,13 @@
             </button>
         </div>
         <!-- Mobile Menu -->
-        <div class="hidden md:hidden bg-brand-dark border-t border-brand-orange/20 absolute w-full left-0 shadow-2xl" id="mobile-menu">
+        <div class="hidden md:hidden bg-brand-dark border-t border-brand-orange/20 absolute w-full left-0 shadow-2xl"
+            id="mobile-menu">
             <div class="flex flex-col p-4 space-y-4">
                 <a class="text-brand-orange text-xl font-display font-bold uppercase tracking-wide" href="#services"
                     onclick="this.closest('#mobile-menu').classList.add('hidden')">Services</a>
                 <a class="text-xl font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
-                    href="#handbook"
-                    onclick="this.closest('#mobile-menu').classList.add('hidden')">Handbook</a>
+                    href="#handbook" onclick="this.closest('#mobile-menu').classList.add('hidden')">Handbook</a>
                 <a class="text-xl font-display uppercase tracking-wide text-gray-200"
                     href="https://weeecycle.substack.com" target="_blank" rel="noopener noreferrer"
                     onclick="this.closest('#mobile-menu').classList.add('hidden')">Blog</a>
@@ -184,31 +207,34 @@
                             href="tire-pressure.html"
                             onclick="this.closest('#mobile-menu').classList.add('hidden')">Tire Calc</a>
                         <a class="block text-lg font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
-                            href="garage.html"
-                            onclick="this.closest('#mobile-menu').classList.add('hidden')">Bike Mechanic</a>
+                            href="garage.html" onclick="this.closest('#mobile-menu').classList.add('hidden')">Bike
+                            Mechanic</a>
                     </div>
                 </div>
-                <a class="text-xl font-display uppercase tracking-wide text-gray-200"
-                    href="mechanic-login.html"
+                <a class="text-xl font-display uppercase tracking-wide text-gray-200" href="mechanic-login.html"
                     onclick="this.closest('#mobile-menu').classList.add('hidden')">Shop Mechanic</a>
                 <a class="text-xl font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
-                    href="#contact"
-                    onclick="this.closest('#mobile-menu').classList.add('hidden')">Contact Us</a>
+                    href="#contact" onclick="this.closest('#mobile-menu').classList.add('hidden')">Contact Us</a>
                 <a class="text-xl font-display uppercase tracking-wide text-brand-orange flex items-center gap-2"
-                    href="tel:859-423-1806"
-                    onclick="this.closest('#mobile-menu').classList.add('hidden')"><i class="fa-solid fa-phone text-base"></i> Call 859-423-1806</a>
+                    href="tel:859-423-1806" onclick="this.closest('#mobile-menu').classList.add('hidden')"><i
+                        class="fa-solid fa-phone text-base"></i> Call 859-423-1806</a>
                 <a class="text-brand-orange text-xl font-display font-bold uppercase tracking-wide" href="#services"
                     onclick="this.closest('#mobile-menu').classList.add('hidden')">Book Now</a>
-                <a class="text-[#00b67a] text-xl font-display font-bold uppercase tracking-wide" href="donate.html" onclick="this.closest(\'#mobile-menu\').classList.add(\'hidden\')">Donate a Bike</a>
+                <a class="text-[#00b67a] text-xl font-display font-bold uppercase tracking-wide" href="donate.html"
+                    onclick="this.closest(\'#mobile-menu\').classList.add(\'hidden\')">Donate a Bike</a>
                 <div class="flex gap-6 pt-4 border-t border-gray-800">
                     <a href="https://www.instagram.com/weeecycle/" target="_blank"
-                        class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-instagram text-2xl"></i></a>
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-instagram text-2xl"></i></a>
                     <a href="https://www.facebook.com/profile.php?id=61584485203543" target="_blank"
-                        class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-facebook text-2xl"></i></a>
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-facebook text-2xl"></i></a>
                     <a href="https://www.youtube.com/@weeecycle" target="_blank"
-                        class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-youtube text-2xl"></i></a>
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-youtube text-2xl"></i></a>
                     <a href="https://www.tiktok.com/@weeecycling" target="_blank"
-                        class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-tiktok text-2xl"></i></a>
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-tiktok text-2xl"></i></a>
                 </div>
             </div>
         </div>
@@ -217,13 +243,14 @@
     <!-- Hero -->
     <header class="relative min-h-screen py-32 flex flex-col items-center justify-center overflow-hidden">
         <div class="absolute inset-0 z-0">
-            <img alt="Bike frame, wheels and tools laid out on a workshop bench" class="w-full h-full object-cover opacity-60"
-                src="images/tools-and-frame.jpg" />
+            <img alt="Bike frame, wheels and tools laid out on a workshop bench"
+                class="w-full h-full object-cover opacity-60" src="images/tools-and-frame.jpg" />
         </div>
         <div class="absolute inset-0 z-10 hero-gradient"></div>
         <div class="relative z-20 text-center px-4 max-w-4xl mx-auto mt-16">
             <div class="inline-block mb-4 animate-bounce drop-shadow-[0_0_12px_rgba(255,128,0,0.4)]">
-                <svg class="w-20 h-14 md:w-24 md:h-16 text-brand-orange" viewBox="0 0 80 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg class="w-20 h-14 md:w-24 md:h-16 text-brand-orange" viewBox="0 0 80 56" fill="none"
+                    xmlns="http://www.w3.org/2000/svg">
                     <!-- Bike Frame & Details -->
                     <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
                         <!-- Chainstay -->
@@ -242,7 +269,8 @@
                         <path d="M52 21 L51 12 H56 L58 17 L55 20" stroke-width="2" fill="none" />
                         <!-- Seat Post & Saddle -->
                         <line x1="30" y1="21" x2="29" y2="16" stroke-width="2" />
-                        <path d="M23 16 C25 15 31 15 35 16.5 C32 17.5 28 17 23 16 Z" stroke-width="1.5" fill="currentColor" />
+                        <path d="M23 16 C25 15 31 15 35 16.5 C32 17.5 28 17 23 16 Z" stroke-width="1.5"
+                            fill="currentColor" />
                         <!-- Chainring / Crankset -->
                         <circle cx="35" cy="38" r="4.5" stroke-width="2" fill="#050511" />
                         <line x1="35" y1="38" x2="39" y2="44" stroke-width="2" />
@@ -253,14 +281,20 @@
                     <g>
                         <!-- Tire & Rim -->
                         <circle cx="20" cy="38" r="12" stroke="currentColor" stroke-width="2.5" fill="none" />
-                        <circle cx="20" cy="38" r="10" stroke="currentColor" stroke-width="0.8" opacity="0.3" fill="none" />
+                        <circle cx="20" cy="38" r="10" stroke="currentColor" stroke-width="0.8" opacity="0.3"
+                            fill="none" />
                         <!-- Spinning Spokes & Valve -->
-                        <g class="animate-spin" style="transform-box: fill-box; transform-origin: center; animation-duration: 0.6s;">
+                        <g class="animate-spin"
+                            style="transform-box: fill-box; transform-origin: center; animation-duration: 0.6s;">
                             <circle cx="20" cy="38" r="2" fill="currentColor" />
-                            <line x1="20" y1="26" x2="20" y2="50" stroke="currentColor" stroke-width="1.2" opacity="0.85" />
-                            <line x1="8" y1="38" x2="32" y2="38" stroke="currentColor" stroke-width="1.2" opacity="0.85" />
-                            <line x1="11.5" y1="29.5" x2="28.5" y2="46.5" stroke="currentColor" stroke-width="1.2" opacity="0.85" />
-                            <line x1="11.5" y1="46.5" x2="28.5" y2="29.5" stroke="currentColor" stroke-width="1.2" opacity="0.85" />
+                            <line x1="20" y1="26" x2="20" y2="50" stroke="currentColor" stroke-width="1.2"
+                                opacity="0.85" />
+                            <line x1="8" y1="38" x2="32" y2="38" stroke="currentColor" stroke-width="1.2"
+                                opacity="0.85" />
+                            <line x1="11.5" y1="29.5" x2="28.5" y2="46.5" stroke="currentColor" stroke-width="1.2"
+                                opacity="0.85" />
+                            <line x1="11.5" y1="46.5" x2="28.5" y2="29.5" stroke="currentColor" stroke-width="1.2"
+                                opacity="0.85" />
                             <circle cx="20" cy="27.5" r="1" fill="currentColor" />
                         </g>
                     </g>
@@ -269,22 +303,31 @@
                     <g>
                         <!-- Tire & Rim -->
                         <circle cx="60" cy="38" r="12" stroke="currentColor" stroke-width="2.5" fill="none" />
-                        <circle cx="60" cy="38" r="10" stroke="currentColor" stroke-width="0.8" opacity="0.3" fill="none" />
+                        <circle cx="60" cy="38" r="10" stroke="currentColor" stroke-width="0.8" opacity="0.3"
+                            fill="none" />
                         <!-- Spinning Spokes & Valve -->
-                        <g class="animate-spin" style="transform-box: fill-box; transform-origin: center; animation-duration: 0.6s;">
+                        <g class="animate-spin"
+                            style="transform-box: fill-box; transform-origin: center; animation-duration: 0.6s;">
                             <circle cx="60" cy="38" r="2" fill="currentColor" />
-                            <line x1="60" y1="26" x2="60" y2="50" stroke="currentColor" stroke-width="1.2" opacity="0.85" />
-                            <line x1="48" y1="38" x2="72" y2="38" stroke="currentColor" stroke-width="1.2" opacity="0.85" />
-                            <line x1="51.5" y1="29.5" x2="68.5" y2="46.5" stroke="currentColor" stroke-width="1.2" opacity="0.85" />
-                            <line x1="51.5" y1="46.5" x2="68.5" y2="29.5" stroke="currentColor" stroke-width="1.2" opacity="0.85" />
+                            <line x1="60" y1="26" x2="60" y2="50" stroke="currentColor" stroke-width="1.2"
+                                opacity="0.85" />
+                            <line x1="48" y1="38" x2="72" y2="38" stroke="currentColor" stroke-width="1.2"
+                                opacity="0.85" />
+                            <line x1="51.5" y1="29.5" x2="68.5" y2="46.5" stroke="currentColor" stroke-width="1.2"
+                                opacity="0.85" />
+                            <line x1="51.5" y1="46.5" x2="68.5" y2="29.5" stroke="currentColor" stroke-width="1.2"
+                                opacity="0.85" />
                             <circle cx="60" cy="27.5" r="1" fill="currentColor" />
                         </g>
                     </g>
                 </svg>
             </div>
-            
-            <h1 class="font-display font-bold text-6xl md:text-8xl lg:text-9xl uppercase leading-[0.85] tracking-tight text-white mb-6 drop-shadow-2xl">
-                Pro Tuned.<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-orange-300">Race Ready.</span>
+
+            <h1
+                class="font-display font-bold text-6xl md:text-8xl lg:text-9xl uppercase leading-[0.85] tracking-tight text-white mb-6 drop-shadow-2xl">
+                Pro Tuned.<br /><span
+                    class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-orange-300">Race
+                    Ready.</span>
             </h1>
 
             <p class="font-body text-lg md:text-2xl text-gray-300 max-w-2xl mx-auto mb-10 font-light drop-shadow-md">
@@ -295,26 +338,35 @@
                     href="#services">Book a Service</a>
                 <a class="w-full md:w-auto bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold text-2xl uppercase tracking-wider py-4 px-10 rounded shadow-lg transition transform hover:scale-105 inline-flex items-center justify-center gap-3"
                     href="https://www.trustpilot.com/review/weeecycle.net" target="_blank" rel="noopener noreferrer">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
+                    </svg>
                     Rate Us
                 </a>
             </div>
 
             <!-- JUBILEE JOBS MODULE -->
-            <div class="mb-10 inline-flex flex-col items-center justify-center bg-[#0B0B2B]/70 backdrop-blur-md border border-[#00b67a]/40 rounded-2xl p-6 md:p-10 shadow-2xl mx-auto w-full max-w-xl transform transition hover:-translate-y-1 hover:border-[#00b67a]/60">
+            <div
+                class="mb-10 inline-flex flex-col items-center justify-center bg-[#0B0B2B]/70 backdrop-blur-md border border-[#00b67a]/40 rounded-2xl p-6 md:p-10 shadow-2xl mx-auto w-full max-w-xl transform transition hover:-translate-y-1 hover:border-[#00b67a]/60">
                 <div class="flex items-center justify-center gap-3 mb-5 w-full">
                     <span class="w-16 h-[1px] bg-[#00b67a]/50"></span>
-                    <p class="text-[#00b67a] font-display text-base md:text-lg uppercase tracking-widest text-center font-bold">Highlight of a Community Partner</p>
+                    <p
+                        class="text-[#00b67a] font-display text-base md:text-lg uppercase tracking-widest text-center font-bold">
+                        Highlight of a Community Partner</p>
                     <span class="w-16 h-[1px] bg-[#00b67a]/50"></span>
                 </div>
 
-                <h3 class="text-white font-display font-bold text-4xl md:text-5xl uppercase tracking-wide mb-6 text-center">Jubilee Jobs of Lexington</h3>
+                <h3
+                    class="text-white font-display font-bold text-4xl md:text-5xl uppercase tracking-wide mb-6 text-center">
+                    Jubilee Jobs of Lexington</h3>
 
                 <div class="bg-white p-4 rounded-xl mb-8 shadow-inner w-full max-w-[420px]">
-                    <img src="images/logo/Jubilee%20and%20Weeecycle%20partnership.jpeg" alt="Jubilee Jobs of Lexington" class="w-full h-auto rounded-lg object-contain" />
+                    <img src="images/logo/Jubilee%20and%20Weeecycle%20partnership.jpeg" alt="Jubilee Jobs of Lexington"
+                        class="w-full h-auto rounded-lg object-contain" />
                 </div>
 
-                <a class="w-full bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold text-2xl uppercase tracking-wider py-5 px-8 rounded-lg shadow-[0_0_15px_rgba(0,182,122,0.4)] transition transform hover:scale-105 inline-flex items-center justify-center gap-3" href="donate.html">
+                <a class="w-full bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold text-2xl uppercase tracking-wider py-5 px-8 rounded-lg shadow-[0_0_15px_rgba(0,182,122,0.4)] transition transform hover:scale-105 inline-flex items-center justify-center gap-3"
+                    href="donate.html">
                     <i class="fa-solid fa-hand-holding-heart"></i> Donate a Bike
                 </a>
             </div>
@@ -325,77 +377,135 @@
     <section class="py-20 bg-brand-dark relative border-t border-gray-900" id="services">
         <div class="container mx-auto px-4 max-w-6xl">
             <div class="text-center mb-16">
-                <h2 class="font-display font-bold text-6xl text-white uppercase tracking-tight mb-4">The <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-orange-300">Menu</span></h2>
-                <p class="text-gray-300 text-xl font-light max-w-2xl mx-auto">Transparent pricing. Pro-level precision. Select a service below to book your appointment.</p>
+                <h2 class="font-display font-bold text-6xl text-white uppercase tracking-tight mb-4">The <span
+                        class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-orange-300">Menu</span>
+                </h2>
+                <p class="text-gray-300 text-xl font-light max-w-2xl mx-auto">Transparent pricing. Pro-level precision.
+                    Select a service below to book your appointment.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-                
+
                 <!-- Safety Check -->
-                <div class="bg-[#0B0B2B] border-2 border-brand-orange rounded-2xl p-8 flex flex-col shadow-2xl relative group hover:-translate-y-2 transition duration-300 overflow-hidden">
-                    <div class="absolute top-0 right-0 bg-brand-orange text-white font-display font-bold px-6 py-1 rounded-bl-xl uppercase text-sm tracking-wider shadow-lg">Start Here</div>
-                    <h3 class="font-display font-bold text-4xl text-white uppercase tracking-wide mb-2 mt-2">Safety Check</h3>
+                <div
+                    class="bg-[#0B0B2B] border-2 border-brand-orange rounded-2xl p-8 flex flex-col shadow-2xl relative group hover:-translate-y-2 transition duration-300 overflow-hidden">
+                    <div
+                        class="absolute top-0 right-0 bg-brand-orange text-white font-display font-bold px-6 py-1 rounded-bl-xl uppercase text-sm tracking-wider shadow-lg">
+                        Start Here</div>
+                    <h3 class="font-display font-bold text-4xl text-white uppercase tracking-wide mb-2 mt-2">Safety
+                        Check</h3>
                     <div class="flex items-baseline gap-3 mb-6 pb-6 border-b border-gray-800">
                         <span class="text-5xl font-display font-bold text-brand-orange">$20.00</span>
                     </div>
                     <ul class="text-gray-300 text-base space-y-3 mb-8 flex-grow font-light">
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Bike wash</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Air in tires</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Bike inspection for safety (chain, drivetrain, seat post, handlebars, brakes, and headset)</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Inspect and torque all bolts</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Lube chain</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Notification to customer of all items that need to be replaced as a pass/fail inspection</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Bike wash</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Air in tires</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Bike inspection for safety
+                                (chain, drivetrain, seat post, handlebars, brakes, and headset)</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Inspect and torque all
+                                bolts</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Lube chain</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Notification to customer of
+                                all items that need to be replaced as a pass/fail inspection</span></li>
                     </ul>
-                    <a href="book.html?service=Safety Check" class="w-full bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-xl uppercase tracking-wider py-3 rounded transition text-center shadow-lg shadow-orange-900/50">Book Safety Check</a>
+                    <a href="book.html?service=Safety Check"
+                        class="w-full bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-xl uppercase tracking-wider py-3 rounded transition text-center shadow-lg shadow-orange-900/50">Book
+                        Safety Check</a>
                 </div>
 
                 <!-- The Tune-Up -->
-                <div class="bg-[#0B0B2B] border border-gray-800 hover:border-brand-orange/50 rounded-2xl p-8 flex flex-col shadow-2xl relative group hover:-translate-y-2 transition duration-300">
-                    <h3 class="font-display font-bold text-4xl text-white uppercase tracking-wide mb-2 mt-2">The Tune-Up</h3>
+                <div
+                    class="bg-[#0B0B2B] border border-gray-800 hover:border-brand-orange/50 rounded-2xl p-8 flex flex-col shadow-2xl relative group hover:-translate-y-2 transition duration-300">
+                    <h3 class="font-display font-bold text-4xl text-white uppercase tracking-wide mb-2 mt-2">The Tune-Up
+                    </h3>
                     <div class="flex items-baseline gap-3 mb-6 pb-6 border-b border-gray-800">
                         <span class="text-5xl font-display font-bold text-brand-orange">$100.00</span>
                     </div>
                     <ul class="text-gray-300 text-base space-y-3 mb-8 flex-grow font-light">
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>All of Safety Check completed</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Gear indexing and service</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Brake adjustment and service</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Priority support</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Headset inspection</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Fork inspection</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Crank and bottom bracket inspection</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Wheel true</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>All of Safety Check
+                                completed</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Gear indexing and
+                                service</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Brake adjustment and
+                                service</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Priority support</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Headset inspection</span>
+                        </li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Fork inspection</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Crank and bottom bracket
+                                inspection</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Wheel true</span></li>
                     </ul>
-                    <a href="book.html?service=The Tune-Up" class="w-full bg-transparent border-2 border-brand-orange hover:bg-brand-orange text-white font-display font-bold text-xl uppercase tracking-wider py-3 rounded transition text-center shadow-lg">Book Tune-Up</a>
+                    <a href="book.html?service=The Tune-Up"
+                        class="w-full bg-transparent border-2 border-brand-orange hover:bg-brand-orange text-white font-display font-bold text-xl uppercase tracking-wider py-3 rounded transition text-center shadow-lg">Book
+                        Tune-Up</a>
                 </div>
 
                 <!-- Tune Up - Overhaul -->
-                <div class="bg-[#0B0B2B] border border-gray-800 hover:border-brand-orange/50 rounded-2xl p-8 flex flex-col shadow-2xl relative group hover:-translate-y-2 transition duration-300">
-                    <h3 class="font-display font-bold text-4xl text-white uppercase tracking-wide mb-2 mt-2">Tune Up - Overhaul</h3>
+                <div
+                    class="bg-[#0B0B2B] border border-gray-800 hover:border-brand-orange/50 rounded-2xl p-8 flex flex-col shadow-2xl relative group hover:-translate-y-2 transition duration-300">
+                    <h3 class="font-display font-bold text-4xl text-white uppercase tracking-wide mb-2 mt-2">Tune Up -
+                        Overhaul</h3>
                     <div class="flex items-baseline gap-3 mb-6 pb-6 border-b border-gray-800">
-                        <span class="text-5xl font-display font-bold text-brand-orange">$150.00</span>
+                        <span class="text-5xl font-display font-bold text-brand-orange">$175.00</span>
                     </div>
                     <ul class="text-gray-300 text-base space-y-3 mb-8 flex-grow font-light">
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>All Safety Check inspection</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>All Tune-Up services</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Grease &amp; repacking/replacement of wheel bearings (if needed)</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Grease &amp; repacking/replacement of headset (if needed)</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Inspection &amp; grease bottom bracket (if needed)</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Replace shift cables</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-orange mt-1"></i><span>Replace brake cables</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>All Safety Check
+                                inspection</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>All Tune-Up services</span>
+                        </li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Grease &amp;
+                                repacking/replacement of wheel bearings (if needed)</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Grease &amp;
+                                repacking/replacement of headset (if needed)</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Inspection &amp; grease
+                                bottom bracket (if needed)</span></li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Replace shift cables</span>
+                        </li>
+                        <li class="flex items-start gap-3"><i
+                                class="fa-solid fa-check text-brand-orange mt-1"></i><span>Replace brake cables</span>
+                        </li>
                     </ul>
-                    <a href="book.html?service=Overhaul" class="w-full bg-transparent border-2 border-brand-orange hover:bg-brand-orange text-white font-display font-bold text-xl uppercase tracking-wider py-3 rounded transition text-center shadow-lg">Book Overhaul</a>
+                    <a href="book.html?service=Overhaul"
+                        class="w-full bg-transparent border-2 border-brand-orange hover:bg-brand-orange text-white font-display font-bold text-xl uppercase tracking-wider py-3 rounded transition text-center shadow-lg">Book
+                        Overhaul</a>
                 </div>
 
             </div>
 
             <!-- A La Carte Section -->
             <div class="bg-[#0B0B2B] border border-gray-800 rounded-2xl p-8 md:p-12 shadow-2xl">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 pb-6 border-b border-gray-800 gap-4">
+                <div
+                    class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 pb-6 border-b border-gray-800 gap-4">
                     <div>
-                        <h3 class="font-display font-bold text-4xl text-white uppercase tracking-wide mb-1">A La Carte Repairs</h3>
-                        <p class="text-gray-400 text-lg font-light">Individual professional services for specific component needs.</p>
+                        <h3 class="font-display font-bold text-4xl text-white uppercase tracking-wide mb-1">A La Carte
+                            Repairs</h3>
+                        <p class="text-gray-400 text-lg font-light">Individual professional services for specific
+                            component needs.</p>
                     </div>
-                    <a href="book.html?service=A La Carte" class="bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-xl uppercase tracking-wider py-3 px-8 rounded transition shadow-lg shadow-orange-900/50 whitespace-nowrap">Book A La Carte</a>
+                    <a href="book.html?service=A La Carte"
+                        class="bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-xl uppercase tracking-wider py-3 px-8 rounded transition shadow-lg shadow-orange-900/50 whitespace-nowrap">Book
+                        A La Carte</a>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4 text-lg">
@@ -406,7 +516,8 @@
 
                     <div class="flex justify-between items-center py-3 border-b border-gray-800/50">
                         <span class="text-gray-300 font-light">Tubeless tire installation</span>
-                        <span class="font-display font-bold text-2xl text-brand-orange">$30.00 <span class="text-sm text-gray-500 font-normal">/tire</span></span>
+                        <span class="font-display font-bold text-2xl text-brand-orange">$30.00 <span
+                                class="text-sm text-gray-500 font-normal">/tire</span></span>
                     </div>
                     <div class="flex justify-between items-center py-3 border-b border-gray-800/50">
                         <span class="text-gray-300 font-light">Wheel truing</span>
@@ -426,7 +537,9 @@
                     </div>
                     <div class="flex justify-between items-center py-3 border-b border-gray-800/50">
                         <span class="text-gray-300 font-light">Component installation</span>
-                        <span class="font-display font-bold text-2xl text-brand-orange">$20 <span class="text-sm text-gray-500 font-normal">single</span> / $50 <span class="text-sm text-gray-500 font-normal">groupset</span></span>
+                        <span class="font-display font-bold text-2xl text-brand-orange">$20 <span
+                                class="text-sm text-gray-500 font-normal">single</span> / $50 <span
+                                class="text-sm text-gray-500 font-normal">groupset</span></span>
                     </div>
                     <div class="flex justify-between items-center py-3 border-b border-gray-800/50">
                         <span class="text-gray-300 font-light">Chain installation</span>
@@ -442,9 +555,12 @@
     <section class="py-20 bg-brand-dark relative border-t border-gray-900" id="workshop-content">
         <div class="container mx-auto px-4 max-w-5xl">
             <div class="text-center mb-12">
-                <span class="text-brand-orange uppercase font-display font-bold tracking-widest text-lg">Read &amp; Ride</span>
-                <h2 class="font-display font-bold text-5xl text-white uppercase tracking-wide mt-1">Substack &amp; Reviews</h2>
-                <p class="text-gray-400 text-lg font-light mt-2">Cycling content, ride reports, gear reviews, and no-nonsense takes — delivered free.</p>
+                <span class="text-brand-orange uppercase font-display font-bold tracking-widest text-lg">Read &amp;
+                    Ride</span>
+                <h2 class="font-display font-bold text-5xl text-white uppercase tracking-wide mt-1">Substack &amp;
+                    Reviews</h2>
+                <p class="text-gray-400 text-lg font-light mt-2">Cycling content, ride reports, gear reviews, and
+                    no-nonsense takes — delivered free.</p>
             </div>
 
             <!-- Prominent Substack CTA -->
@@ -452,18 +568,25 @@
                 class="group block bg-gradient-to-r from-[#0B0B2B] to-brand-dark border border-brand-orange/30 hover:border-brand-orange rounded-2xl p-8 md:p-10 mb-6 transition-all duration-300 shadow-xl hover:shadow-orange-900/20 relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-orange to-orange-300"></div>
                 <div class="flex flex-col md:flex-row md:items-center gap-6">
-                    <div class="w-16 h-16 bg-brand-orange/20 border border-brand-orange/40 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:bg-brand-orange/30 transition-colors">
+                    <div
+                        class="w-16 h-16 bg-brand-orange/20 border border-brand-orange/40 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:bg-brand-orange/30 transition-colors">
                         <i class="fa-solid fa-newspaper text-brand-orange text-3xl"></i>
                     </div>
                     <div class="flex-grow">
                         <div class="flex flex-wrap items-center gap-3 mb-2">
-                            <h3 class="font-display font-bold text-4xl text-white uppercase tracking-wide">The Weeecycle Blog</h3>
-                            <span class="bg-brand-orange/10 text-brand-orange font-display font-bold text-xs uppercase tracking-widest py-1 px-3 rounded-full border border-brand-orange/30">On Substack</span>
+                            <h3 class="font-display font-bold text-4xl text-white uppercase tracking-wide">The Weeecycle
+                                Blog</h3>
+                            <span
+                                class="bg-brand-orange/10 text-brand-orange font-display font-bold text-xs uppercase tracking-widest py-1 px-3 rounded-full border border-brand-orange/30">On
+                                Substack</span>
                         </div>
-                        <p class="text-gray-400 font-light leading-relaxed max-w-2xl">Training tips, build diaries, ride reports, gear deep-dives, and real talk from behind the workstand — published free on Substack.</p>
+                        <p class="text-gray-400 font-light leading-relaxed max-w-2xl">Training tips, build diaries, ride
+                            reports, gear deep-dives, and real talk from behind the workstand — published free on
+                            Substack.</p>
                     </div>
                     <div class="flex-shrink-0">
-                        <span class="inline-flex items-center gap-3 bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider py-3 px-7 rounded-xl transition-all duration-200 text-sm shadow-lg shadow-orange-900/40 group-hover:gap-4">
+                        <span
+                            class="inline-flex items-center gap-3 bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider py-3 px-7 rounded-xl transition-all duration-200 text-sm shadow-lg shadow-orange-900/40 group-hover:gap-4">
                             Read on Substack <i class="fa-solid fa-arrow-right text-xs"></i>
                         </span>
                     </div>
@@ -471,15 +594,20 @@
             </a>
 
             <!-- Reviews card -->
-            <a href="reviews.html" class="group bg-[#0B0B2B] border border-gray-800 hover:border-brand-orange/50 rounded-2xl p-8 flex flex-col md:flex-row md:items-center gap-6 transition-all duration-300 shadow-xl">
-                <div class="w-14 h-14 bg-brand-orange/10 border border-brand-orange/20 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-brand-orange/20 transition-colors">
+            <a href="reviews.html"
+                class="group bg-[#0B0B2B] border border-gray-800 hover:border-brand-orange/50 rounded-2xl p-8 flex flex-col md:flex-row md:items-center gap-6 transition-all duration-300 shadow-xl">
+                <div
+                    class="w-14 h-14 bg-brand-orange/10 border border-brand-orange/20 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-brand-orange/20 transition-colors">
                     <i class="fa-solid fa-star text-brand-orange text-2xl"></i>
                 </div>
                 <div class="flex-grow">
-                    <h3 class="font-display font-bold text-3xl text-white uppercase tracking-wide mb-1">Product Reviews</h3>
-                    <p class="text-gray-400 text-sm font-light leading-relaxed">Shop-tested, ride-proven. No sponsored fluff — just honest takes on what actually works.</p>
+                    <h3 class="font-display font-bold text-3xl text-white uppercase tracking-wide mb-1">Product Reviews
+                    </h3>
+                    <p class="text-gray-400 text-sm font-light leading-relaxed">Shop-tested, ride-proven. No sponsored
+                        fluff — just honest takes on what actually works.</p>
                 </div>
-                <span class="inline-flex items-center gap-2 text-brand-orange font-display font-bold uppercase tracking-wider text-sm group-hover:gap-3 transition-all flex-shrink-0">
+                <span
+                    class="inline-flex items-center gap-2 text-brand-orange font-display font-bold uppercase tracking-wider text-sm group-hover:gap-3 transition-all flex-shrink-0">
                     Read Reviews <i class="fa-solid fa-arrow-right text-xs"></i>
                 </span>
             </a>
@@ -487,26 +615,37 @@
     </section>
 
     <!-- eBook Showcase Section -->
-    <section class="py-24 bg-gradient-to-br from-brand-dark via-[#07071c] to-brand-dark relative border-t border-gray-900 overflow-hidden scroll-mt-20" id="handbook">
+    <section
+        class="py-24 bg-gradient-to-br from-brand-dark via-[#07071c] to-brand-dark relative border-t border-gray-900 overflow-hidden scroll-mt-20"
+        id="handbook">
         <!-- Subtle decorative glow elements -->
-        <div class="absolute top-1/4 left-10 w-72 h-72 bg-brand-orange/10 rounded-full blur-[100px] pointer-events-none"></div>
-        <div class="absolute bottom-1/4 right-10 w-80 h-80 bg-brand-orange/5 rounded-full blur-[120px] pointer-events-none"></div>
+        <div
+            class="absolute top-1/4 left-10 w-72 h-72 bg-brand-orange/10 rounded-full blur-[100px] pointer-events-none">
+        </div>
+        <div
+            class="absolute bottom-1/4 right-10 w-80 h-80 bg-brand-orange/5 rounded-full blur-[120px] pointer-events-none">
+        </div>
 
         <div class="container mx-auto px-4 max-w-6xl relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-                
+
                 <!-- Left Column: Book Cover Visual -->
                 <div class="lg:col-span-5 flex justify-center lg:justify-start">
                     <div class="relative group max-w-[360px] w-full aspect-[2/3]">
                         <!-- Orange light glow effect behind the book -->
-                        <div class="absolute -inset-1 bg-gradient-to-r from-brand-orange to-orange-500 rounded-2xl blur-xl opacity-30 group-hover:opacity-60 transition duration-500"></div>
-                        
+                        <div
+                            class="absolute -inset-1 bg-gradient-to-r from-brand-orange to-orange-500 rounded-2xl blur-xl opacity-30 group-hover:opacity-60 transition duration-500">
+                        </div>
+
                         <!-- The book container itself with some depth style -->
-                        <div class="relative w-full h-full rounded-2xl overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.9)] border border-gray-800/80 transform group-hover:-translate-y-2 group-hover:rotate-1 transition-all duration-500">
-                            <img src="images/ebook_cover_v1.png" alt="The Complete Bike Mechanics Handbook" class="w-full h-full object-cover" loading="lazy" />
-                            
+                        <div
+                            class="relative w-full h-full rounded-2xl overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.9)] border border-gray-800/80 transform group-hover:-translate-y-2 group-hover:rotate-1 transition-all duration-500">
+                            <img src="images/ebook_cover_v1.png" alt="The Complete Bike Mechanics Handbook"
+                                class="w-full h-full object-cover" loading="lazy" />
+
                             <!-- Overlay badge -->
-                            <div class="absolute top-4 left-4 bg-brand-orange text-white font-display font-bold text-sm tracking-wider uppercase py-1 px-4 rounded shadow-md">
+                            <div
+                                class="absolute top-4 left-4 bg-brand-orange text-white font-display font-bold text-sm tracking-wider uppercase py-1 px-4 rounded shadow-md">
                                 Shop Edition
                             </div>
                         </div>
@@ -516,60 +655,79 @@
                 <!-- Right Column: Book Details & Description -->
                 <div class="lg:col-span-7 flex flex-col justify-center">
                     <div class="mb-6">
-                        <span class="text-brand-orange uppercase font-display font-bold tracking-widest text-xl">Digital Guide</span>
-                        <h2 class="font-display font-bold text-5xl md:text-6xl text-white uppercase tracking-tight leading-none mt-1 mb-4">
-                            The Complete <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-orange-400">Bike Mechanics</span> Handbook
+                        <span class="text-brand-orange uppercase font-display font-bold tracking-widest text-xl">Digital
+                            Guide</span>
+                        <h2
+                            class="font-display font-bold text-5xl md:text-6xl text-white uppercase tracking-tight leading-none mt-1 mb-4">
+                            The Complete <span
+                                class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-orange-400">Bike
+                                Mechanics</span> Handbook
                         </h2>
                         <p class="text-gray-300 text-lg font-light leading-relaxed mb-6">
-                            The Complete Bike Mechanics Handbook is a 100-page digital guide built for cyclists who want to understand and maintain their own road or gravel bike without guessing. Written by WeeeCycle, a dedicated road and gravel service shop in Lexington, KY, every chapter is grounded in real workshop practice.
+                            The Complete Bike Mechanics Handbook is a 100-page digital guide built for cyclists who want
+                            to understand and maintain their own road or gravel bike without guessing. Written by
+                            WeeeCycle, a dedicated road and gravel service shop in Lexington, KY, every chapter is
+                            grounded in real workshop practice.
                         </p>
                     </div>
 
                     <div class="mb-8">
-                        <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-4 flex items-center gap-2">
+                        <h3
+                            class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-4 flex items-center gap-2">
                             <span class="material-symbols-outlined text-brand-orange">menu_book</span> What's Inside:
                         </h3>
                         <ul class="space-y-4 text-base text-gray-300 font-light">
                             <li class="flex items-start gap-3">
                                 <i class="fa-solid fa-book-open text-brand-orange mt-1.5 text-sm flex-shrink-0"></i>
-                                <span><strong>13 chapters</strong> covering every core system — chain, derailleurs, cassette, brakes, wheels, tires, cockpit, fit, and seasonal storage</span>
+                                <span><strong>13 chapters</strong> covering every core system — chain, derailleurs,
+                                    cassette, brakes, wheels, tires, cockpit, fit, and seasonal storage</span>
                             </li>
                             <li class="flex items-start gap-3">
                                 <i class="fa-solid fa-road text-brand-orange mt-1.5 text-sm flex-shrink-0"></i>
-                                <span><strong>Dedicated road vs. gravel comparisons throughout</strong> — 1× drivetrain logic, GRX vs. SRAM XPLR, 700c vs. 650b wheels, tubeless tyre pressure formulas, flat-mount disc brake specifics</span>
+                                <span><strong>Dedicated road vs. gravel comparisons throughout</strong> — 1× drivetrain
+                                    logic, GRX vs. SRAM XPLR, 700c vs. 650b wheels, tubeless tyre pressure formulas,
+                                    flat-mount disc brake specifics</span>
                             </li>
                             <li class="flex items-start gap-3">
                                 <i class="fa-solid fa-wrench text-brand-orange mt-1.5 text-sm flex-shrink-0"></i>
-                                <span><strong>Torque specifications</strong> for every critical fastener, so you never guess on a carbon component</span>
+                                <span><strong>Torque specifications</strong> for every critical fastener, so you never
+                                    guess on a carbon component</span>
                             </li>
                             <li class="flex items-start gap-3">
                                 <i class="fa-solid fa-list-check text-brand-orange mt-1.5 text-sm flex-shrink-0"></i>
-                                <span><strong>Step-by-step procedures:</strong> hydraulic brake bleeds, tubeless conversion, wheel truing, derailleur indexing, clutch derailleur service, dropper post maintenance</span>
+                                <span><strong>Step-by-step procedures:</strong> hydraulic brake bleeds, tubeless
+                                    conversion, wheel truing, derailleur indexing, clutch derailleur service, dropper
+                                    post maintenance</span>
                             </li>
                             <li class="flex items-start gap-3">
                                 <i class="fa-solid fa-image text-brand-orange mt-1.5 text-sm flex-shrink-0"></i>
-                                <span><strong>AI-illustrated technical diagrams</strong> in every chapter — labeled anatomy, exploded views, system cross-sections</span>
+                                <span><strong>AI-illustrated technical diagrams</strong> in every chapter — labeled
+                                    anatomy, exploded views, system cross-sections</span>
                             </li>
                             <li class="flex items-start gap-3">
                                 <i class="fa-solid fa-lightbulb text-brand-orange mt-1.5 text-sm flex-shrink-0"></i>
-                                <span><strong>Pro tips, warning callouts,</strong> and maintenance calendars built from shop experience</span>
+                                <span><strong>Pro tips, warning callouts,</strong> and maintenance calendars built from
+                                    shop experience</span>
                             </li>
                         </ul>
                     </div>
 
                     <div class="border-t border-gray-800 pt-8 mt-2">
                         <p class="text-gray-300 text-lg mb-6 font-light">
-                            Whether you're wrenching on a Shimano 105 road bike or dialing in a GRX gravel build with a 10-51T cassette, this handbook gives you the knowledge to do it right the first time.
+                            Whether you're wrenching on a Shimano 105 road bike or dialing in a GRX gravel build with a
+                            10-51T cassette, this handbook gives you the knowledge to do it right the first time.
                         </p>
-                        
+
                         <div class="flex flex-col sm:flex-row items-center gap-6">
-                            <a href="https://payhip.com/b/fzWFc" target="_blank" class="w-full sm:w-auto bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-2xl uppercase tracking-wider py-4 px-10 rounded transition transform hover:scale-105 shadow-lg shadow-orange-900/50 inline-flex items-center justify-center gap-3 group">
+                            <a href="https://payhip.com/b/fzWFc" target="_blank"
+                                class="w-full sm:w-auto bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-2xl uppercase tracking-wider py-4 px-10 rounded transition transform hover:scale-105 shadow-lg shadow-orange-900/50 inline-flex items-center justify-center gap-3 group">
                                 <span>Get the Handbook</span>
                                 <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
                             </a>
                             <div class="text-center sm:text-left">
                                 <div class="text-3xl font-display font-bold text-brand-orange leading-none">$6.99</div>
-                                <div class="text-gray-500 text-sm uppercase tracking-wider mt-1">Download Once. Reference Forever.</div>
+                                <div class="text-gray-500 text-sm uppercase tracking-wider mt-1">Download Once.
+                                    Reference Forever.</div>
                             </div>
                         </div>
                     </div>
@@ -584,50 +742,62 @@
     <section class="py-24 bg-brand-dark relative border-t border-gray-900 scroll-mt-20" id="contact">
         <div class="container mx-auto px-4 max-w-6xl">
             <div class="text-center mb-14">
-                <span class="text-brand-orange uppercase font-display font-bold tracking-widest text-xl">Get In Touch</span>
+                <span class="text-brand-orange uppercase font-display font-bold tracking-widest text-xl">Get In
+                    Touch</span>
                 <h2 class="font-display font-bold text-6xl text-white uppercase tracking-tight leading-none mt-1 mb-4">
-                    Contact <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-orange-300">Us</span>
+                    Contact <span
+                        class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-orange-300">Us</span>
                 </h2>
                 <p class="text-gray-300 text-xl font-light max-w-2xl mx-auto">
-                    Have a question about a repair, custom build, or want to schedule a service? Send a message below or give us a call directly.
+                    Have a question about a repair, custom build, or want to schedule a service? Send a message below or
+                    give us a call directly.
                 </p>
             </div>
 
             <div class="grid lg:grid-cols-3 gap-8 items-start">
                 <!-- Left: Web Contact Form -->
                 <div class="lg:col-span-2 bg-[#0B0B2B] border border-gray-800 rounded-2xl p-8 md:p-10 shadow-2xl">
-                    <h3 class="font-display font-bold text-3xl text-white uppercase tracking-wide mb-6">Send a Message</h3>
+                    <h3 class="font-display font-bold text-3xl text-white uppercase tracking-wide mb-6">Send a Message
+                    </h3>
                     <form id="mainContactForm" name="contact" method="POST" data-netlify="true" class="space-y-6">
                         <input type="hidden" name="form-name" value="contact" />
                         <input type="hidden" name="subject" value="Website Contact Inquiry - Weeecycle.net" />
 
                         <div class="grid md:grid-cols-2 gap-6">
                             <div>
-                                <label for="main-fullname" class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Full Name <span class="text-brand-orange">*</span></label>
+                                <label for="main-fullname"
+                                    class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Full
+                                    Name <span class="text-brand-orange">*</span></label>
                                 <input type="text" id="main-fullname" name="fullname" required
                                     class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition"
                                     placeholder="Your Name" />
                             </div>
                             <div>
-                                <label for="main-phone" class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Phone Number <span class="text-brand-orange">*</span></label>
+                                <label for="main-phone"
+                                    class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Phone
+                                    Number <span class="text-brand-orange">*</span></label>
                                 <input type="tel" id="main-phone" name="phone" required
                                     class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition"
                                     placeholder="Your Phone Number" />
                             </div>
                             <div>
-                                <label for="main-email" class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Email Address <span class="text-brand-orange">*</span></label>
+                                <label for="main-email"
+                                    class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Email
+                                    Address <span class="text-brand-orange">*</span></label>
                                 <input type="email" id="main-email" name="email" required
                                     class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition"
                                     placeholder="your@email.com" />
                             </div>
                             <div>
-                                <label for="main-service" class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">How Can We Help?</label>
+                                <label for="main-service"
+                                    class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">How
+                                    Can We Help?</label>
                                 <select id="main-service" name="service-menu"
                                     class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition">
                                     <option value="General Inquiry">General Question / Inquiry</option>
                                     <option value="Safety Check">Safety Check ($20)</option>
                                     <option value="The Tune-Up">The Tune-Up ($100)</option>
-                                    <option value="Overhaul">Tune Up - Overhaul ($150)</option>
+                                    <option value="Overhaul">Tune Up - Overhaul ($175)</option>
                                     <option value="Dream Build">Custom / Dream Build</option>
                                     <option value="A La Carte">A La Carte Repair</option>
                                 </select>
@@ -635,14 +805,18 @@
                         </div>
 
                         <div>
-                            <label for="main-bike" class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Bike Make / Model <span class="text-gray-500 text-xs font-normal">(Optional)</span></label>
+                            <label for="main-bike"
+                                class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Bike
+                                Make / Model <span class="text-gray-500 text-xs font-normal">(Optional)</span></label>
                             <input type="text" id="main-bike" name="bike-model"
                                 class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition"
                                 placeholder="e.g. Specialized Diverge, Canyon Grail, Trek Domane" />
                         </div>
 
                         <div>
-                            <label for="main-message" class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Message / Details <span class="text-brand-orange">*</span></label>
+                            <label for="main-message"
+                                class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Message
+                                / Details <span class="text-brand-orange">*</span></label>
                             <textarea id="main-message" name="description" rows="4" required
                                 class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition"
                                 placeholder="Tell us how we can help or what your bike needs..."></textarea>
@@ -658,12 +832,16 @@
                 <!-- Right: Direct Call & Contact Info -->
                 <div class="space-y-6">
                     <!-- Direct Call Card -->
-                    <div class="bg-gradient-to-br from-[#0B0B2B] to-brand-dark border-2 border-brand-orange rounded-2xl p-8 shadow-2xl text-center">
-                        <div class="w-16 h-16 bg-brand-orange/20 border border-brand-orange/40 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div
+                        class="bg-gradient-to-br from-[#0B0B2B] to-brand-dark border-2 border-brand-orange rounded-2xl p-8 shadow-2xl text-center">
+                        <div
+                            class="w-16 h-16 bg-brand-orange/20 border border-brand-orange/40 rounded-full flex items-center justify-center mx-auto mb-4">
                             <i class="fa-solid fa-phone-volume text-brand-orange text-2xl"></i>
                         </div>
-                        <h3 class="font-display font-bold text-3xl text-white uppercase tracking-wide mb-2">Call or Text Directly</h3>
-                        <p class="text-gray-400 text-sm font-light mb-6">Prefer to talk through your bike issue directly? Reach out anytime during shop hours.</p>
+                        <h3 class="font-display font-bold text-3xl text-white uppercase tracking-wide mb-2">Call or Text
+                            Directly</h3>
+                        <p class="text-gray-400 text-sm font-light mb-6">Prefer to talk through your bike issue
+                            directly? Reach out anytime during shop hours.</p>
                         <a href="tel:859-423-1806"
                             class="w-full inline-flex items-center justify-center gap-3 bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-3xl uppercase tracking-wider py-4 px-6 rounded-xl transition transform hover:scale-105 shadow-lg shadow-orange-900/50">
                             <i class="fa-solid fa-phone text-xl"></i> 859-423-1806
@@ -672,36 +850,43 @@
 
                     <!-- Service Hub Details -->
                     <div class="bg-[#0B0B2B] border border-gray-800 rounded-2xl p-8 shadow-2xl">
-                        <h3 class="font-display font-bold text-3xl text-white uppercase mb-6 tracking-wider">Service Hub</h3>
+                        <h3 class="font-display font-bold text-3xl text-white uppercase mb-6 tracking-wider">Service Hub
+                        </h3>
                         <div class="space-y-5 text-gray-300 font-light">
                             <div class="flex items-start gap-4">
                                 <span class="material-symbols-outlined text-brand-orange text-2xl mt-0.5">call</span>
                                 <div>
                                     <h4 class="font-bold text-white uppercase text-sm tracking-wider mb-1">Phone</h4>
-                                    <a href="tel:859-423-1806" class="text-brand-orange hover:text-orange-400 transition-colors text-lg font-medium">859-423-1806</a>
+                                    <a href="tel:859-423-1806"
+                                        class="text-brand-orange hover:text-orange-400 transition-colors text-lg font-medium">859-423-1806</a>
                                 </div>
                             </div>
                             <div class="flex items-start gap-4">
                                 <span class="material-symbols-outlined text-brand-orange text-2xl mt-0.5">mail</span>
                                 <div>
                                     <h4 class="font-bold text-white uppercase text-sm tracking-wider mb-1">Email</h4>
-                                    <a href="mailto:steve@weeecycle.net" class="text-brand-orange hover:text-orange-400 transition-colors text-base font-medium">steve@weeecycle.net</a>
+                                    <a href="mailto:steve@weeecycle.net"
+                                        class="text-brand-orange hover:text-orange-400 transition-colors text-base font-medium">steve@weeecycle.net</a>
                                 </div>
                             </div>
                             <div class="flex items-start gap-4">
-                                <span class="material-symbols-outlined text-brand-orange text-2xl mt-0.5">location_on</span>
+                                <span
+                                    class="material-symbols-outlined text-brand-orange text-2xl mt-0.5">location_on</span>
                                 <div>
-                                    <h4 class="font-bold text-white uppercase text-sm tracking-wider mb-1">Location Hub</h4>
+                                    <h4 class="font-bold text-white uppercase text-sm tracking-wider mb-1">Location Hub
+                                    </h4>
                                     <p class="text-base text-gray-200">Lexington, Kentucky</p>
                                     <p class="text-xs text-gray-500 mt-1">Serving Lexington &amp; surrounding areas.</p>
                                 </div>
                             </div>
                             <div class="flex items-start gap-4">
-                                <span class="material-symbols-outlined text-brand-orange text-2xl mt-0.5">schedule</span>
+                                <span
+                                    class="material-symbols-outlined text-brand-orange text-2xl mt-0.5">schedule</span>
                                 <div>
                                     <h4 class="font-bold text-white uppercase text-sm tracking-wider mb-1">Hours</h4>
                                     <p class="text-base text-gray-200">Phone: 9:00 AM &ndash; 8:00 PM</p>
-                                    <p class="text-sm text-gray-400">Drop-off &amp; pickup: evenings 6:00 &ndash; 8:00 PM, plus Saturdays 9:00 AM &ndash; 12:00 PM</p>
+                                    <p class="text-sm text-gray-400">Drop-off &amp; pickup: evenings 6:00 &ndash; 8:00
+                                        PM, plus Saturdays 9:00 AM &ndash; 12:00 PM</p>
                                     <p class="text-xs text-gray-500 mt-1">Closed Wednesdays</p>
                                 </div>
                             </div>
@@ -722,10 +907,13 @@
             <div class="flex justify-center gap-1 mb-4" aria-label="5 stars">
                 <span class="text-[#00b67a] text-4xl leading-none">★★★★★</span>
             </div>
-            <p class="text-gray-400 text-lg font-light mb-8">Your feedback helps other cyclists find trusted local service.</p>
+            <p class="text-gray-400 text-lg font-light mb-8">Your feedback helps other cyclists find trusted local
+                service.</p>
             <a href="https://www.trustpilot.com/review/weeecycle.net" target="_blank" rel="noopener noreferrer"
                 class="inline-flex items-center gap-3 bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold text-xl uppercase tracking-wider py-4 px-10 rounded-xl transition transform hover:scale-105 shadow-lg">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
+                </svg>
                 Write a Review on Trustpilot
             </a>
             <p class="mt-5 text-gray-600 text-sm tracking-wider">
@@ -739,13 +927,16 @@
         <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
             <div class="flex flex-col items-center md:items-start">
                 <a href="#" class="inline-block group">
-                    <img src="images/logo/logo-landscape.png" alt="Weeecycle.net" class="h-10 md:h-12 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,128,0,0.3)] transition transform group-hover:scale-105" />
+                    <img src="images/logo/logo-landscape.png" alt="Weeecycle.net"
+                        class="h-10 md:h-12 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,128,0,0.3)] transition transform group-hover:scale-105" />
                 </a>
                 <span class="text-gray-500 text-xs uppercase tracking-[0.2em] mt-2">Building Speed. Fixing Fun.</span>
             </div>
             <div class="flex flex-col items-center md:items-end gap-2">
-                <div class="flex flex-wrap items-center justify-center md:justify-end gap-4 text-sm font-display uppercase tracking-wider mb-1">
-                    <a href="tel:859-423-1806" class="inline-flex items-center gap-2 text-brand-orange hover:text-white transition">
+                <div
+                    class="flex flex-wrap items-center justify-center md:justify-end gap-4 text-sm font-display uppercase tracking-wider mb-1">
+                    <a href="tel:859-423-1806"
+                        class="inline-flex items-center gap-2 text-brand-orange hover:text-white transition">
                         <i class="fa-solid fa-phone text-xs"></i> 859-423-1806
                     </a>
                     <span class="text-gray-700">&middot;</span>
@@ -753,11 +944,15 @@
                     <span class="text-gray-700">&middot;</span>
                     <a href="https://www.trustpilot.com/review/weeecycle.net" target="_blank" rel="noopener noreferrer"
                         class="inline-flex items-center gap-2 text-[#00b67a] hover:text-white transition">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
+                        </svg>
                         Review us on Trustpilot
                     </a>
                 </div>
-                <span class="text-gray-600 text-xs uppercase tracking-wider">&copy; 2026 Weeecycle | Lexington, KY. All rights reserved. &nbsp;&middot;&nbsp; <a href="/privacy.html" class="hover:text-brand-orange transition-colors">Privacy Policy</a></span>
+                <span class="text-gray-600 text-xs uppercase tracking-wider">&copy; 2026 Weeecycle | Lexington, KY. All
+                    rights reserved. &nbsp;&middot;&nbsp; <a href="/privacy.html"
+                        class="hover:text-brand-orange transition-colors">Privacy Policy</a></span>
             </div>
         </div>
     </footer>
