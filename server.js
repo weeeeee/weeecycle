@@ -219,8 +219,10 @@ try {
         "ALTER TABLE jobs ADD COLUMN trackingCode TEXT",
         "ALTER TABLE jobs ADD COLUMN publicNote TEXT",
         "ALTER TABLE jobs ADD COLUMN estimatedReady TEXT",
+        "ALTER TABLE work_orders ADD COLUMN jobId INTEGER",
     ]) { try { workshopDb.exec(sql); } catch (_) {} }
     try { workshopDb.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_jobs_tracking_code ON jobs(trackingCode)"); } catch (_) {}
+    try { workshopDb.exec("CREATE INDEX IF NOT EXISTS idx_work_orders_job_id ON work_orders(jobId)"); } catch (_) {}
 
     // Backfill: assign every existing job a short, unguessable customer tracking code (WC-XXXX)
     try {
@@ -929,12 +931,32 @@ app.get('/api/work-orders', requireMechanicAuth, (_req, res) => {
 });
 
 app.post('/api/work-orders', requireMechanicAuth, (req, res) => {
-    const { edition, customerId } = req.body;
+    const { edition, customerId, jobId, syncStage } = req.body;
     if (!WORK_ORDER_TEMPLATES[edition]) return res.status(400).json({ error: 'Edition must be "rim" or "disc".' });
     const now = new Date().toISOString();
     try {
-        const info = workshopDb.prepare('INSERT INTO work_orders (edition,customerId,data,createdAt,updatedAt) VALUES (?,?,?,?,?)')
-            .run(edition, customerId ? parseInt(customerId) : null, JSON.stringify(cleanWorkOrderData(edition, req.body.data)), now, now);
+        const parsedJobId = jobId ? parseInt(jobId) : null;
+        const linkedJob = parsedJobId ? workshopDb.prepare('SELECT * FROM jobs WHERE id=?').get(parsedJobId) : null;
+        const resolvedCustomerId = customerId ? parseInt(customerId) : (linkedJob?.customerId || null);
+        const cleaned = cleanWorkOrderData(edition, req.body.data);
+        if (linkedJob) {
+            if (!cleaned.header.woTag && linkedJob.trackingCode) cleaned.header.woTag = linkedJob.trackingCode;
+            if (!cleaned.header.bike && linkedJob.bikeModel) cleaned.header.bike = linkedJob.bikeModel;
+            if (!cleaned.header.date) cleaned.header.date = now.slice(0, 10);
+            if (!cleaned.header.customer && resolvedCustomerId) {
+                const c = workshopDb.prepare('SELECT firstName,lastName FROM customers WHERE id=?').get(resolvedCustomerId);
+                if (c) cleaned.header.customer = `${c.firstName || ''} ${c.lastName || ''}`.trim();
+            }
+        }
+        const info = workshopDb.prepare('INSERT INTO work_orders (edition,customerId,jobId,data,createdAt,updatedAt) VALUES (?,?,?,?,?,?)')
+            .run(edition, resolvedCustomerId, linkedJob ? linkedJob.id : null, JSON.stringify(cleaned), now, now);
+        if (linkedJob) {
+            if (syncStage) {
+                workshopDb.prepare('UPDATE jobs SET stage=?, updatedAt=? WHERE id=?').run(String(syncStage).trim().slice(0, 60), now, linkedJob.id);
+            } else {
+                workshopDb.prepare('UPDATE jobs SET updatedAt=? WHERE id=?').run(now, linkedJob.id);
+            }
+        }
         res.json(hydrateWorkOrder(workshopDb.prepare('SELECT * FROM work_orders WHERE id=?').get(info.lastInsertRowid)));
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
@@ -943,9 +965,78 @@ app.put('/api/work-orders/:id', requireMechanicAuth, (req, res) => {
     try {
         const row = workshopDb.prepare('SELECT * FROM work_orders WHERE id=?').get(req.params.id);
         if (!row) return res.status(404).json({ error: 'Work order not found' });
-        workshopDb.prepare('UPDATE work_orders SET customerId=?,data=?,updatedAt=? WHERE id=?')
-            .run(req.body.customerId ? parseInt(req.body.customerId) : null, JSON.stringify(cleanWorkOrderData(row.edition, req.body.data)), new Date().toISOString(), req.params.id);
+        const now = new Date().toISOString();
+        // Preserve existing jobId when older UI submits without jobId; allow explicit null/empty to unlink
+        const nextJobId = req.body.jobId === undefined
+            ? (row.jobId || null)
+            : (req.body.jobId ? parseInt(req.body.jobId) : null);
+        const linkedJob = nextJobId ? workshopDb.prepare('SELECT * FROM jobs WHERE id=?').get(nextJobId) : null;
+        const nextCustomerId = req.body.customerId !== undefined
+            ? (req.body.customerId ? parseInt(req.body.customerId) : null)
+            : (row.customerId || linkedJob?.customerId || null);
+        const cleaned = cleanWorkOrderData(row.edition, req.body.data);
+        if (linkedJob && !cleaned.header.woTag && linkedJob.trackingCode) {
+            cleaned.header.woTag = linkedJob.trackingCode;
+        }
+        workshopDb.prepare('UPDATE work_orders SET customerId=?,jobId=?,data=?,updatedAt=? WHERE id=?')
+            .run(nextCustomerId, linkedJob ? linkedJob.id : null, JSON.stringify(cleaned), now, req.params.id);
+        if (linkedJob) {
+            const syncStage = req.body.syncStage ? String(req.body.syncStage).trim().slice(0, 60) : null;
+            if (syncStage) {
+                workshopDb.prepare('UPDATE jobs SET stage=?, updatedAt=? WHERE id=?').run(syncStage, now, linkedJob.id);
+            } else {
+                workshopDb.prepare('UPDATE jobs SET updatedAt=? WHERE id=?').run(now, linkedJob.id);
+            }
+        }
         res.json(hydrateWorkOrder(workshopDb.prepare('SELECT * FROM work_orders WHERE id=?').get(req.params.id)));
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// One-click: create or return the linked Work Order for a Service Board job (pre-filled with customer, bike, and WC-XXXX tag)
+app.post('/api/jobs/:id/work-order', requireMechanicAuth, (req, res) => {
+    const edition = req.body?.edition === 'rim' ? 'rim' : 'disc';
+    const now = new Date().toISOString();
+    try {
+        const job = workshopDb.prepare('SELECT * FROM jobs WHERE id=?').get(req.params.id);
+        if (!job) return res.status(404).json({ error: 'Job not found' });
+
+        // Return existing linked work order if one already exists unless forceNew is passed
+        if (!req.body?.forceNew) {
+            const existing = workshopDb.prepare('SELECT * FROM work_orders WHERE jobId=? ORDER BY updatedAt DESC, id DESC LIMIT 1').get(job.id);
+            if (existing) return res.json({ created: false, workOrder: hydrateWorkOrder(existing), job });
+        }
+
+        const code = job.trackingCode || generateJobTrackingCode();
+        if (!job.trackingCode) {
+            workshopDb.prepare('UPDATE jobs SET trackingCode=?, updatedAt=? WHERE id=?').run(code, now, job.id);
+            job.trackingCode = code;
+        }
+        const cust = job.customerId
+            ? workshopDb.prepare('SELECT firstName,lastName FROM customers WHERE id=?').get(job.customerId)
+            : null;
+        const customerName = cust ? `${cust.firstName || ''} ${cust.lastName || ''}`.trim() : '';
+
+        const initialData = cleanWorkOrderData(edition, {
+            header: {
+                customer: customerName,
+                bike: job.bikeModel || '',
+                date: now.slice(0, 10),
+                tech: 'Steve',
+                woTag: code
+            }
+        });
+        const info = workshopDb.prepare('INSERT INTO work_orders (edition,customerId,jobId,data,createdAt,updatedAt) VALUES (?,?,?,?,?,?)')
+            .run(edition, job.customerId || null, job.id, JSON.stringify(initialData), now, now);
+
+        // If job is still in initial queue, optionally advance to Inspection when requested
+        if (req.body?.advanceToInspection && job.stage === 'In the shop') {
+            workshopDb.prepare('UPDATE jobs SET stage=?, updatedAt=? WHERE id=?').run('Inspection', now, job.id);
+            job.stage = 'Inspection';
+            job.updatedAt = now;
+        }
+
+        const createdWo = hydrateWorkOrder(workshopDb.prepare('SELECT * FROM work_orders WHERE id=?').get(info.lastInsertRowid));
+        res.json({ created: true, workOrder: createdWo, job });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -1576,23 +1667,42 @@ function summarizeWorkOrderProgress(woRow) {
         const tpl = WORK_ORDER_TEMPLATES[order.edition];
         if (!tpl) return null;
         let totalItems = 0, completedItems = 0, passedItems = 0, adjustedItems = 0, recommendItems = 0;
-        tpl.sections.forEach(sec => sec.items.forEach(it => {
-            totalItems++;
-            const r = order.data.items[it.id] || {};
-            if (r.pass) passedItems++;
-            if (r.adjusted) adjustedItems++;
-            if (r.recommend) recommendItems++;
-            if (r.pass || r.adjusted) completedItems++;
+        const sections = tpl.sections.map(sec => ({
+            title: sec.title,
+            items: sec.items.map(it => {
+                totalItems++;
+                const r = order.data.items[it.id] || {};
+                if (r.pass) passedItems++;
+                if (r.adjusted) adjustedItems++;
+                if (r.recommend) recommendItems++;
+                if (r.pass || r.adjusted) completedItems++;
+                return {
+                    id: it.id,
+                    title: it.title,
+                    pass: !!r.pass,
+                    adjusted: !!r.adjusted,
+                    recommend: !!r.recommend,
+                    notes: String(r.notes || '').trim()
+                };
+            })
         }));
+        const h = order.data.header || {};
         return {
             edition: tpl.editionLabel,
-            woTag: order.data.header.woTag || '',
+            woTag: h.woTag || '',
             totalItems,
             completedItems,
             passedItems,
             adjustedItems,
             recommendItems,
-            dateCompleted: order.data.dateCompleted || ''
+            measurements: {
+                chainWear: String(h.chainWear || '').trim(),
+                tirePressure: String(h.tirePressure || '').trim(),
+                rotorThickness: String(h.rotorThickness || '').trim(),
+            },
+            remarks: String(order.data.remarks || '').trim(),
+            dateCompleted: order.data.dateCompleted || '',
+            sections
         };
     } catch (_) {
         return null;
@@ -1639,9 +1749,14 @@ app.get('/api/public/repair-status', (req, res) => {
                     }
                 } catch (_) {}
             }
-            if (matchedWo && matchedWo.customerId) {
-                job = workshopDb.prepare('SELECT * FROM jobs WHERE customerId = ? ORDER BY updatedAt DESC, id DESC LIMIT 1')
-                    .get(matchedWo.customerId);
+            if (matchedWo) {
+                if (matchedWo.jobId) {
+                    job = workshopDb.prepare('SELECT * FROM jobs WHERE id = ?').get(matchedWo.jobId);
+                }
+                if (!job && matchedWo.customerId) {
+                    job = workshopDb.prepare('SELECT * FROM jobs WHERE customerId = ? ORDER BY updatedAt DESC, id DESC LIMIT 1')
+                        .get(matchedWo.customerId);
+                }
             }
         }
 
@@ -1661,11 +1776,16 @@ app.get('/api/public/repair-status', (req, res) => {
             ? workshopDb.prepare('SELECT date, dropWindow, items, estimate, needsQuote FROM bookings WHERE jobId = ? ORDER BY id DESC LIMIT 1').get(job.id)
             : null;
 
-        // Find linked inspection work order if we matched via job
-        if (!matchedWo && job && job.customerId) {
+        // Find linked inspection work order: prefer explicit jobId match, then fall back to unlinked customer work order
+        if (!matchedWo && job) {
             matchedWo = workshopDb.prepare(
-                'SELECT * FROM work_orders WHERE customerId = ? ORDER BY updatedAt DESC, id DESC LIMIT 1'
-            ).get(job.customerId);
+                'SELECT * FROM work_orders WHERE jobId = ? ORDER BY updatedAt DESC, id DESC LIMIT 1'
+            ).get(job.id);
+            if (!matchedWo && job.customerId) {
+                matchedWo = workshopDb.prepare(
+                    'SELECT * FROM work_orders WHERE customerId = ? AND (jobId IS NULL OR jobId = 0) ORDER BY updatedAt DESC, id DESC LIMIT 1'
+                ).get(job.customerId);
+            }
         }
 
         const inspectionProgress = summarizeWorkOrderProgress(matchedWo);
@@ -1681,6 +1801,11 @@ app.get('/api/public/repair-status', (req, res) => {
             ? (job.stage || 'In the shop')
             : (woData?.dateCompleted ? 'Waiting for pickup' : 'Service');
 
+        const latestUpdatedAt = [job?.updatedAt, matchedWo?.updatedAt]
+            .filter(Boolean)
+            .sort()
+            .pop() || job?.createdAt || matchedWo?.createdAt || null;
+
         res.json({
             trackingCode: job?.trackingCode || woData?.header?.woTag || upper,
             customerFirstName: customer?.firstName ? String(customer.firstName).trim() : (woData?.header?.customer ? String(woData.header.customer).trim().split(/\s+/)[0] : ''),
@@ -1695,7 +1820,7 @@ app.get('/api/public/repair-status', (req, res) => {
             dropOffWindow: booking?.dropWindow ? (BOOKING_WINDOW_LABELS[booking.dropWindow] || '') : '',
             inspectionProgress,
             createdAt: job?.createdAt || matchedWo?.createdAt || null,
-            updatedAt: job?.updatedAt || matchedWo?.updatedAt || null,
+            updatedAt: latestUpdatedAt,
         });
     } catch (err) {
         console.error('Repair status lookup error:', err.message);
