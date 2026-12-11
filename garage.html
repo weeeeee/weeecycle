@@ -145,12 +145,15 @@
                         Your Garage <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-hover:rotate-180"></i>
                     </button>
                     <div class="hidden group-hover:block absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50">
-                        <div class="bg-[#0B0B2B] border border-brand-orange/20 rounded-xl shadow-2xl overflow-hidden min-w-[210px]">
+                        <div class="bg-[#0B0B2B] border border-brand-orange/20 rounded-xl shadow-2xl overflow-hidden min-w-[230px]">
                             <a href="tire-pressure.html" class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm border-b border-gray-800/60">
                                 <i class="fa-solid fa-gauge-high text-brand-orange/50 text-xs"></i> Tire Pressure Calc
                             </a>
-                            <a href="garage.html" class="flex items-center gap-3 px-5 py-3 text-brand-orange font-bold hover:bg-brand-orange/10 transition font-display uppercase tracking-wide text-sm">
+                            <a href="garage.html" class="flex items-center gap-3 px-5 py-3 text-brand-orange font-bold hover:bg-brand-orange/10 transition font-display uppercase tracking-wide text-sm border-b border-gray-800/60">
                                 <i class="fa-solid fa-wrench text-brand-orange text-xs"></i> Bike Mechanic
+                            </a>
+                            <a href="maintenance-log.html" class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm">
+                                <i class="fa-solid fa-clipboard-list text-brand-orange/50 text-xs"></i> Maintenance Log
                             </a>
                         </div>
                     </div>
@@ -180,6 +183,7 @@
                     <div class="pl-3 border-l border-brand-orange/20 space-y-2">
                         <a class="block text-lg font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition" href="tire-pressure.html" onclick="this.closest('#mobile-menu').classList.add('hidden')">Tire Calc</a>
                         <a class="block text-lg font-display uppercase tracking-wide text-brand-orange font-bold" href="garage.html" onclick="this.closest('#mobile-menu').classList.add('hidden')">Bike Mechanic</a>
+                        <a class="block text-lg font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition" href="maintenance-log.html" onclick="this.closest('#mobile-menu').classList.add('hidden')">Maintenance Log</a>
                     </div>
                 </div>
                 <a class="text-xl font-display uppercase tracking-wide text-gray-200" href="mechanic-login.html" onclick="this.closest('#mobile-menu').classList.add('hidden')">Shop Mechanic</a>
@@ -275,6 +279,10 @@
                 <a href="tire-pressure.html"
                     class="inline-flex items-center justify-center gap-2 border border-gray-700 hover:border-brand-orange/50 text-gray-400 hover:text-white font-display uppercase tracking-wider text-sm py-4 px-6 rounded-xl transition duration-200">
                     <i class="fa-solid fa-gauge-high text-brand-orange/70"></i> Tire Pressure Calc
+                </a>
+                <a href="maintenance-log.html"
+                    class="inline-flex items-center justify-center gap-2 border border-gray-700 hover:border-brand-orange/50 text-gray-400 hover:text-white font-display uppercase tracking-wider text-sm py-4 px-6 rounded-xl transition duration-200">
+                    <i class="fa-solid fa-clipboard-list text-brand-orange/70"></i> Maintenance Log
                 </a>
             </div>
         </div>

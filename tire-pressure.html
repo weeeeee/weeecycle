@@ -151,12 +151,15 @@
                         Your Garage <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-hover:rotate-180"></i>
                     </button>
                     <div class="hidden group-hover:block absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50">
-                        <div class="bg-[#0B0B2B] border border-brand-orange/20 rounded-xl shadow-2xl overflow-hidden min-w-[210px]">
+                        <div class="bg-[#0B0B2B] border border-brand-orange/20 rounded-xl shadow-2xl overflow-hidden min-w-[230px]">
                             <a href="tire-pressure.html" class="flex items-center gap-3 px-5 py-3 text-brand-orange font-bold hover:bg-brand-orange/10 transition font-display uppercase tracking-wide text-sm border-b border-gray-800/60">
                                 <i class="fa-solid fa-gauge-high text-brand-orange text-xs"></i> Tire Pressure Calc
                             </a>
-                            <a href="garage.html" class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm">
+                            <a href="garage.html" class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm border-b border-gray-800/60">
                                 <i class="fa-solid fa-wrench text-brand-orange/50 text-xs"></i> Bike Mechanic
+                            </a>
+                            <a href="maintenance-log.html" class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm">
+                                <i class="fa-solid fa-clipboard-list text-brand-orange/50 text-xs"></i> Maintenance Log
                             </a>
                         </div>
                     </div>
@@ -197,6 +200,8 @@
                             href="tire-pressure.html" onclick="this.closest('#mobile-menu').classList.add('hidden')">Tire Calc</a>
                         <a class="block text-lg font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
                             href="garage.html" onclick="this.closest('#mobile-menu').classList.add('hidden')">Bike Mechanic</a>
+                        <a class="block text-lg font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
+                            href="maintenance-log.html" onclick="this.closest('#mobile-menu').classList.add('hidden')">Maintenance Log</a>
                     </div>
                 </div>
                 <a class="text-brand-orange text-xl font-display font-bold uppercase tracking-wide" href="/#services"
@@ -236,6 +241,19 @@
     <!-- Calculator -->
     <section class="py-12">
         <div class="container mx-auto px-4 max-w-4xl">
+
+            <!-- Linked Bike Banner (shown when arriving from Maintenance Log) -->
+            <div id="linked-bike-banner"
+                class="hidden mb-6 bg-[#0B0B2B] border border-brand-orange/40 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-sm">
+                    <i class="fa-solid fa-bicycle text-brand-orange"></i>
+                    <span class="text-gray-300">Pre-filled from your Bike Log: <strong id="linked-bike-name" class="text-white"></strong></span>
+                </div>
+                <a href="maintenance-log.html"
+                    class="text-xs font-display uppercase tracking-wider text-brand-orange hover:underline">
+                    ← Back to Maintenance Log
+                </a>
+            </div>
 
             <!-- Unit Toggle -->
             <div class="flex justify-center mb-8">
@@ -542,6 +560,42 @@
                             <div id="rear-fill" class="bg-brand-orange h-2 rounded-full transition-all duration-700" style="width: 0%"></div>
                         </div>
                         <div id="rear-load-label" class="text-xs text-gray-600 mt-2"></div>
+                    </div>
+                </div>
+
+                <!-- Save to Personal Bike Maintenance Log -->
+                <div class="bg-[#0B0B2B] border border-[#00b67a]/40 rounded-2xl p-6 mb-6 shadow-xl">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-[#00b67a] font-display uppercase tracking-widest text-xs font-bold mb-1">
+                                <i class="fa-solid fa-clipboard-list"></i> Free Personal Bike Maintenance Log
+                            </div>
+                            <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide">
+                                Save These Pressures To Your Bike
+                            </h3>
+                            <p class="text-gray-400 text-xs mt-0.5">
+                                Stored privately in your browser alongside your chain date, tubeless sealant reminders, and printable checklists.
+                            </p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-shrink-0">
+                            <select id="save-bike-select" onchange="toggleNewBikeNameInput()"
+                                class="input-field rounded-lg px-3.5 py-2.5 text-sm font-body min-w-[180px]">
+                                <option value="__new__">+ New Bike...</option>
+                            </select>
+                            <input id="save-bike-new-name" type="text" placeholder="Bike name (e.g. Gravel Bike)"
+                                class="input-field rounded-lg px-3.5 py-2.5 text-sm font-body min-w-[180px]" />
+                            <button type="button" onclick="savePressuresToLog()"
+                                class="inline-flex items-center justify-center gap-2 bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold uppercase tracking-wider text-sm py-2.5 px-5 rounded-lg transition whitespace-nowrap shadow-lg">
+                                <i class="fa-solid fa-floppy-disk"></i> Save PSI
+                            </button>
+                        </div>
+                    </div>
+                    <div id="save-bike-feedback" class="hidden mt-4 pt-3 border-t border-gray-800 flex flex-wrap items-center justify-between gap-3 text-sm">
+                        <span id="save-bike-feedback-text" class="text-[#00b67a] font-medium"></span>
+                        <a id="save-bike-open-link" href="maintenance-log.html"
+                            class="inline-flex items-center gap-2 bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider text-xs py-2 px-4 rounded-lg transition">
+                            Open Maintenance Log <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </a>
                     </div>
                 </div>
 
@@ -852,13 +906,203 @@
                 .map(t => `<li class="flex gap-2"><span>${t}</span></li>`).join('');
             document.getElementById('tips-list').innerHTML = tipsHtml;
 
+            lastCalcResult = {
+                frontPSI,
+                rearPSI,
+                frontMm,
+                rearMm,
+                tubeType,
+                tireCat,
+                terrain: currentTerrain,
+                riderLbs: Math.round(riderLbs * 10) / 10,
+                bikeLbs: Math.round(bikeLbs * 10) / 10
+            };
+            populateSaveBikeSelect();
+            document.getElementById('save-bike-feedback').classList.add('hidden');
+
             const resultsEl = document.getElementById('results');
             resultsEl.classList.remove('hidden');
             setTimeout(() => resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
         }
 
+        // ── Two-Way Integration with Personal Bike Maintenance Log ────────────
+        const BIKE_LOG_KEY = 'weeecycle_bike_log_v1';
+        let lastCalcResult = null;
+        let linkedBikeId = null;
+
+        function readBikeLog() {
+            try {
+                const raw = localStorage.getItem(BIKE_LOG_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.bikes)) return parsed;
+                }
+            } catch (e) {}
+            return { version: 1, unit: 'mi', activeBikeId: null, bikes: [] };
+        }
+
+        function writeBikeLog(data) {
+            localStorage.setItem(BIKE_LOG_KEY, JSON.stringify(data));
+        }
+
+        function populateSaveBikeSelect() {
+            const log = readBikeLog();
+            const sel = document.getElementById('save-bike-select');
+            if (!sel) return;
+            sel.innerHTML = '';
+            log.bikes.forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b.id;
+                opt.textContent = b.name;
+                sel.appendChild(opt);
+            });
+            const newOpt = document.createElement('option');
+            newOpt.value = '__new__';
+            newOpt.textContent = '+ Create New Bike...';
+            sel.appendChild(newOpt);
+
+            if (linkedBikeId && log.bikes.some(b => b.id === linkedBikeId)) {
+                sel.value = linkedBikeId;
+            } else if (log.activeBikeId && log.bikes.some(b => b.id === log.activeBikeId)) {
+                sel.value = log.activeBikeId;
+            } else if (log.bikes.length > 0) {
+                sel.value = log.bikes[0].id;
+            } else {
+                sel.value = '__new__';
+            }
+            toggleNewBikeNameInput();
+        }
+
+        function toggleNewBikeNameInput() {
+            const sel = document.getElementById('save-bike-select');
+            const input = document.getElementById('save-bike-new-name');
+            if (!sel || !input) return;
+            if (sel.value === '__new__') {
+                input.classList.remove('hidden');
+            } else {
+                input.classList.add('hidden');
+            }
+        }
+
+        function defaultRemindersForNewBike(tubeType) {
+            return [
+                { id: 'sealant', name: 'Tubeless Sealant Top-Off', icon: 'fa-droplet', intervalDays: 90, intervalDist: null, lastDate: '', lastOdo: null, enabled: tubeType === 'tubeless', bookService: 'A La Carte', bookLabel: 'Tubeless Service' },
+                { id: 'chain-install', name: 'Chain Wear / Replacement', icon: 'fa-link', intervalDays: 180, intervalDist: 1500, lastDate: '', lastOdo: null, enabled: true, bookService: 'A La Carte', bookLabel: 'Chain Install ($10)' },
+                { id: 'chain-lube', name: 'Chain Lube / Wax Refresh', icon: 'fa-oil-can', intervalDays: 14, intervalDist: 200, lastDate: '', lastOdo: null, enabled: true },
+                { id: 'brakes', name: 'Brake Pads & Bleed Check', icon: 'fa-hand', intervalDays: 180, intervalDist: 2000, lastDate: '', lastOdo: null, enabled: true, bookService: 'The Tune-Up', bookLabel: 'Book Tune-Up' },
+                { id: 'tires', name: 'Tire Wear & Cut Inspection', icon: 'fa-circle-dot', intervalDays: 120, intervalDist: 1500, lastDate: '', lastOdo: null, enabled: true },
+                { id: 'tuneup', name: 'Full Tune-Up / Safety Check', icon: 'fa-screwdriver-wrench', intervalDays: 365, intervalDist: 3000, lastDate: '', lastOdo: null, enabled: true, bookService: 'The Tune-Up', bookLabel: 'Book Tune-Up ($100)' }
+            ];
+        }
+
+        function savePressuresToLog() {
+            if (!lastCalcResult) return;
+            const log = readBikeLog();
+            const sel = document.getElementById('save-bike-select');
+            const newNameInput = document.getElementById('save-bike-new-name');
+            const chosen = sel.value;
+            let targetBike = null;
+
+            if (chosen === '__new__') {
+                const defaultName = lastCalcResult.terrain === 'gravel' ? 'My Gravel Bike'
+                    : lastCalcResult.terrain === 'mixed' ? 'My All-Road Bike' : 'My Road Bike';
+                const bikeName = (newNameInput.value || '').trim() || defaultName;
+                targetBike = {
+                    id: 'bike_' + Date.now(),
+                    name: bikeName,
+                    year: '',
+                    type: lastCalcResult.terrain,
+                    weight: lastCalcResult.bikeLbs,
+                    weightUnit: 'lbs',
+                    riderWeight: lastCalcResult.riderLbs,
+                    drivetrain: '',
+                    serial: '',
+                    odometer: '',
+                    tireBrand: '',
+                    frontWidth: lastCalcResult.frontMm,
+                    rearWidth: lastCalcResult.rearMm,
+                    tubeType: lastCalcResult.tubeType,
+                    tireCategory: lastCalcResult.tireCat,
+                    frontPsi: lastCalcResult.frontPSI,
+                    rearPsi: lastCalcResult.rearPSI,
+                    notes: '',
+                    reminders: defaultRemindersForNewBike(lastCalcResult.tubeType),
+                    checklists: { preride: {}, wetride: {}, seasonal: {} },
+                    logs: [],
+                    updatedAt: new Date().toISOString()
+                };
+                log.bikes.push(targetBike);
+                newNameInput.value = '';
+            } else {
+                targetBike = log.bikes.find(b => b.id === chosen);
+                if (!targetBike) return;
+                targetBike.frontPsi = lastCalcResult.frontPSI;
+                targetBike.rearPsi = lastCalcResult.rearPSI;
+                targetBike.frontWidth = lastCalcResult.frontMm;
+                targetBike.rearWidth = lastCalcResult.rearMm;
+                targetBike.tubeType = lastCalcResult.tubeType;
+                targetBike.tireCategory = lastCalcResult.tireCat;
+                targetBike.weight = lastCalcResult.bikeLbs;
+                targetBike.weightUnit = 'lbs';
+                targetBike.riderWeight = lastCalcResult.riderLbs;
+                targetBike.updatedAt = new Date().toISOString();
+                const sealRem = (targetBike.reminders || []).find(r => r.id === 'sealant');
+                if (sealRem) sealRem.enabled = lastCalcResult.tubeType === 'tubeless';
+            }
+
+            log.activeBikeId = targetBike.id;
+            linkedBikeId = targetBike.id;
+            writeBikeLog(log);
+            populateSaveBikeSelect();
+
+            const fb = document.getElementById('save-bike-feedback');
+            document.getElementById('save-bike-feedback-text').textContent =
+                `Saved ${lastCalcResult.frontPSI} PSI (F) / ${lastCalcResult.rearPSI} PSI (R) to "${targetBike.name}"!`;
+            document.getElementById('save-bike-open-link').href =
+                `maintenance-log.html?bikeId=${encodeURIComponent(targetBike.id)}&saved=psi`;
+            fb.classList.remove('hidden');
+        }
+
+        (function initFromLinkedBike() {
+            const params = new URLSearchParams(window.location.search);
+            const bikeId = params.get('bikeId');
+            if (!bikeId) return;
+            const log = readBikeLog();
+            const bike = log.bikes.find(b => b.id === bikeId);
+            if (!bike) return;
+
+            linkedBikeId = bike.id;
+            document.getElementById('linked-bike-name').textContent = bike.name;
+            document.getElementById('linked-bike-banner').classList.remove('hidden');
+
+            if (bike.riderWeight) document.getElementById('rider-weight').value = bike.riderWeight;
+            if (bike.weight) document.getElementById('bike-weight').value = bike.weight;
+            if (bike.frontWidth) document.getElementById('front-width').value = String(bike.frontWidth);
+            if (bike.rearWidth) document.getElementById('rear-width').value = String(bike.rearWidth);
+            if (['road', 'gravel', 'mixed'].includes(bike.type)) setTerrain(bike.type);
+            if (bike.tubeType) {
+                const r = document.querySelector(`input[name="tube-type"][value="${bike.tubeType}"]`);
+                if (r) r.checked = true;
+            }
+            if (bike.tireCategory) {
+                const c = document.querySelector(`input[name="tire-category"][value="${bike.tireCategory}"]`);
+                if (c) c.checked = true;
+            }
+
+            if (bike.riderWeight && bike.weight && bike.frontWidth && bike.rearWidth) {
+                calculate();
+            }
+        })();
+
         document.addEventListener('keydown', e => {
-            if (e.key === 'Enter') calculate();
+            if (e.key === 'Enter') {
+                if (document.activeElement && document.activeElement.id === 'save-bike-new-name') {
+                    e.preventDefault();
+                    savePressuresToLog();
+                } else {
+                    calculate();
+                }
+            }
         });
     </script>
 

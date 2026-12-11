@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PXE6HLHC80"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-PXE6HLHC80');
+    </script>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Free Bike Maintenance Log &amp; Checklist | Your Garage | Weeecycle.net</title>
+    <meta name="description"
+        content="Free personal bike maintenance log stored privately in your browser. Save bike specs, tire sizes, front &amp; rear PSI, chain install dates, tubeless sealant top-off reminders, service history, and printable checklists." />
+    <meta name="keywords"
+        content="bike maintenance log, bicycle service tracker, tubeless sealant reminder, chain replacement tracker, bike specs sheet, printable bike checklist, gravel bike maintenance, road bike maintenance, weeecycle" />
+    <meta name="author" content="Weeecycle.net" />
+    <link rel="canonical" href="https://weeecycle.net/maintenance-log.html" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://weeecycle.net/maintenance-log.html" />
+    <meta property="og:title" content="Free Personal Bike Maintenance Log &amp; Checklists | Weeecycle.net" />
+    <meta property="og:description"
+        content="Track your bikes, tire PSI, chain install date, tubeless sealant top-offs, and printable pre-ride checklists — 100% free, private, and stored locally in your browser." />
+    <meta property="og:image" content="https://weeecycle.net/images/hero_gravel_realistic.png" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://weeecycle.net/maintenance-log.html" />
+    <meta name="twitter:title" content="Free Personal Bike Maintenance Log &amp; Checklists | Weeecycle.net" />
+    <meta name="twitter:description"
+        content="Save your bike specs, tire PSI, chain install date, and tubeless sealant reminders in your browser with printable checklists. Free, no signup." />
+    <meta name="twitter:image" content="https://weeecycle.net/images/hero_gravel_realistic.png" />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Weeecycle Personal Bike Maintenance Log",
+      "description": "Free browser-based personal bicycle maintenance log. Track bike specs, tire sizes and PSI, chain install dates, tubeless sealant top-off reminders, service history, and printable pre-ride and seasonal checklists.",
+      "url": "https://weeecycle.net/maintenance-log.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "provider": {
+        "@type": "LocalBusiness",
+        "name": "Weeecycle Workshop",
+        "url": "https://weeecycle.net",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Lexington",
+          "addressRegion": "KY",
+          "addressCountry": "US"
+        }
+      }
+    }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&family=Roboto+Condensed:ital,wght@0,300;0,400;0,700;1,400&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { dark: '#050511', blue: '#0B0B3B', orange: '#FF8000', slate: '#1e293b', light: '#f8fafc' }
+                    },
+                    fontFamily: { display: ['Teko', 'sans-serif'], body: ['Roboto Condensed', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050511; }
+        ::-webkit-scrollbar-thumb { background: #FF8000; border-radius: 4px; }
+
+        .log-input {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 128, 0, 0.22);
+            color: #f8fafc;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .log-input:focus {
+            border-color: #FF8000;
+            box-shadow: 0 0 0 3px rgba(255, 128, 0, 0.12);
+            outline: none;
+        }
+        .log-input::placeholder { color: rgba(255, 255, 255, 0.28); }
+        select.log-input option { background: #050511; color: #f8fafc; }
+
+        .bike-pill {
+            transition: all 0.2s ease;
+        }
+        .bike-pill.active {
+            background: #FF8000;
+            color: #ffffff;
+            border-color: #FF8000;
+            box-shadow: 0 4px 20px rgba(255, 128, 0, 0.3);
+        }
+
+        .checklist-tab.active {
+            background: rgba(255, 128, 0, 0.16);
+            color: #FF8000;
+            border-color: rgba(255, 128, 0, 0.5);
+        }
+
+        .custom-checkbox {
+            accent-color: #FF8000;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.28s ease forwards; }
+
+        /* ── Clean Ink-Friendly Print Stylesheet ─────────────────────────── */
+        #print-sheet { display: none; }
+
+        @media print {
+            @page {
+                size: letter portrait;
+                margin: 0.5in;
+            }
+            body {
+                background: #ffffff !important;
+                color: #111827 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                font-family: 'Roboto Condensed', Arial, sans-serif !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print { display: none !important; }
+            #print-sheet {
+                display: block !important;
+                color: #111827 !important;
+            }
+            .print-card {
+                border: 1.5px solid #cbd5e1;
+                border-radius: 8px;
+                padding: 12px 14px;
+                margin-bottom: 12px;
+                page-break-inside: avoid;
+            }
+            .print-psi-box {
+                border: 2px solid #111827;
+                border-radius: 8px;
+                padding: 10px 14px;
+                text-align: center;
+            }
+            .print-checkbox {
+                display: inline-block;
+                width: 13px;
+                height: 13px;
+                border: 1.5px solid #374151;
+                border-radius: 2px;
+                margin-right: 8px;
+                vertical-align: middle;
+                flex-shrink: 0;
+            }
+            .print-checkbox.checked {
+                background: #111827;
+                position: relative;
+            }
+            .print-checkbox.checked::after {
+                content: '✓';
+                color: #fff;
+                font-size: 10px;
+                line-height: 11px;
+                display: block;
+                text-align: center;
+            }
+        }
+    </style>
+    <link rel="icon" type="image/png" href="images/logo/gradient-bike.png" />
+    <link rel="apple-touch-icon" href="images/logo/gradient-bike.png" />
+    <link rel="manifest" href="/manifest.json" />
+</head>
+
+<body class="bg-brand-dark text-gray-200 font-body antialiased selection:bg-brand-orange selection:text-white pb-20 md:pb-0">
+
+    <!-- Navigation -->
+    <nav class="no-print fixed top-0 w-full z-50 bg-brand-dark/95 backdrop-blur border-b border-brand-orange/20 shadow-xl transition-all duration-300">
+        <div class="container mx-auto px-4 h-20 flex items-center justify-between gap-6">
+            <a class="flex items-center group flex-shrink-0" href="index.html">
+                <img src="images/logo/logo-landscape.png" alt="Weeecycle.net"
+                    class="h-10 md:h-12 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,128,0,0.3)] transition transform group-hover:scale-105" />
+            </a>
+            <div class="hidden md:flex items-center gap-6 lg:gap-8">
+                <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide whitespace-nowrap"
+                    href="/#services">Services</a>
+                <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide whitespace-nowrap"
+                    href="/#handbook">Handbook</a>
+                <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide whitespace-nowrap"
+                    href="https://weeecycle.substack.com" target="_blank" rel="noopener noreferrer">Substack</a>
+                <div class="relative group">
+                    <button
+                        class="font-display text-lg text-brand-orange font-bold uppercase tracking-wide flex items-center gap-1.5 whitespace-nowrap">
+                        Your Garage <i
+                            class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-hover:rotate-180"></i>
+                    </button>
+                    <div class="hidden group-hover:block absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50">
+                        <div
+                            class="bg-[#0B0B2B] border border-brand-orange/20 rounded-xl shadow-2xl overflow-hidden min-w-[230px]">
+                            <a href="tire-pressure.html"
+                                class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm border-b border-gray-800/60">
+                                <i class="fa-solid fa-gauge-high text-brand-orange/50 text-xs"></i> Tire Pressure Calc
+                            </a>
+                            <a href="garage.html"
+                                class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm border-b border-gray-800/60">
+                                <i class="fa-solid fa-wrench text-brand-orange/50 text-xs"></i> Bike Mechanic
+                            </a>
+                            <a href="maintenance-log.html"
+                                class="flex items-center gap-3 px-5 py-3 text-brand-orange font-bold hover:bg-brand-orange/10 transition font-display uppercase tracking-wide text-sm">
+                                <i class="fa-solid fa-clipboard-list text-brand-orange text-xs"></i> Maintenance Log
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <a class="bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider py-2 px-5 lg:px-6 rounded transition transform hover:-translate-y-1 shadow-lg shadow-orange-900/50 whitespace-nowrap"
+                    href="/#services">Book Service</a>
+                <a class="bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold uppercase tracking-wider py-2 px-5 lg:px-6 rounded transition transform hover:-translate-y-1 shadow-lg whitespace-nowrap"
+                    href="donate.html">Donate a Bike</a>
+                <div class="flex items-center gap-4 border-l border-gray-700 pl-5 ml-1">
+                    <a href="https://www.instagram.com/weeecycle/" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-instagram text-xl"></i></a>
+                    <a href="https://www.facebook.com/profile.php?id=61584485203543" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-facebook text-xl"></i></a>
+                    <a href="https://www.youtube.com/@weeecycle" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-youtube text-xl"></i></a>
+                    <a href="https://www.tiktok.com/@weeecycling" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-tiktok text-xl"></i></a>
+                </div>
+            </div>
+            <button class="md:hidden text-white hover:text-brand-orange transition"
+                onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <span class="material-symbols-outlined text-4xl">menu</span>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div class="hidden md:hidden bg-brand-dark border-t border-brand-orange/20 absolute w-full left-0 shadow-2xl"
+            id="mobile-menu">
+            <div class="flex flex-col p-4 space-y-4">
+                <a class="text-xl font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
+                    href="/#services" onclick="this.closest('#mobile-menu').classList.add('hidden')">Services</a>
+                <a class="text-xl font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
+                    href="/#handbook" onclick="this.closest('#mobile-menu').classList.add('hidden')">Handbook</a>
+                <a class="text-xl font-display uppercase tracking-wide text-gray-200"
+                    href="https://weeecycle.substack.com" target="_blank" rel="noopener noreferrer"
+                    onclick="this.closest('#mobile-menu').classList.add('hidden')">Substack</a>
+                <div>
+                    <p class="text-xs text-brand-orange font-display uppercase tracking-widest mb-2">Your Garage</p>
+                    <div class="pl-3 border-l border-brand-orange/20 space-y-2">
+                        <a class="block text-lg font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
+                            href="tire-pressure.html"
+                            onclick="this.closest('#mobile-menu').classList.add('hidden')">Tire Calc</a>
+                        <a class="block text-lg font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
+                            href="garage.html" onclick="this.closest('#mobile-menu').classList.add('hidden')">Bike
+                            Mechanic</a>
+                        <a class="block text-lg font-display uppercase tracking-wide text-brand-orange font-bold"
+                            href="maintenance-log.html"
+                            onclick="this.closest('#mobile-menu').classList.add('hidden')">Maintenance Log</a>
+                    </div>
+                </div>
+                <a class="text-xl font-display uppercase tracking-wide text-gray-200" href="mechanic-login.html"
+                    onclick="this.closest('#mobile-menu').classList.add('hidden')">Shop Mechanic</a>
+                <a class="text-brand-orange text-xl font-display font-bold uppercase tracking-wide" href="/#services"
+                    onclick="this.closest('#mobile-menu').classList.add('hidden')">Book Now</a>
+                <a class="text-[#00b67a] text-xl font-display font-bold uppercase tracking-wide" href="donate.html"
+                    onclick="this.closest('#mobile-menu').classList.add('hidden')">Donate a Bike</a>
+                <div class="flex gap-6 pt-4 border-t border-gray-800">
+                    <a href="https://www.instagram.com/weeecycle/" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-instagram text-2xl"></i></a>
+                    <a href="https://www.facebook.com/profile.php?id=61584485203543" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-facebook text-2xl"></i></a>
+                    <a href="https://www.youtube.com/@weeecycle" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-youtube text-2xl"></i></a>
+                    <a href="https://www.tiktok.com/@weeecycling" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-tiktok text-2xl"></i></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Interactive App -->
+    <div class="no-print">
+
+        <!-- Hero -->
+        <section class="relative pt-32 pb-10 bg-gradient-to-b from-brand-blue/80 to-brand-dark overflow-hidden">
+            <div class="absolute inset-0 opacity-10"
+                style="background-image: repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(255,128,0,0.4) 40px,rgba(255,128,0,0.4) 41px),repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,128,0,0.4) 40px,rgba(255,128,0,0.4) 41px);">
+            </div>
+            <div class="container mx-auto px-4 max-w-6xl text-center relative z-10">
+                <div
+                    class="inline-flex items-center gap-2 bg-brand-orange/10 border border-brand-orange/30 rounded-full px-5 py-1.5 mb-5">
+                    <i class="fa-solid fa-lock text-brand-orange text-xs"></i>
+                    <span class="font-display text-brand-orange uppercase tracking-widest text-sm">100% Free &amp; Local
+                        — No Login Required</span>
+                </div>
+                <h1
+                    class="font-display font-bold text-6xl md:text-8xl text-white uppercase tracking-tight leading-none mb-4">
+                    Personal Bike <span
+                        class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-orange-300">Maintenance
+                        Log</span>
+                </h1>
+                <p class="font-body text-lg md:text-xl text-gray-300 max-w-2xl mx-auto font-light mb-6">
+                    Save your bike specs, dialed-in front &amp; rear PSI, chain install date, and tubeless sealant
+                    reminders right in your browser — with printable garage sheets &amp; checklists.
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-gray-400 text-sm font-display uppercase tracking-wider">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-gauge-high text-brand-orange/80"></i>
+                        Syncs With Tire Calc</span>
+                    <span class="text-gray-700 hidden md:inline">·</span>
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-bell text-brand-orange/80"></i>
+                        Sealant &amp; Chain Reminders</span>
+                    <span class="text-gray-700 hidden md:inline">·</span>
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-print text-brand-orange/80"></i>
+                        Printable Spec Sheet</span>
+                    <span class="text-gray-700 hidden md:inline">·</span>
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-brand-orange/80"></i>
+                        Stored Only On Your Device</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Toast Banner -->
+        <div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-2 pointer-events-none"></div>
+
+        <!-- Garage Toolbar (Bike Tabs + Actions) -->
+        <section class="py-6 border-b border-gray-800/80 bg-[#07071a]/80 sticky top-20 z-30 backdrop-blur">
+            <div class="container mx-auto px-4 max-w-6xl flex flex-wrap items-center justify-between gap-4">
+                <div id="bike-tabs" class="flex flex-wrap items-center gap-2">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex bg-brand-dark border border-gray-700 rounded-lg p-0.5 text-xs font-display uppercase tracking-wider">
+                        <button id="unit-mi" onclick="setDistanceUnit('mi')"
+                            class="px-3 py-1.5 rounded-md transition">mi</button>
+                        <button id="unit-km" onclick="setDistanceUnit('km')"
+                            class="px-3 py-1.5 rounded-md transition">km</button>
+                    </div>
+                    <button onclick="openBikeModal()"
+                        class="inline-flex items-center gap-2 bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider text-sm py-2 px-4 rounded-lg transition shadow-lg shadow-orange-900/30">
+                        <i class="fa-solid fa-plus"></i> Add Bike
+                    </button>
+                    <button id="btn-print-top" onclick="printBikeSheet()"
+                        class="hidden inline-flex items-center gap-2 bg-[#0B0B2B] hover:bg-brand-orange/15 border border-brand-orange/40 text-brand-orange font-display font-bold uppercase tracking-wider text-sm py-2 px-4 rounded-lg transition">
+                        <i class="fa-solid fa-print"></i> Print Sheet
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace -->
+        <main class="container mx-auto px-4 max-w-6xl py-10">
+
+            <!-- Empty State (Shown when user has 0 bikes) -->
+            <div id="empty-state" class="hidden fade-in">
+                <div
+                    class="bg-gradient-to-br from-[#0B0B2B] to-brand-dark border border-brand-orange/30 rounded-2xl p-8 md:p-14 text-center max-w-3xl mx-auto shadow-2xl">
+                    <div
+                        class="w-20 h-20 bg-brand-orange/15 border border-brand-orange/40 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fa-solid fa-bicycle text-brand-orange text-4xl"></i>
+                    </div>
+                    <h2 class="font-display font-bold text-4xl md:text-5xl text-white uppercase tracking-wide mb-3">
+                        Build Your Digital <span class="text-brand-orange">Bike Stand</span>
+                    </h2>
+                    <p class="text-gray-300 text-lg font-light max-w-xl mx-auto mb-8 leading-relaxed">
+                        Never forget your tubeless sealant top-off date, chain mileage, or dialed-in tire pressure
+                        again. Add your first bike below — or load a sample gravel bike to explore how it works.
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+                        <button onclick="openBikeModal()"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-xl uppercase tracking-wider py-4 px-10 rounded-xl transition transform hover:-translate-y-0.5 shadow-xl shadow-orange-900/40">
+                            <i class="fa-solid fa-plus"></i> Add Your First Bike
+                        </button>
+                        <button onclick="loadSampleBike()"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-transparent border border-gray-600 hover:border-brand-orange text-gray-200 hover:text-brand-orange font-display font-bold text-xl uppercase tracking-wider py-4 px-8 rounded-xl transition">
+                            <i class="fa-solid fa-sparkles"></i> Load Sample Gravel Bike
+                        </button>
+                    </div>
+                    <div class="grid sm:grid-cols-3 gap-4 text-left border-t border-gray-800 pt-6">
+                        <div class="bg-brand-dark/60 border border-gray-800/80 rounded-xl p-4">
+                            <i class="fa-solid fa-gauge-high text-brand-orange mb-2 block"></i>
+                            <div class="font-display text-white uppercase tracking-wide text-lg">Specs &amp; PSI</div>
+                            <p class="text-xs text-gray-400 mt-1">Store tire widths, sealant type, drivetrain, and pull
+                                pressures straight from our Tire Pressure Calc.</p>
+                        </div>
+                        <div class="bg-brand-dark/60 border border-gray-800/80 rounded-xl p-4">
+                            <i class="fa-solid fa-clock-rotate-left text-brand-orange mb-2 block"></i>
+                            <div class="font-display text-white uppercase tracking-wide text-lg">Smart Reminders</div>
+                            <p class="text-xs text-gray-400 mt-1">Automatic countdowns for sealant, chain wear, brake
+                                checks, and tune-ups — plus calendar (.ics) exports.</p>
+                        </div>
+                        <div class="bg-brand-dark/60 border border-gray-800/80 rounded-xl p-4">
+                            <i class="fa-solid fa-print text-brand-orange mb-2 block"></i>
+                            <div class="font-display text-white uppercase tracking-wide text-lg">Printable Sheet</div>
+                            <p class="text-xs text-gray-400 mt-1">Print a crisp 1-page garage card with huge PSI numbers
+                                and checklists to tape next to your floor pump.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Bike Dashboard -->
+            <div id="bike-dashboard" class="hidden space-y-8 fade-in">
+
+                <!-- Top Row: Bike Header + Alert Summary -->
+                <div class="bg-[#0B0B2B] border border-brand-orange/25 rounded-2xl p-6 md:p-8 shadow-2xl">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-gray-800/80">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-3 mb-2">
+                                <span id="bike-type-badge"
+                                    class="bg-brand-orange/15 text-brand-orange border border-brand-orange/30 font-display font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full"></span>
+                                <span id="bike-year-badge"
+                                    class="hidden bg-gray-800 text-gray-300 font-display text-xs uppercase tracking-widest px-3 py-1 rounded-full"></span>
+                                <span id="bike-alert-pill"
+                                    class="font-display font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full"></span>
+                            </div>
+                            <h2 id="bike-title"
+                                class="font-display font-bold text-4xl md:text-5xl text-white uppercase tracking-wide leading-none">
+                            </h2>
+                            <p id="bike-subtitle" class="text-gray-400 text-sm mt-2"></p>
+                        </div>
+
+                        <!-- Quick Odometer + Edit Actions -->
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div
+                                class="flex items-center gap-2 bg-brand-dark/80 border border-gray-700/80 rounded-xl px-4 py-2.5">
+                                <i class="fa-solid fa-road text-brand-orange text-sm"></i>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-widest text-gray-500 font-display leading-none">
+                                        Odometer</div>
+                                    <div class="flex items-center gap-1.5 mt-0.5">
+                                        <input id="quick-odometer" type="number" min="0" step="1"
+                                            class="bg-transparent text-white font-display font-bold text-xl w-20 focus:outline-none focus:text-brand-orange"
+                                            title="Update total mileage" onchange="updateQuickOdometer(this.value)" />
+                                        <span id="quick-odo-unit" class="text-xs text-gray-400 uppercase font-display">mi</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="openBikeModal(true)"
+                                class="inline-flex items-center gap-2 bg-brand-dark hover:bg-gray-800 border border-gray-700 hover:border-brand-orange/50 text-gray-200 font-display uppercase tracking-wider text-sm py-3 px-4 rounded-xl transition">
+                                <i class="fa-solid fa-pen-to-square text-brand-orange"></i> Edit Specs
+                            </button>
+                            <button onclick="deleteCurrentBike()"
+                                class="inline-flex items-center justify-center bg-brand-dark hover:bg-red-950/60 border border-gray-800 hover:border-red-500/50 text-gray-400 hover:text-red-400 py-3 px-3.5 rounded-xl transition"
+                                title="Delete this bike">
+                                <i class="fa-solid fa-trash-can text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Specs + PSI Grid -->
+                    <div class="grid lg:grid-cols-12 gap-6 pt-6">
+
+                        <!-- Dialed-In Tire & PSI Block -->
+                        <div class="lg:col-span-5 bg-gradient-to-br from-brand-dark/90 to-[#0d0d2e] border border-brand-orange/30 rounded-xl p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="font-display uppercase tracking-widest text-sm text-brand-orange font-bold flex items-center gap-2">
+                                        <i class="fa-solid fa-gauge-high"></i> Tire Setup &amp; Target PSI
+                                    </span>
+                                    <span id="spec-tube-badge"
+                                        class="text-xs font-display uppercase tracking-wider bg-brand-orange/15 text-brand-orange px-2.5 py-0.5 rounded-full"></span>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3 mb-4">
+                                    <div class="bg-brand-dark/80 border border-gray-800 rounded-xl p-4 text-center">
+                                        <div class="text-xs font-display uppercase tracking-widest text-gray-400">Front</div>
+                                        <div class="flex items-baseline justify-center gap-1 my-1">
+                                            <span id="spec-front-psi" class="font-display font-bold text-5xl text-white leading-none">—</span>
+                                            <span class="font-display text-lg text-brand-orange">PSI</span>
+                                        </div>
+                                        <div id="spec-front-width" class="text-xs text-gray-500"></div>
+                                    </div>
+                                    <div class="bg-brand-dark/80 border border-gray-800 rounded-xl p-4 text-center">
+                                        <div class="text-xs font-display uppercase tracking-widest text-gray-400">Rear</div>
+                                        <div class="flex items-baseline justify-center gap-1 my-1">
+                                            <span id="spec-rear-psi" class="font-display font-bold text-5xl text-white leading-none">—</span>
+                                            <span class="font-display text-lg text-brand-orange">PSI</span>
+                                        </div>
+                                        <div id="spec-rear-width" class="text-xs text-gray-500"></div>
+                                    </div>
+                                </div>
+
+                                <div id="spec-tire-model" class="text-xs text-gray-400 mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-dot text-gray-600"></i>
+                                    <span></span>
+                                </div>
+                            </div>
+
+                            <a id="recalc-psi-link" href="tire-pressure.html"
+                                class="w-full inline-flex items-center justify-center gap-2 bg-brand-orange/15 hover:bg-brand-orange text-brand-orange hover:text-white border border-brand-orange/40 font-display font-bold uppercase tracking-wider text-sm py-2.5 px-4 rounded-lg transition">
+                                <i class="fa-solid fa-calculator"></i> Calculate / Update PSI in Tire Calc
+                            </a>
+                        </div>
+
+                        <!-- Bike Specs Details -->
+                        <div class="lg:col-span-7 grid sm:grid-cols-2 gap-3 content-start">
+                            <div class="bg-brand-dark/60 border border-gray-800/80 rounded-xl p-4">
+                                <div class="text-xs font-display uppercase tracking-widest text-gray-500 mb-1">Drivetrain</div>
+                                <div id="spec-drivetrain" class="text-white text-base font-medium">—</div>
+                            </div>
+                            <div class="bg-brand-dark/60 border border-gray-800/80 rounded-xl p-4">
+                                <div class="text-xs font-display uppercase tracking-widest text-gray-500 mb-1">Bike Weight</div>
+                                <div id="spec-weight" class="text-white text-base font-medium">—</div>
+                            </div>
+                            <div class="bg-brand-dark/60 border border-gray-800/80 rounded-xl p-4">
+                                <div class="text-xs font-display uppercase tracking-widest text-gray-500 mb-1">Tire Casing</div>
+                                <div id="spec-tire-cat" class="text-white text-base font-medium">—</div>
+                            </div>
+                            <div class="bg-brand-dark/60 border border-gray-800/80 rounded-xl p-4">
+                                <div class="text-xs font-display uppercase tracking-widest text-gray-500 mb-1">Frame Serial # <span class="text-gray-600 normal-case">(for insurance/theft)</span></div>
+                                <div id="spec-serial" class="text-white text-base font-mono text-sm">—</div>
+                            </div>
+                            <div class="sm:col-span-2 bg-brand-dark/60 border border-gray-800/80 rounded-xl p-4">
+                                <div class="text-xs font-display uppercase tracking-widest text-gray-500 mb-1">Setup &amp; Mechanic Notes</div>
+                                <div id="spec-notes" class="text-gray-300 text-sm font-light leading-relaxed">—</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Maintenance Reminders Section -->
+                <section class="bg-[#0B0B2B] border border-gray-800 rounded-2xl p-6 md:p-8 shadow-2xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-800">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-bell text-brand-orange text-xl"></i>
+                                <h3 class="font-display font-bold text-3xl text-white uppercase tracking-wide">
+                                    Maintenance <span class="text-brand-orange">Reminders</span>
+                                </h3>
+                            </div>
+                            <p class="text-gray-400 text-sm font-light mt-0.5">
+                                Track sealant top-offs, chain install dates, and shop intervals. Click <strong class="text-gray-200">Done Today</strong> to log it &amp; reset the clock.
+                            </p>
+                        </div>
+                        <button onclick="openReminderModal()"
+                            class="inline-flex items-center justify-center gap-2 bg-brand-dark hover:bg-brand-orange/15 border border-brand-orange/40 text-brand-orange font-display font-bold uppercase tracking-wider text-sm py-2.5 px-4 rounded-xl transition whitespace-nowrap">
+                            <i class="fa-solid fa-plus"></i> Custom Reminder
+                        </button>
+                    </div>
+
+                    <div id="reminders-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- Two Column: Interactive Checklists + Service History Log -->
+                <div class="grid lg:grid-cols-12 gap-8 items-start">
+
+                    <!-- Left: Printable / Interactive Checklists -->
+                    <section class="lg:col-span-5 bg-[#0B0B2B] border border-gray-800 rounded-2xl p-6 shadow-2xl">
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-brand-orange text-xl"></i>
+                                <h3 class="font-display font-bold text-3xl text-white uppercase tracking-wide">
+                                    Checklists
+                                </h3>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="resetActiveChecklist()"
+                                    class="text-xs font-display uppercase tracking-wider text-gray-400 hover:text-brand-orange transition px-2 py-1"
+                                    title="Uncheck all items in this tab">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+                                </button>
+                                <button onclick="printBikeSheet()"
+                                    class="inline-flex items-center gap-1.5 text-xs font-display font-bold uppercase tracking-wider bg-brand-orange/15 hover:bg-brand-orange text-brand-orange hover:text-white border border-brand-orange/30 px-3 py-1.5 rounded-lg transition">
+                                    <i class="fa-solid fa-print"></i> Print
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Checklist Tabs -->
+                        <div class="grid grid-cols-3 gap-2 mb-4">
+                            <button onclick="setChecklistTab('preride')" id="cl-tab-preride"
+                                class="checklist-tab active border border-gray-700 rounded-lg py-2 px-2 text-center font-display uppercase tracking-wider text-xs text-gray-300 transition">
+                                Pre-Ride ABC
+                            </button>
+                            <button onclick="setChecklistTab('wetride')" id="cl-tab-wetride"
+                                class="checklist-tab border border-gray-700 rounded-lg py-2 px-2 text-center font-display uppercase tracking-wider text-xs text-gray-300 transition">
+                                Post-Wet Ride
+                            </button>
+                            <button onclick="setChecklistTab('seasonal')" id="cl-tab-seasonal"
+                                class="checklist-tab border border-gray-700 rounded-lg py-2 px-2 text-center font-display uppercase tracking-wider text-xs text-gray-300 transition">
+                                Event / Spring
+                            </button>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="mb-4">
+                            <div class="flex justify-between text-xs text-gray-400 font-display uppercase tracking-wider mb-1">
+                                <span id="checklist-progress-label">0 of 0 checked</span>
+                                <span id="checklist-progress-pct" class="text-brand-orange font-bold">0%</span>
+                            </div>
+                            <div class="w-full bg-brand-dark rounded-full h-2 overflow-hidden border border-gray-800">
+                                <div id="checklist-progress-bar"
+                                    class="bg-gradient-to-r from-brand-orange to-[#00b67a] h-full transition-all duration-300"
+                                    style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Checklist Items -->
+                        <ul id="checklist-items" class="space-y-2.5">
+                            <!-- Populated by JS -->
+                        </ul>
+
+                        <!-- Helpful Cross-Link -->
+                        <div class="mt-6 pt-4 border-t border-gray-800/80 flex flex-col gap-2">
+                            <a href="garage.html"
+                                class="flex items-center justify-between text-sm text-gray-300 hover:text-brand-orange bg-brand-dark/60 hover:bg-brand-dark border border-gray-800 hover:border-brand-orange/40 rounded-xl px-4 py-3 transition">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-wrench text-brand-orange"></i>
+                                    <span>Found a creak, rub, or skip? <strong class="text-white">Diagnose It</strong></span>
+                                </span>
+                                <i class="fa-solid fa-arrow-right text-xs text-brand-orange"></i>
+                            </a>
+                            <a href="book.html?service=Safety Check"
+                                class="flex items-center justify-between text-sm text-gray-300 hover:text-[#00b67a] bg-brand-dark/60 hover:bg-brand-dark border border-gray-800 hover:border-[#00b67a]/40 rounded-xl px-4 py-3 transition">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-calendar-check text-[#00b67a]"></i>
+                                    <span>Rather let a pro handle it? <strong class="text-white">$20 Safety Check</strong></span>
+                                </span>
+                                <i class="fa-solid fa-arrow-right text-xs text-[#00b67a]"></i>
+                            </a>
+                        </div>
+                    </section>
+
+                    <!-- Right: Service & Parts History Log -->
+                    <section class="lg:col-span-7 bg-[#0B0B2B] border border-gray-800 rounded-2xl p-6 shadow-2xl">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-gray-800">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-book-bookmark text-brand-orange text-xl"></i>
+                                    <h3 class="font-display font-bold text-3xl text-white uppercase tracking-wide">
+                                        Service <span class="text-brand-orange">History</span>
+                                    </h3>
+                                </div>
+                                <p id="log-summary-line" class="text-gray-400 text-xs uppercase tracking-wider font-display mt-0.5">
+                                    0 entries logged
+                                </p>
+                            </div>
+                            <button onclick="openLogModal()"
+                                class="inline-flex items-center justify-center gap-2 bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider text-sm py-2.5 px-5 rounded-xl transition shadow-lg shadow-orange-900/30">
+                                <i class="fa-solid fa-plus"></i> Log Service / Part
+                            </button>
+                        </div>
+
+                        <!-- Category Filter Pills -->
+                        <div id="log-filters" class="flex flex-wrap gap-1.5 mb-4">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <!-- Log Timeline -->
+                        <div id="service-log-list" class="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+                            <!-- Populated by JS -->
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Data Backup & Handbook Promo Strip -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Privacy & Backup Box -->
+                    <div class="bg-[#0B0B2B]/80 border border-gray-800 rounded-2xl p-6 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-brand-orange font-display uppercase tracking-widest text-sm font-bold mb-1">
+                                <i class="fa-solid fa-hard-drive"></i> Your Data Stays Yours
+                            </div>
+                            <p class="text-gray-400 text-sm font-light leading-relaxed">
+                                Everything in your garage is saved directly in this browser's local storage — nothing is
+                                sent to a server. Switching phones or clearing browser data? Export a quick JSON backup anytime.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button onclick="exportData()"
+                                class="inline-flex items-center gap-2 bg-brand-dark hover:bg-gray-800 border border-gray-700 hover:border-brand-orange/50 text-gray-200 font-display uppercase tracking-wider text-sm py-2.5 px-4 rounded-xl transition">
+                                <i class="fa-solid fa-download text-brand-orange"></i> Export Backup (.json)
+                            </button>
+                            <label
+                                class="cursor-pointer inline-flex items-center gap-2 bg-brand-dark hover:bg-gray-800 border border-gray-700 hover:border-brand-orange/50 text-gray-200 font-display uppercase tracking-wider text-sm py-2.5 px-4 rounded-xl transition">
+                                <i class="fa-solid fa-upload text-brand-orange"></i> Import Backup
+                                <input type="file" id="import-file" accept=".json,application/json" class="hidden"
+                                    onchange="importData(event)" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Handbook CTA -->
+                    <div
+                        class="bg-gradient-to-br from-[#0B0B2B] to-brand-dark border border-brand-orange/30 rounded-2xl p-6 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-brand-orange font-display uppercase tracking-widest text-sm font-bold mb-1">
+                                <i class="fa-solid fa-book-open"></i> Wrenching At Home?
+                            </div>
+                            <h4 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-1">
+                                The Complete Bike Mechanics Handbook
+                            </h4>
+                            <p class="text-gray-400 text-sm font-light leading-relaxed">
+                                100 pages of real shop torque specs, hydraulic brake bleeds, tubeless setups, and
+                                derailleur tuning for road &amp; gravel bikes — just $6.99.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <a href="/#handbook"
+                                class="inline-flex items-center gap-2 bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider text-sm py-2.5 px-5 rounded-xl transition shadow-lg shadow-orange-900/30">
+                                View Handbook <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </a>
+                            <a href="book.html"
+                                class="inline-flex items-center gap-2 border border-gray-700 hover:border-brand-orange/50 text-gray-300 hover:text-white font-display uppercase tracking-wider text-sm py-2.5 px-5 rounded-xl transition">
+                                Book Lexington Shop
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-black border-t border-gray-900 py-12 mt-12">
+            <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex flex-col items-center md:items-start">
+                    <a href="index.html" class="inline-block group">
+                        <img src="images/logo/logo-landscape.png" alt="Weeecycle.net"
+                            class="h-10 md:h-12 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,128,0,0.3)] transition transform group-hover:scale-105" />
+                    </a>
+                    <span class="text-gray-500 text-xs uppercase tracking-[0.2em] mt-2">Building Speed. Fixing Fun.</span>
+                </div>
+                <div class="flex flex-col items-center md:items-end gap-2">
+                    <a href="https://www.trustpilot.com/review/weeecycle.net" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-2 text-[#00b67a] hover:text-white transition text-sm font-display uppercase tracking-wider">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
+                        </svg>
+                        Review us on Trustpilot
+                    </a>
+                    <span class="text-gray-600 text-xs uppercase tracking-wider">&copy; 2026 Weeecycle | Lexington, KY.
+                        All rights reserved. &nbsp;&middot;&nbsp; <a href="/privacy.html"
+                            class="hover:text-brand-orange transition-colors">Privacy Policy</a></span>
+                </div>
+            </div>
+        </footer>
+
+        <!-- ── Modal: Add / Edit Bike ──────────────────────────────────────── -->
+        <div id="bike-modal"
+            class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+            <div
+                class="bg-[#0B0B2B] border border-brand-orange/40 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl my-auto">
+                <div class="flex items-center justify-between p-6 border-b border-gray-800 sticky top-0 bg-[#0B0B2B] z-10">
+                    <h3 id="bike-modal-title"
+                        class="font-display font-bold text-3xl text-white uppercase tracking-wide">Add a Bike</h3>
+                    <button onclick="closeModal('bike-modal')"
+                        class="text-gray-400 hover:text-white text-xl px-2 py-1"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form id="bike-form" onsubmit="saveBikeForm(event)" class="p-6 space-y-5">
+                    <input type="hidden" id="bf-id" />
+
+                    <div class="grid sm:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-display uppercase tracking-widest text-brand-orange mb-1.5">
+                                Bike Name / Model *
+                            </label>
+                            <input id="bf-name" type="text" required placeholder="e.g. Specialized Diverge STR, Trek Domane"
+                                class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Year</label>
+                            <input id="bf-year" type="text" maxlength="4" placeholder="2024"
+                                class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Riding Type</label>
+                            <select id="bf-type" class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm">
+                                <option value="road">Road</option>
+                                <option value="gravel" selected>Gravel</option>
+                                <option value="mixed">Mixed / All-Road</option>
+                                <option value="mtb">Mountain / MTB</option>
+                                <option value="commuter">Commuter / Hybrid</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">
+                                Bike Weight (<span class="text-brand-orange">lbs</span>)
+                            </label>
+                            <input id="bf-weight" type="number" step="0.1" min="5" max="80" placeholder="e.g. 20.5"
+                                class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">
+                                Current Odometer (<span id="bf-odo-unit" class="text-brand-orange">mi</span>)
+                            </label>
+                            <input id="bf-odometer" type="number" min="0" step="1" placeholder="e.g. 850"
+                                class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                        </div>
+                    </div>
+
+                    <!-- Tire & PSI Section -->
+                    <div class="bg-brand-dark/60 border border-gray-800 rounded-xl p-4 space-y-4">
+                        <div class="text-xs font-display uppercase tracking-widest text-brand-orange font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-gauge-high"></i> Tires &amp; Pressure Specs
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Tire Brand &amp; Model</label>
+                                <input id="bf-tire-brand" type="text" placeholder="e.g. Continental GP5000, Pathfinder Pro"
+                                    class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Tube / Tubeless Setup</label>
+                                <select id="bf-tube" class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm">
+                                    <option value="tubeless">Tubeless (with sealant)</option>
+                                    <option value="tpu">TPU Tube (RideNow, Tubolito)</option>
+                                    <option value="latex">Latex Tube</option>
+                                    <option value="butyl">Butyl Tube (Standard)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Front Width</label>
+                                <select id="bf-front-width" class="log-input w-full rounded-lg px-3 py-2.5 text-sm">
+                                    <option value="">mm</option>
+                                    <option value="23">23mm</option>
+                                    <option value="25">25mm</option>
+                                    <option value="26">26mm</option>
+                                    <option value="28">28mm</option>
+                                    <option value="30">30mm</option>
+                                    <option value="32">32mm</option>
+                                    <option value="35">35mm</option>
+                                    <option value="38">38mm</option>
+                                    <option value="40">40mm</option>
+                                    <option value="42">42mm</option>
+                                    <option value="45">45mm</option>
+                                    <option value="47">47mm</option>
+                                    <option value="50">50mm</option>
+                                    <option value="54">54mm</option>
+                                    <option value="57">57mm</option>
+                                    <option value="60">60mm</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Rear Width</label>
+                                <select id="bf-rear-width" class="log-input w-full rounded-lg px-3 py-2.5 text-sm">
+                                    <option value="">mm</option>
+                                    <option value="23">23mm</option>
+                                    <option value="25">25mm</option>
+                                    <option value="26">26mm</option>
+                                    <option value="28">28mm</option>
+                                    <option value="30">30mm</option>
+                                    <option value="32">32mm</option>
+                                    <option value="35">35mm</option>
+                                    <option value="38">38mm</option>
+                                    <option value="40">40mm</option>
+                                    <option value="42">42mm</option>
+                                    <option value="45">45mm</option>
+                                    <option value="47">47mm</option>
+                                    <option value="50">50mm</option>
+                                    <option value="54">54mm</option>
+                                    <option value="57">57mm</option>
+                                    <option value="60">60mm</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-display uppercase tracking-widest text-brand-orange mb-1.5">Front PSI</label>
+                                <input id="bf-front-psi" type="number" min="10" max="150" placeholder="e.g. 38"
+                                    class="log-input w-full rounded-lg px-3 py-2.5 text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-display uppercase tracking-widest text-brand-orange mb-1.5">Rear PSI</label>
+                                <input id="bf-rear-psi" type="number" min="10" max="150" placeholder="e.g. 42"
+                                    class="log-input w-full rounded-lg px-3 py-2.5 text-sm" />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Tire Casing Category</label>
+                            <select id="bf-tire-cat" class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm">
+                                <option value="race">Race / Pure Performance (120–320+ TPI)</option>
+                                <option value="performance">Performance-Comfort (60–120 TPI)</option>
+                                <option value="training" selected>Training / Endurance (30–60 TPI)</option>
+                                <option value="budget">Budget / Heavy-Duty (&lt;30 TPI)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Initial Maintenance Dates (shown cleanly on Add, also editable anytime) -->
+                    <div id="bf-quick-dates" class="bg-brand-dark/60 border border-gray-800 rounded-xl p-4 space-y-3">
+                        <div class="text-xs font-display uppercase tracking-widest text-brand-orange font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-days"></i> Key Maintenance Dates <span class="text-gray-500 font-normal normal-case">(optional — sets your reminders)</span>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Last Chain Install Date</label>
+                                <input id="bf-chain-date" type="date"
+                                    class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Last Sealant Top-Off Date</label>
+                                <input id="bf-sealant-date" type="date"
+                                    class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Drivetrain / Groupset</label>
+                            <input id="bf-drivetrain" type="text" placeholder="e.g. Shimano GRX 820 1x12, 105 Di2"
+                                class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Frame Serial # (Optional)</label>
+                            <input id="bf-serial" type="text" placeholder="Bottom bracket serial for theft record"
+                                class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Setup &amp; Mechanic Notes</label>
+                        <textarea id="bf-notes" rows="2" placeholder="e.g. Waxed chain, 60mm valve stems, saddle height 74.5cm..."
+                            class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm resize-none"></textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-3 border-t border-gray-800">
+                        <button type="button" onclick="closeModal('bike-modal')"
+                            class="px-5 py-2.5 rounded-xl border border-gray-700 text-gray-300 hover:text-white font-display uppercase tracking-wider text-sm transition">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                            class="px-7 py-2.5 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider text-base transition shadow-lg shadow-orange-900/40">
+                            Save Bike
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ── Modal: Add / Edit Reminder ──────────────────────────────────── -->
+        <div id="reminder-modal"
+            class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-[#0B0B2B] border border-brand-orange/40 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between p-6 border-b border-gray-800">
+                    <h3 id="reminder-modal-title"
+                        class="font-display font-bold text-3xl text-white uppercase tracking-wide">Edit Reminder</h3>
+                    <button onclick="closeModal('reminder-modal')"
+                        class="text-gray-400 hover:text-white text-xl px-2 py-1"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form id="reminder-form" onsubmit="saveReminderForm(event)" class="p-6 space-y-4">
+                    <input type="hidden" id="rf-id" />
+                    <div>
+                        <label class="block text-xs font-display uppercase tracking-widest text-brand-orange mb-1.5">Task Name *</label>
+                        <input id="rf-name" type="text" required placeholder="e.g. Tubeless Sealant Top-Off, Di2 Battery Charge"
+                            class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Last Completed Date</label>
+                            <input id="rf-last-date" type="date"
+                                class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Repeat Every (Days)</label>
+                            <input id="rf-interval-days" type="number" min="1" max="1825" placeholder="e.g. 90"
+                                class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">
+                                Odometer at Last Service (<span class="rf-unit text-brand-orange">mi</span>)
+                            </label>
+                            <input id="rf-last-odo" type="number" min="0" placeholder="Optional"
+                                class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">
+                                Or Every (<span class="rf-unit text-brand-orange">mi</span>)
+                            </label>
+                            <input id="rf-interval-dist" type="number" min="10" placeholder="Optional"
+                                class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-800">
+                        <button type="button" id="rf-delete-btn" onclick="deleteEditingReminder()"
+                            class="hidden text-xs font-display uppercase tracking-wider text-red-400 hover:text-red-300 transition">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Remove Task
+                        </button>
+                        <div class="flex gap-3 ml-auto">
+                            <button type="button" onclick="closeModal('reminder-modal')"
+                                class="px-5 py-2.5 rounded-xl border border-gray-700 text-gray-300 hover:text-white font-display uppercase tracking-wider text-sm transition">
+                                Cancel
+                            </button>
+                            <button type="submit"
+                                class="px-6 py-2.5 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider text-sm transition">
+                                Save Reminder
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ── Modal: Add Service History Log Entry ────────────────────────── -->
+        <div id="log-modal"
+            class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-[#0B0B2B] border border-brand-orange/40 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between p-6 border-b border-gray-800">
+                    <h3 class="font-display font-bold text-3xl text-white uppercase tracking-wide">Log Service / Part</h3>
+                    <button onclick="closeModal('log-modal')"
+                        class="text-gray-400 hover:text-white text-xl px-2 py-1"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form id="log-form" onsubmit="saveLogEntry(event)" class="p-6 space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-brand-orange mb-1.5">Date *</label>
+                            <input id="lf-date" type="date" required
+                                class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Category</label>
+                            <select id="lf-category" class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm">
+                                <option value="Chain / Drivetrain">Chain / Drivetrain</option>
+                                <option value="Tires / Sealant">Tires / Sealant</option>
+                                <option value="Brakes">Brakes</option>
+                                <option value="Wheels / Bearings">Wheels / Bearings</option>
+                                <option value="Tune-Up / Inspection">Tune-Up / Inspection</option>
+                                <option value="Upgrade / Part">Upgrade / Part</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-display uppercase tracking-widest text-brand-orange mb-1.5">What Was Done? *</label>
+                        <input id="lf-title" type="text" required
+                            placeholder="e.g. Installed Shimano XT 12-speed chain, topped off 2oz sealant"
+                            class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">
+                                Odometer (<span class="lf-unit text-brand-orange">mi</span>)
+                            </label>
+                            <input id="lf-odo" type="number" min="0" placeholder="Optional"
+                                class="log-input w-full rounded-lg px-3 py-2.5 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Cost ($)</label>
+                            <input id="lf-cost" type="number" min="0" step="0.01" placeholder="0.00"
+                                class="log-input w-full rounded-lg px-3 py-2.5 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Done By</label>
+                            <select id="lf-by" class="log-input w-full rounded-lg px-3 py-2.5 text-sm">
+                                <option value="DIY">DIY</option>
+                                <option value="Shop">Bike Shop</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-display uppercase tracking-widest text-gray-400 mb-1.5">Also Reset a Reminder? (Optional)</label>
+                        <select id="lf-reset-reminder" class="log-input w-full rounded-lg px-3.5 py-2.5 text-sm">
+                            <option value="">— Don't change reminders —</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end gap-3 pt-3 border-t border-gray-800">
+                        <button type="button" onclick="closeModal('log-modal')"
+                            class="px-5 py-2.5 rounded-xl border border-gray-700 text-gray-300 hover:text-white font-display uppercase tracking-wider text-sm transition">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                            class="px-6 py-2.5 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider text-sm transition">
+                            Add Entry
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div><!-- end .no-print -->
+
+    <!-- ── Dedicated Printable Garage Spec & Checklist Sheet ──────────────── -->
+    <div id="print-sheet"></div>
+
+    <script>
+        const STORAGE_KEY = 'weeecycle_bike_log_v1';
+        const KM_PER_MI = 1.60934;
+
+        const TYPE_LABELS = {
+            road: 'Road Bike',
+            gravel: 'Gravel Bike',
+            mixed: 'Mixed / All-Road',
+            mtb: 'Mountain / MTB',
+            commuter: 'Commuter / Hybrid'
+        };
+
+        const TUBE_LABELS = {
+            tubeless: 'Tubeless',
+            tpu: 'TPU Tube',
+            latex: 'Latex Tube',
+            butyl: 'Butyl Tube'
+        };
+
+        const TIRE_CAT_LABELS = {
+            race: 'Race / Pure Performance (120–320+ TPI)',
+            performance: 'Performance-Comfort (60–120 TPI)',
+            training: 'Training / Endurance (30–60 TPI)',
+            budget: 'Budget / Heavy-Duty (<30 TPI)'
+        };
+
+        let state = loadState();
+        let activeChecklistTab = 'preride';
+        let activeLogFilter = 'All';
+
+        function todayISO() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function daysAgoISO(days) {
+            const d = new Date();
+            d.setDate(d.getDate() - days);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function defaultReminders(tubeType, chainDate, sealantDate, odo) {
+            const currentOdo = Number(odo) || 0;
+            return [
+                {
+                    id: 'sealant',
+                    name: 'Tubeless Sealant Top-Off',
+                    icon: 'fa-droplet',
+                    intervalDays: 90,
+                    intervalDist: null,
+                    lastDate: sealantDate || '',
+                    lastOdo: sealantDate ? currentOdo : null,
+                    enabled: tubeType === 'tubeless',
+                    bookService: 'A La Carte',
+                    bookLabel: 'Tubeless Service'
+                },
+                {
+                    id: 'chain-install',
+                    name: 'Chain Wear / Replacement',
+                    icon: 'fa-link',
+                    intervalDays: 180,
+                    intervalDist: 1500,
+                    lastDate: chainDate || '',
+                    lastOdo: chainDate ? currentOdo : null,
+                    enabled: true,
+                    bookService: 'A La Carte',
+                    bookLabel: 'Chain Install ($10)'
+                },
+                {
+                    id: 'chain-lube',
+                    name: 'Chain Lube / Wax Refresh',
+                    icon: 'fa-oil-can',
+                    intervalDays: 14,
+                    intervalDist: 200,
+                    lastDate: '',
+                    lastOdo: null,
+                    enabled: true
+                },
+                {
+                    id: 'brakes',
+                    name: 'Brake Pads & Bleed Check',
+                    icon: 'fa-hand',
+                    intervalDays: 180,
+                    intervalDist: 2000,
+                    lastDate: '',
+                    lastOdo: null,
+                    enabled: true,
+                    bookService: 'The Tune-Up',
+                    bookLabel: 'Book Tune-Up'
+                },
+                {
+                    id: 'tires',
+                    name: 'Tire Wear & Cut Inspection',
+                    icon: 'fa-circle-dot',
+                    intervalDays: 120,
+                    intervalDist: 1500,
+                    lastDate: '',
+                    lastOdo: null,
+                    enabled: true
+                },
+                {
+                    id: 'tuneup',
+                    name: 'Full Tune-Up / Safety Check',
+                    icon: 'fa-screwdriver-wrench',
+                    intervalDays: 365,
+                    intervalDist: 3000,
+                    lastDate: '',
+                    lastOdo: null,
+                    enabled: true,
+                    bookService: 'The Tune-Up',
+                    bookLabel: 'Book Tune-Up ($100)'
+                }
+            ];
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.bikes)) {
+                        return {
+                            version: 1,
+                            unit: parsed.unit === 'km' ? 'km' : 'mi',
+                            activeBikeId: parsed.activeBikeId || (parsed.bikes[0]?.id || null),
+                            bikes: parsed.bikes
+                        };
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not read bike log storage:', e);
+            }
+            return { version: 1, unit: 'mi', activeBikeId: null, bikes: [] };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('Could not save to browser storage.', 'error');
+            }
+        }
+
+        function getActiveBike() {
+            if (!state.bikes.length) return null;
+            let bike = state.bikes.find(b => b.id === state.activeBikeId);
+            if (!bike) {
+                bike = state.bikes[0];
+                state.activeBikeId = bike.id;
+            }
+            return bike;
+        }
+
+        function formatDateNice(iso) {
+            if (!iso) return 'Not recorded';
+            const parts = iso.split('-');
+            if (parts.length !== 3) return iso;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function daysBetween(isoA, isoB) {
+            const a = new Date(isoA + 'T00:00:00');
+            const b = new Date(isoB + 'T00:00:00');
+            return Math.round((b - a) / 86400000);
+        }
+
+        function addDaysISO(iso, days) {
+            const d = new Date(iso + 'T00:00:00');
+            d.setDate(d.getDate() + Number(days));
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function evaluateReminder(rem, bike) {
+            if (!rem.lastDate && rem.lastOdo === null) {
+                return {
+                    status: 'unset',
+                    badge: 'Not Set',
+                    detail: 'Set last completed date or click Done Today',
+                    nextDate: null,
+                    pct: 0
+                };
+            }
+
+            let worstPct = 0;
+            let status = 'ok';
+            const notes = [];
+            let nextDate = null;
+
+            if (rem.lastDate && rem.intervalDays) {
+                const elapsed = daysBetween(rem.lastDate, todayISO());
+                const remaining = rem.intervalDays - elapsed;
+                nextDate = addDaysISO(rem.lastDate, rem.intervalDays);
+                const pct = Math.max(0, (elapsed / rem.intervalDays) * 100);
+                worstPct = Math.max(worstPct, pct);
+
+                if (remaining < 0) {
+                    notes.push(`Overdue by ${Math.abs(remaining)}d`);
+                } else if (remaining === 0) {
+                    notes.push('Due today');
+                } else {
+                    notes.push(`Due in ${remaining}d (${formatDateNice(nextDate)})`);
+                }
+            }
+
+            if (rem.intervalDist && rem.lastOdo !== null && rem.lastOdo !== '' && bike.odometer !== '' && bike.odometer !== null && bike.odometer !== undefined) {
+                const ridden = Math.max(0, Number(bike.odometer) - Number(rem.lastOdo));
+                const remDist = rem.intervalDist - ridden;
+                const pct = Math.max(0, (ridden / rem.intervalDist) * 100);
+                worstPct = Math.max(worstPct, pct);
+
+                if (remDist <= 0) {
+                    notes.push(`${Math.abs(Math.round(remDist))} ${state.unit} past interval`);
+                } else {
+                    notes.push(`${Math.round(remDist)} ${state.unit} left`);
+                }
+            }
+
+            if (worstPct >= 100) {
+                status = 'overdue';
+            } else if (worstPct >= 80) {
+                status = 'soon';
+            } else {
+                status = 'ok';
+            }
+
+            const badgeMap = { ok: 'Good', soon: 'Due Soon', overdue: 'Overdue' };
+            return {
+                status,
+                badge: badgeMap[status],
+                detail: notes.join(' · ') || `Last: ${formatDateNice(rem.lastDate)}`,
+                nextDate,
+                pct: Math.min(100, Math.round(worstPct))
+            };
+        }
+
+        function getChecklistsForBike(bike) {
+            const frontTxt = bike.frontPsi ? `${bike.frontPsi} PSI` : 'target PSI';
+            const rearTxt = bike.rearPsi ? `${bike.rearPsi} PSI` : 'target PSI';
+            const tubeHint = bike.tubeType === 'tubeless'
+                ? 'check valve core tightness & sealant bounce'
+                : bike.tubeType === 'latex'
+                    ? 'latex tubes lose air overnight — always pump'
+                    : 'verify gauge & inspect sidewalls for cuts';
+
+            return {
+                preride: {
+                    title: 'Pre-Ride ABC Check',
+                    items: [
+                        { id: 'pr_air', text: `Air — Pump Front to ${frontTxt} & Rear to ${rearTxt} (${tubeHint})` },
+                        { id: 'pr_brakes', text: 'Brakes — Squeeze both levers firmly; check bite point & pad rub' },
+                        { id: 'pr_chain', text: 'Chain & Gears — Spin cranks, quick-shift across cassette, confirm quiet chain' },
+                        { id: 'pr_axles', text: 'Thru-Axles / Quick Releases — Confirm front & rear wheels are snug' },
+                        { id: 'pr_cockpit', text: 'Headset & Cockpit — Hold front brake, rock bike to check for play' },
+                        { id: 'pr_kit', text: 'Flat Kit & Essentials — Spare tube/plugs, CO2/pump, levers, multitool, lights' }
+                    ]
+                },
+                wetride: {
+                    title: 'Post-Wet / Muddy Ride Care',
+                    items: [
+                        { id: 'wr_rinse', text: 'Gentle low-pressure rinse (avoid spraying hubs, BB, and headset bearings)' },
+                        { id: 'wr_chain', text: 'Wipe chain completely dry with a clean rag immediately' },
+                        { id: 'wr_lube', text: 'Re-apply chain lube or wax, spin backward 20 revs, wipe excess' },
+                        { id: 'wr_rotors', text: 'Inspect disc rotors & pads for grit; wipe rotors with isopropyl if needed' },
+                        { id: 'wr_tires', text: 'Pick embedded glass/flint out of tire tread while rubber is clean' },
+                        { id: 'wr_seatpost', text: 'Wipe seatpost collar & frame drainage holes dry' }
+                    ]
+                },
+                seasonal: {
+                    title: 'Spring / Event Shakedown',
+                    items: [
+                        { id: 'ss_chainwear', text: 'Check chain stretch with gauge (replace at 0.5% for 11/12-speed, 0.75% for 8–10sp)' },
+                        { id: 'ss_sealant', text: bike.tubeType === 'tubeless' ? 'Refresh tubeless sealant (2–3 oz per tire) & clean valve cores' : 'Inspect inner tubes, rim tape, and spare tube condition' },
+                        { id: 'ss_pads', text: 'Measure brake pad thickness (replace if < 1mm pad material left)' },
+                        { id: 'ss_torque', text: 'Torque stem, handlebars, seatpost, cleats, and bottle cages to spec' },
+                        { id: 'ss_bearings', text: 'Check headset, bottom bracket, and wheel hubs for play or roughness' },
+                        { id: 'ss_wheels', text: 'Spin wheels to check true & squeeze spokes for even tension' },
+                        { id: 'ss_cables', text: 'Inspect shift/brake cables & housing (or charge Di2 / AXS batteries)' }
+                    ]
+                }
+            };
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const colorClass = type === 'error'
+                ? 'bg-red-950/95 border-red-500/60 text-red-100'
+                : 'bg-[#0B0B2B]/95 border-brand-orange/60 text-white';
+            el.className = `pointer-events-auto border ${colorClass} rounded-xl px-5 py-3 shadow-2xl flex items-center gap-3 text-sm font-body fade-in`;
+            el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-triangle-exclamation text-red-400' : 'fa-circle-check text-[#00b67a]'}"></i><span>${escapeHtml(msg)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        function setDistanceUnit(unit) {
+            if (state.unit === unit) return;
+            const factor = unit === 'km' ? KM_PER_MI : (1 / KM_PER_MI);
+            state.bikes.forEach(bike => {
+                if (bike.odometer !== '' && bike.odometer !== null && bike.odometer !== undefined) {
+                    bike.odometer = Math.round(Number(bike.odometer) * factor);
+                }
+                (bike.reminders || []).forEach(r => {
+                    if (r.intervalDist) r.intervalDist = Math.round(r.intervalDist * factor);
+                    if (r.lastOdo !== null && r.lastOdo !== undefined && r.lastOdo !== '') {
+                        r.lastOdo = Math.round(Number(r.lastOdo) * factor);
+                    }
+                });
+                (bike.logs || []).forEach(l => {
+                    if (l.odometer !== null && l.odometer !== undefined && l.odometer !== '') {
+                        l.odometer = Math.round(Number(l.odometer) * factor);
+                    }
+                });
+            });
+            state.unit = unit;
+            saveState();
+            renderAll();
+            showToast(`Switched distance units to ${unit.toUpperCase()}`);
+        }
+
+        function selectBike(id) {
+            state.activeBikeId = id;
+            activeLogFilter = 'All';
+            saveState();
+            renderAll();
+        }
+
+        function loadSampleBike() {
+            const sample = {
+                id: 'bike_' + Date.now(),
+                name: 'Specialized Diverge Gravel',
+                year: '2024',
+                type: 'gravel',
+                weight: 20.5,
+                weightUnit: 'lbs',
+                riderWeight: 170,
+                drivetrain: 'Shimano GRX 820 1×12 (40T / 10–51T)',
+                serial: 'WSBC025019284',
+                odometer: 1240,
+                tireBrand: 'Specialized Pathfinder Pro',
+                frontWidth: 42,
+                rearWidth: 42,
+                tubeType: 'tubeless',
+                tireCategory: 'performance',
+                frontPsi: 36,
+                rearPsi: 40,
+                notes: 'Orange Seal Endurance (2.5oz/tire), 45mm valves, saddle height 74.2cm, waxed chain.',
+                reminders: [
+                    {
+                        id: 'sealant',
+                        name: 'Tubeless Sealant Top-Off',
+                        icon: 'fa-droplet',
+                        intervalDays: 90,
+                        intervalDist: null,
+                        lastDate: daysAgoISO(96),
+                        lastOdo: 880,
+                        enabled: true,
+                        bookService: 'A La Carte',
+                        bookLabel: 'Tubeless Service'
+                    },
+                    {
+                        id: 'chain-install',
+                        name: 'Chain Wear / Replacement',
+                        icon: 'fa-link',
+                        intervalDays: 180,
+                        intervalDist: 1500,
+                        lastDate: daysAgoISO(120),
+                        lastOdo: 400,
+                        enabled: true,
+                        bookService: 'A La Carte',
+                        bookLabel: 'Chain Install ($10)'
+                    },
+                    {
+                        id: 'chain-lube',
+                        name: 'Chain Lube / Wax Refresh',
+                        icon: 'fa-oil-can',
+                        intervalDays: 14,
+                        intervalDist: 200,
+                        lastDate: daysAgoISO(12),
+                        lastOdo: 1080,
+                        enabled: true
+                    },
+                    {
+                        id: 'brakes',
+                        name: 'Brake Pads & Bleed Check',
+                        icon: 'fa-hand',
+                        intervalDays: 180,
+                        intervalDist: 2000,
+                        lastDate: daysAgoISO(75),
+                        lastOdo: 650,
+                        enabled: true,
+                        bookService: 'The Tune-Up',
+                        bookLabel: 'Book Tune-Up'
+                    },
+                    {
+                        id: 'tires',
+                        name: 'Tire Wear & Cut Inspection',
+                        icon: 'fa-circle-dot',
+                        intervalDays: 120,
+                        intervalDist: 1500,
+                        lastDate: daysAgoISO(45),
+                        lastOdo: 920,
+                        enabled: true
+                    },
+                    {
+                        id: 'tuneup',
+                        name: 'Full Tune-Up / Safety Check',
+                        icon: 'fa-screwdriver-wrench',
+                        intervalDays: 365,
+                        intervalDist: 3000,
+                        lastDate: daysAgoISO(180),
+                        lastOdo: 200,
+                        enabled: true,
+                        bookService: 'The Tune-Up',
+                        bookLabel: 'Book Tune-Up ($100)'
+                    }
+                ],
+                checklists: { preride: { pr_air: true }, wetride: {}, seasonal: {} },
+                logs: [
+                    {
+                        id: 'log_' + (Date.now() - 1000),
+                        date: daysAgoISO(12),
+                        category: 'Chain / Drivetrain',
+                        title: 'Cleaned & re-waxed chain (Squirt drip wax)',
+                        odometer: 1080,
+                        cost: 0,
+                        by: 'DIY'
+                    },
+                    {
+                        id: 'log_' + (Date.now() - 2000),
+                        date: daysAgoISO(96),
+                        category: 'Tires / Sealant',
+                        title: 'Mounted Pathfinder Pro 42mm tubeless + 2.5oz Orange Seal',
+                        odometer: 880,
+                        cost: 118,
+                        by: 'DIY'
+                    },
+                    {
+                        id: 'log_' + (Date.now() - 3000),
+                        date: daysAgoISO(120),
+                        category: 'Chain / Drivetrain',
+                        title: 'Installed new Shimano XT 12-speed chain',
+                        odometer: 400,
+                        cost: 38,
+                        by: 'Shop'
+                    }
+                ],
+                updatedAt: new Date().toISOString()
+            };
+
+            state.bikes.push(sample);
+            state.activeBikeId = sample.id;
+            saveState();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Sample gravel bike loaded — feel free to edit or replace it!');
+        }
+
+        // ── Render Functions ──────────────────────────────────────────────────
+        function renderAll() {
+            // Unit toggles
+            document.getElementById('unit-mi').className = state.unit === 'mi'
+                ? 'px-3 py-1.5 rounded-md transition bg-brand-orange text-white font-bold'
+                : 'px-3 py-1.5 rounded-md transition text-gray-400 hover:text-white';
+            document.getElementById('unit-km').className = state.unit === 'km'
+                ? 'px-3 py-1.5 rounded-md transition bg-brand-orange text-white font-bold'
+                : 'px-3 py-1.5 rounded-md transition text-gray-400 hover:text-white';
+
+            const tabsEl = document.getElementById('bike-tabs');
+            const emptyEl = document.getElementById('empty-state');
+            const dashEl = document.getElementById('bike-dashboard');
+            const printTopBtn = document.getElementById('btn-print-top');
+
+            if (!state.bikes.length) {
+                tabsEl.innerHTML = `<span class="text-sm font-display uppercase tracking-widest text-gray-500">Your Garage · 0 Bikes Saved</span>`;
+                emptyEl.classList.remove('hidden');
+                dashEl.classList.add('hidden');
+                printTopBtn.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            dashEl.classList.remove('hidden');
+            printTopBtn.classList.remove('hidden');
+
+            const bike = getActiveBike();
+
+            // Render bike tabs
+            tabsEl.innerHTML = state.bikes.map(b => {
+                const isActive = b.id === bike.id;
+                const overdueCount = (b.reminders || [])
+                    .filter(r => r.enabled !== false)
+                    .filter(r => evaluateReminder(r, b).status === 'overdue').length;
+                const dot = overdueCount > 0
+                    ? `<span class="ml-1.5 inline-flex items-center justify-center w-5 h-5 text-[11px] rounded-full ${isActive ? 'bg-black/30 text-white' : 'bg-red-500/20 text-red-400'}">${overdueCount}</span>`
+                    : '';
+                return `
+                    <button onclick="selectBike('${escapeHtml(b.id)}')"
+                        class="bike-pill ${isActive ? 'active' : 'bg-[#0B0B2B] text-gray-300 border-gray-700 hover:border-brand-orange/50'} border font-display font-bold uppercase tracking-wider text-base px-4 py-2 rounded-xl flex items-center">
+                        <i class="fa-solid fa-bicycle mr-2 text-xs opacity-80"></i>
+                        ${escapeHtml(b.name)}
+                        ${dot}
+                    </button>
+                `;
+            }).join('');
+
+            renderBikeHeaderAndSpecs(bike);
+            renderReminders(bike);
+            renderChecklist(bike);
+            renderLogs(bike);
+        }
+
+        function renderBikeHeaderAndSpecs(bike) {
+            document.getElementById('bike-type-badge').textContent = TYPE_LABELS[bike.type] || 'Bike';
+            const yearEl = document.getElementById('bike-year-badge');
+            if (bike.year) {
+                yearEl.textContent = bike.year;
+                yearEl.classList.remove('hidden');
+            } else {
+                yearEl.classList.add('hidden');
+            }
+
+            // Status summary pill
+            const activeRems = (bike.reminders || []).filter(r => r.enabled !== false);
+            const evals = activeRems.map(r => evaluateReminder(r, bike));
+            const overdue = evals.filter(e => e.status === 'overdue').length;
+            const soon = evals.filter(e => e.status === 'soon').length;
+            const alertPill = document.getElementById('bike-alert-pill');
+
+            if (overdue > 0) {
+                alertPill.className = 'bg-red-500/15 text-red-400 border border-red-500/40 font-display font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full';
+                alertPill.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> ${overdue} Overdue`;
+            } else if (soon > 0) {
+                alertPill.className = 'bg-amber-500/15 text-amber-300 border border-amber-500/40 font-display font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full';
+                alertPill.innerHTML = `<i class="fa-solid fa-clock mr-1"></i> ${soon} Due Soon`;
+            } else {
+                alertPill.className = 'bg-[#00b67a]/15 text-[#00b67a] border border-[#00b67a]/40 font-display font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full';
+                alertPill.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Ready to Ride`;
+            }
+
+            document.getElementById('bike-title').textContent = bike.name;
+            const subParts = [];
+            if (bike.tireBrand) subParts.push(bike.tireBrand);
+            if (bike.frontWidth || bike.rearWidth) {
+                const wTxt = bike.frontWidth === bike.rearWidth
+                    ? `${bike.frontWidth}mm`
+                    : `${bike.frontWidth || '?'}mm F / ${bike.rearWidth || '?'}mm R`;
+                subParts.push(wTxt);
+            }
+            subParts.push(TUBE_LABELS[bike.tubeType] || 'Tubeless');
+            document.getElementById('bike-subtitle').textContent = subParts.join(' · ');
+
+            document.getElementById('quick-odometer').value = bike.odometer !== undefined && bike.odometer !== null ? bike.odometer : '';
+            document.getElementById('quick-odo-unit').textContent = state.unit;
+
+            // PSI card
+            document.getElementById('spec-tube-badge').textContent = TUBE_LABELS[bike.tubeType] || 'Tubeless';
+            document.getElementById('spec-front-psi').textContent = bike.frontPsi ? bike.frontPsi : '—';
+            document.getElementById('spec-rear-psi').textContent = bike.rearPsi ? bike.rearPsi : '—';
+            document.getElementById('spec-front-width').textContent = bike.frontWidth ? `${bike.frontWidth}mm tire` : 'Width not set';
+            document.getElementById('spec-rear-width').textContent = bike.rearWidth ? `${bike.rearWidth}mm tire` : 'Width not set';
+            document.querySelector('#spec-tire-model span').textContent = bike.tireBrand
+                ? `Tires: ${bike.tireBrand}`
+                : 'No tire model saved yet';
+
+            // Deep link to Tire Pressure Calculator with bikeId
+            document.getElementById('recalc-psi-link').href = `tire-pressure.html?bikeId=${encodeURIComponent(bike.id)}`;
+
+            // Specs grid
+            document.getElementById('spec-drivetrain').textContent = bike.drivetrain || 'Not specified';
+            document.getElementById('spec-weight').textContent = bike.weight ? `${bike.weight} ${bike.weightUnit || 'lbs'}` : 'Not specified';
+            document.getElementById('spec-tire-cat').textContent = TIRE_CAT_LABELS[bike.tireCategory] || 'Not specified';
+            document.getElementById('spec-serial').textContent = bike.serial || 'Not recorded';
+            document.getElementById('spec-notes').textContent = bike.notes || 'No notes added yet — click Edit Specs to record saddle height, valve length, sealant brand, etc.';
+        }
+
+        function renderReminders(bike) {
+            const grid = document.getElementById('reminders-grid');
+            const reminders = bike.reminders || [];
+
+            if (!reminders.length) {
+                grid.innerHTML = `<div class="md:col-span-3 text-center py-8 text-gray-500">No reminders set yet. Click "Custom Reminder" to add one.</div>`;
+                return;
+            }
+
+            grid.innerHTML = reminders.map(rem => {
+                if (rem.enabled === false) {
+                    return `
+                        <div class="bg-brand-dark/30 border border-dashed border-gray-800 rounded-xl p-4 flex flex-col justify-between opacity-65">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="font-display text-lg uppercase tracking-wide text-gray-400">
+                                    <i class="fa-solid ${escapeHtml(rem.icon || 'fa-wrench')} mr-1.5 text-gray-600"></i>
+                                    ${escapeHtml(rem.name)}
+                                </span>
+                                <span class="text-[11px] font-display uppercase tracking-widest bg-gray-800 text-gray-400 px-2.5 py-0.5 rounded-full">Paused</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mb-3">Disabled (e.g. non-tubeless setup). Enable anytime.</p>
+                            <button onclick="toggleReminderEnabled('${escapeHtml(rem.id)}')"
+                                class="text-xs font-display uppercase tracking-wider text-brand-orange hover:underline text-left">
+                                + Enable Reminder
+                            </button>
+                        </div>
+                    `;
+                }
+
+                const ev = evaluateReminder(rem, bike);
+                const styles = {
+                    overdue: {
+                        border: 'border-red-500/50 bg-red-950/15',
+                        badge: 'bg-red-500/20 text-red-300 border border-red-500/40',
+                        bar: 'bg-red-500'
+                    },
+                    soon: {
+                        border: 'border-amber-500/40 bg-amber-950/10',
+                        badge: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+                        bar: 'bg-amber-400'
+                    },
+                    ok: {
+                        border: 'border-gray-800 bg-brand-dark/70',
+                        badge: 'bg-[#00b67a]/15 text-[#00b67a] border border-[#00b67a]/30',
+                        bar: 'bg-[#00b67a]'
+                    },
+                    unset: {
+                        border: 'border-gray-800/80 bg-brand-dark/50',
+                        badge: 'bg-gray-800 text-gray-400 border border-gray-700',
+                        bar: 'bg-gray-700'
+                    }
+                }[ev.status];
+
+                const intervalParts = [];
+                if (rem.intervalDays) intervalParts.push(`${rem.intervalDays}d`);
+                if (rem.intervalDist) intervalParts.push(`${rem.intervalDist.toLocaleString()} ${state.unit}`);
+
+                const bookHtml = (ev.status === 'overdue' || ev.status === 'soon') && rem.bookService
+                    ? `<a href="book.html?service=${encodeURIComponent(rem.bookService)}"
+                          class="mt-2 w-full inline-flex items-center justify-center gap-1.5 text-xs font-display font-bold uppercase tracking-wider text-[#00b67a] hover:text-white bg-[#00b67a]/10 hover:bg-[#00b67a] border border-[#00b67a]/30 py-1.5 px-3 rounded-lg transition">
+                          <i class="fa-solid fa-calendar-check"></i> ${escapeHtml(rem.bookLabel || 'Book Shop Service')}
+                       </a>`
+                    : '';
+
+                const icsBtn = ev.nextDate
+                    ? `<button onclick="downloadIcs('${escapeHtml(rem.id)}')"
+                           class="text-gray-400 hover:text-brand-orange transition p-1.5 rounded-lg hover:bg-brand-orange/10"
+                           title="Add reminder to Calendar (.ics)">
+                           <i class="fa-regular fa-calendar-plus text-sm"></i>
+                       </button>`
+                    : '';
+
+                return `
+                    <div class="border ${styles.border} rounded-xl p-4 flex flex-col justify-between transition hover:border-brand-orange/40">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div class="font-display font-bold text-xl uppercase tracking-wide text-white leading-tight">
+                                    <i class="fa-solid ${escapeHtml(rem.icon || 'fa-wrench')} text-brand-orange/80 mr-1.5 text-sm"></i>
+                                    ${escapeHtml(rem.name)}
+                                </div>
+                                <span class="text-[11px] font-display font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full whitespace-nowrap ${styles.badge}">
+                                    ${ev.badge}
+                                </span>
+                            </div>
+
+                            <div class="text-xs text-gray-300 mb-2">${escapeHtml(ev.detail)}</div>
+
+                            <!-- Progress bar -->
+                            <div class="w-full h-1.5 bg-gray-900 rounded-full overflow-hidden mb-3">
+                                <div class="${styles.bar} h-full transition-all duration-300" style="width: ${ev.pct}%"></div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between text-[11px] text-gray-500 gap-1 mb-3">
+                                <span>Last: <strong class="text-gray-300">${formatDateNice(rem.lastDate)}</strong></span>
+                                <span>Every ${intervalParts.join(' / ') || 'custom'}</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="markReminderDoneToday('${escapeHtml(rem.id)}')"
+                                    class="flex-1 inline-flex items-center justify-center gap-1.5 bg-brand-orange/15 hover:bg-brand-orange text-brand-orange hover:text-white border border-brand-orange/35 font-display font-bold uppercase tracking-wider text-xs py-2 px-3 rounded-lg transition">
+                                    <i class="fa-solid fa-check"></i> Done Today
+                                </button>
+                                ${icsBtn}
+                                <button onclick="openReminderModal('${escapeHtml(rem.id)}')"
+                                    class="text-gray-400 hover:text-white transition p-1.5 rounded-lg hover:bg-gray-800"
+                                    title="Edit date / interval">
+                                    <i class="fa-solid fa-sliders text-sm"></i>
+                                </button>
+                            </div>
+                            ${bookHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setChecklistTab(tab) {
+            activeChecklistTab = tab;
+            ['preride', 'wetride', 'seasonal'].forEach(t => {
+                const btn = document.getElementById('cl-tab-' + t);
+                if (t === tab) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            const bike = getActiveBike();
+            if (bike) renderChecklist(bike);
+        }
+
+        function renderChecklist(bike) {
+            const lists = getChecklistsForBike(bike);
+            const list = lists[activeChecklistTab];
+            const saved = (bike.checklists && bike.checklists[activeChecklistTab]) || {};
+
+            const ul = document.getElementById('checklist-items');
+            let checkedCount = 0;
+
+            ul.innerHTML = list.items.map(item => {
+                const isChecked = !!saved[item.id];
+                if (isChecked) checkedCount++;
+                return `
+                    <li>
+                        <label class="flex items-start gap-3 p-3 rounded-xl border ${isChecked ? 'bg-[#00b67a]/10 border-[#00b67a]/30' : 'bg-brand-dark/60 border-gray-800/80 hover:border-brand-orange/30'} cursor-pointer transition">
+                            <input type="checkbox" class="custom-checkbox mt-1 w-4 h-4 rounded cursor-pointer"
+                                ${isChecked ? 'checked' : ''}
+                                onchange="toggleChecklistItem('${escapeHtml(item.id)}', this.checked)" />
+                            <span class="text-sm leading-snug ${isChecked ? 'line-through text-gray-500' : 'text-gray-200'}">
+                                ${escapeHtml(item.text)}
+                            </span>
+                        </label>
+                    </li>
+                `;
+            }).join('');
+
+            const total = list.items.length;
+            const pct = total ? Math.round((checkedCount / total) * 100) : 0;
+            document.getElementById('checklist-progress-label').textContent = `${checkedCount} of ${total} checked`;
+            document.getElementById('checklist-progress-pct').textContent = `${pct}%`;
+            document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+        }
+
+        function toggleChecklistItem(itemId, checked) {
+            const bike = getActiveBike();
+            if (!bike) return;
+            if (!bike.checklists) bike.checklists = { preride: {}, wetride: {}, seasonal: {} };
+            if (!bike.checklists[activeChecklistTab]) bike.checklists[activeChecklistTab] = {};
+            bike.checklists[activeChecklistTab][itemId] = checked;
+            saveState();
+            renderChecklist(bike);
+        }
+
+        function resetActiveChecklist() {
+            const bike = getActiveBike();
+            if (!bike) return;
+            if (!bike.checklists) bike.checklists = {};
+            bike.checklists[activeChecklistTab] = {};
+            saveState();
+            renderChecklist(bike);
+            showToast('Checklist reset');
+        }
+
+        function renderLogs(bike) {
+            const logs = (bike.logs || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            const totalSpend = logs.reduce((acc, l) => acc + (Number(l.cost) || 0), 0);
+
+            document.getElementById('log-summary-line').textContent =
+                `${logs.length} ${logs.length === 1 ? 'entry' : 'entries'} logged · Total recorded spend: $${totalSpend.toFixed(2)}`;
+
+            // Category filter pills
+            const categories = ['All', ...Array.from(new Set(logs.map(l => l.category || 'Other')))];
+            if (!categories.includes(activeLogFilter)) activeLogFilter = 'All';
+
+            document.getElementById('log-filters').innerHTML = categories.map(cat => `
+                <button onclick="setLogFilter('${escapeHtml(cat)}')"
+                    class="text-xs font-display uppercase tracking-wider px-3 py-1 rounded-full border transition ${
+                        cat === activeLogFilter
+                            ? 'bg-brand-orange text-white border-brand-orange font-bold'
+                            : 'bg-brand-dark text-gray-400 border-gray-800 hover:border-gray-600'
+                    }">
+                    ${escapeHtml(cat)}
+                </button>
+            `).join('');
+
+            const filtered = activeLogFilter === 'All'
+                ? logs
+                : logs.filter(l => (l.category || 'Other') === activeLogFilter);
+
+            const listEl = document.getElementById('service-log-list');
+            if (!filtered.length) {
+                listEl.innerHTML = `
+                    <div class="text-center py-12 bg-brand-dark/40 border border-dashed border-gray-800 rounded-xl">
+                        <i class="fa-solid fa-clipboard-list text-3xl text-gray-700 mb-3 block"></i>
+                        <p class="text-gray-400 text-sm mb-3">No service entries logged yet.</p>
+                        <button onclick="openLogModal()"
+                            class="text-xs font-display font-bold uppercase tracking-wider text-brand-orange hover:underline">
+                            + Add your first service entry
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(entry => {
+                const costBadge = entry.cost > 0
+                    ? `<span class="text-xs font-display font-bold text-gray-200 bg-gray-800 px-2 py-0.5 rounded">$${Number(entry.cost).toFixed(2)}</span>`
+                    : '';
+                const odoBadge = entry.odometer !== null && entry.odometer !== '' && entry.odometer !== undefined
+                    ? `<span class="text-xs text-gray-400"><i class="fa-solid fa-road mr-1 text-gray-600"></i>${Number(entry.odometer).toLocaleString()} ${state.unit}</span>`
+                    : '';
+                const byBadge = entry.by === 'Shop'
+                    ? `<span class="text-[11px] font-display uppercase tracking-wider bg-[#00b67a]/15 text-[#00b67a] border border-[#00b67a]/30 px-2 py-0.5 rounded-full">Shop</span>`
+                    : `<span class="text-[11px] font-display uppercase tracking-wider bg-brand-orange/15 text-brand-orange border border-brand-orange/30 px-2 py-0.5 rounded-full">DIY</span>`;
+
+                return `
+                    <div class="bg-brand-dark/70 border border-gray-800/90 hover:border-gray-700 rounded-xl p-4 flex items-start justify-between gap-3 transition">
+                        <div class="space-y-1.5 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-display font-bold uppercase tracking-wider text-brand-orange">
+                                    ${formatDateNice(entry.date)}
+                                </span>
+                                <span class="text-gray-700">·</span>
+                                <span class="text-xs font-display uppercase tracking-wider text-gray-400">
+                                    ${escapeHtml(entry.category || 'Other')}
+                                </span>
+                                ${byBadge}
+                                ${costBadge}
+                            </div>
+                            <p class="text-white text-base leading-snug break-words">${escapeHtml(entry.title)}</p>
+                            ${odoBadge ? `<div class="pt-0.5">${odoBadge}</div>` : ''}
+                        </div>
+                        <button onclick="deleteLogEntry('${escapeHtml(entry.id)}')"
+                            class="text-gray-600 hover:text-red-400 transition p-1.5 flex-shrink-0" title="Delete entry">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setLogFilter(cat) {
+            activeLogFilter = cat;
+            const bike = getActiveBike();
+            if (bike) renderLogs(bike);
+        }
+
+        // ── Mutations ─────────────────────────────────────────────────────────
+        function updateQuickOdometer(val) {
+            const bike = getActiveBike();
+            if (!bike) return;
+            bike.odometer = val === '' ? '' : Math.max(0, Number(val));
+            bike.updatedAt = new Date().toISOString();
+            saveState();
+            renderAll();
+            showToast(`Odometer updated to ${bike.odometer} ${state.unit}`);
+        }
+
+        function markReminderDoneToday(remId) {
+            const bike = getActiveBike();
+            if (!bike) return;
+            const rem = (bike.reminders || []).find(r => r.id === remId);
+            if (!rem) return;
+
+            const today = todayISO();
+            rem.lastDate = today;
+            if (bike.odometer !== '' && bike.odometer !== null && bike.odometer !== undefined) {
+                rem.lastOdo = Number(bike.odometer);
+            }
+
+            // Automatically record in Service History
+            if (!bike.logs) bike.logs = [];
+            const catMap = {
+                sealant: 'Tires / Sealant',
+                'chain-install': 'Chain / Drivetrain',
+                'chain-lube': 'Chain / Drivetrain',
+                brakes: 'Brakes',
+                tires: 'Tires / Sealant',
+                tuneup: 'Tune-Up / Inspection'
+            };
+            bike.logs.unshift({
+                id: 'log_' + Date.now(),
+                date: today,
+                category: catMap[rem.id] || 'Tune-Up / Inspection',
+                title: `Completed: ${rem.name}`,
+                odometer: bike.odometer !== '' && bike.odometer !== undefined ? Number(bike.odometer) : null,
+                cost: 0,
+                by: 'DIY'
+            });
+
+            bike.updatedAt = new Date().toISOString();
+            saveState();
+            renderAll();
+            showToast(`Logged "${rem.name}" as done today!`);
+        }
+
+        function toggleReminderEnabled(remId) {
+            const bike = getActiveBike();
+            if (!bike) return;
+            const rem = (bike.reminders || []).find(r => r.id === remId);
+            if (!rem) return;
+            rem.enabled = rem.enabled === false ? true : false;
+            saveState();
+            renderAll();
+        }
+
+        function downloadIcs(remId) {
+            const bike = getActiveBike();
+            if (!bike) return;
+            const rem = (bike.reminders || []).find(r => r.id === remId);
+            if (!rem) return;
+            const ev = evaluateReminder(rem, bike);
+            if (!ev.nextDate) return;
+
+            const dt = ev.nextDate.replace(/-/g, '');
+            const nextDay = addDaysISO(ev.nextDate, 1).replace(/-/g, '');
+            const uid = `weeecycle-${bike.id}-${rem.id}-${dt}@weeecycle.net`;
+            const summary = `${rem.name} — ${bike.name}`;
+            const desc = `Bike maintenance reminder from Weeecycle.net Garage.\\nBike: ${bike.name}\\nTarget PSI: ${bike.frontPsi || '?'} F / ${bike.rearPsi || '?'} R\\nLog it at: https://weeecycle.net/maintenance-log.html`;
+
+            const ics = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Weeecycle.net//Bike Maintenance Log//EN',
+                'BEGIN:VEVENT',
+                `UID:${uid}`,
+                `DTSTART;VALUE=DATE:${dt}`,
+                `DTEND;VALUE=DATE:${nextDay}`,
+                `SUMMARY:${summary}`,
+                `DESCRIPTION:${desc}`,
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${rem.id}-${bike.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.ics`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Calendar reminder (.ics) downloaded!');
+        }
+
+        // ── Modals ────────────────────────────────────────────────────────────
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openBikeModal(isEdit = false) {
+            const form = document.getElementById('bike-form');
+            form.reset();
+            document.getElementById('bf-odo-unit').textContent = state.unit;
+
+            if (isEdit) {
+                const bike = getActiveBike();
+                if (!bike) return;
+                document.getElementById('bike-modal-title').textContent = 'Edit Bike Specs';
+                document.getElementById('bf-id').value = bike.id;
+                document.getElementById('bf-name').value = bike.name || '';
+                document.getElementById('bf-year').value = bike.year || '';
+                document.getElementById('bf-type').value = bike.type || 'gravel';
+                document.getElementById('bf-weight').value = bike.weight || '';
+                document.getElementById('bf-odometer').value = bike.odometer !== undefined && bike.odometer !== null ? bike.odometer : '';
+                document.getElementById('bf-tire-brand').value = bike.tireBrand || '';
+                document.getElementById('bf-tube').value = bike.tubeType || 'tubeless';
+                document.getElementById('bf-front-width').value = bike.frontWidth || '';
+                document.getElementById('bf-rear-width').value = bike.rearWidth || '';
+                document.getElementById('bf-front-psi').value = bike.frontPsi || '';
+                document.getElementById('bf-rear-psi').value = bike.rearPsi || '';
+                document.getElementById('bf-tire-cat').value = bike.tireCategory || 'training';
+                document.getElementById('bf-drivetrain').value = bike.drivetrain || '';
+                document.getElementById('bf-serial').value = bike.serial || '';
+                document.getElementById('bf-notes').value = bike.notes || '';
+
+                const chainRem = (bike.reminders || []).find(r => r.id === 'chain-install');
+                const sealRem = (bike.reminders || []).find(r => r.id === 'sealant');
+                document.getElementById('bf-chain-date').value = chainRem?.lastDate || '';
+                document.getElementById('bf-sealant-date').value = sealRem?.lastDate || '';
+            } else {
+                document.getElementById('bike-modal-title').textContent = 'Add a Bike';
+                document.getElementById('bf-id').value = '';
+            }
+
+            document.getElementById('bike-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('bf-name').focus(), 50);
+        }
+
+        function saveBikeForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('bf-id').value;
+            const name = document.getElementById('bf-name').value.trim();
+            if (!name) return;
+
+            const tubeType = document.getElementById('bf-tube').value;
+            const odoRaw = document.getElementById('bf-odometer').value;
+            const odo = odoRaw === '' ? '' : Math.max(0, Number(odoRaw));
+            const chainDate = document.getElementById('bf-chain-date').value;
+            const sealantDate = document.getElementById('bf-sealant-date').value;
+
+            const fields = {
+                name,
+                year: document.getElementById('bf-year').value.trim(),
+                type: document.getElementById('bf-type').value,
+                weight: document.getElementById('bf-weight').value ? Number(document.getElementById('bf-weight').value) : '',
+                weightUnit: 'lbs',
+                odometer: odo,
+                tireBrand: document.getElementById('bf-tire-brand').value.trim(),
+                tubeType,
+                frontWidth: document.getElementById('bf-front-width').value ? Number(document.getElementById('bf-front-width').value) : '',
+                rearWidth: document.getElementById('bf-rear-width').value ? Number(document.getElementById('bf-rear-width').value) : '',
+                frontPsi: document.getElementById('bf-front-psi').value ? Number(document.getElementById('bf-front-psi').value) : '',
+                rearPsi: document.getElementById('bf-rear-psi').value ? Number(document.getElementById('bf-rear-psi').value) : '',
+                tireCategory: document.getElementById('bf-tire-cat').value,
+                drivetrain: document.getElementById('bf-drivetrain').value.trim(),
+                serial: document.getElementById('bf-serial').value.trim(),
+                notes: document.getElementById('bf-notes').value.trim(),
+                updatedAt: new Date().toISOString()
+            };
+
+            if (id) {
+                const idx = state.bikes.findIndex(b => b.id === id);
+                if (idx !== -1) {
+                    const existing = state.bikes[idx];
+                    const updated = { ...existing, ...fields };
+                    // Sync chain & sealant dates if user changed them
+                    const chainRem = (updated.reminders || []).find(r => r.id === 'chain-install');
+                    if (chainRem && chainDate) chainRem.lastDate = chainDate;
+                    const sealRem = (updated.reminders || []).find(r => r.id === 'sealant');
+                    if (sealRem) {
+                        if (sealantDate) sealRem.lastDate = sealantDate;
+                        sealRem.enabled = tubeType === 'tubeless';
+                    }
+                    state.bikes[idx] = updated;
+                    showToast(`Updated ${name}`);
+                }
+            } else {
+                const newBike = {
+                    id: 'bike_' + Date.now(),
+                    ...fields,
+                    reminders: defaultReminders(tubeType, chainDate, sealantDate, odo),
+                    checklists: { preride: {}, wetride: {}, seasonal: {} },
+                    logs: []
+                };
+                if (chainDate) {
+                    newBike.logs.push({
+                        id: 'log_' + (Date.now() + 1),
+                        date: chainDate,
+                        category: 'Chain / Drivetrain',
+                        title: 'Chain installed (initial record)',
+                        odometer: odo !== '' ? odo : null,
+                        cost: 0,
+                        by: 'DIY'
+                    });
+                }
+                if (sealantDate && tubeType === 'tubeless') {
+                    newBike.logs.push({
+                        id: 'log_' + (Date.now() + 2),
+                        date: sealantDate,
+                        category: 'Tires / Sealant',
+                        title: 'Tubeless sealant topped off (initial record)',
+                        odometer: odo !== '' ? odo : null,
+                        cost: 0,
+                        by: 'DIY'
+                    });
+                }
+                state.bikes.push(newBike);
+                state.activeBikeId = newBike.id;
+                showToast(`Added ${name} to your garage!`);
+            }
+
+            saveState();
+            closeModal('bike-modal');
+            renderAll();
+        }
+
+        function deleteCurrentBike() {
+            const bike = getActiveBike();
+            if (!bike) return;
+            if (!confirm(`Delete "${bike.name}" and its local maintenance log? This cannot be undone.`)) return;
+            state.bikes = state.bikes.filter(b => b.id !== bike.id);
+            state.activeBikeId = state.bikes[0]?.id || null;
+            saveState();
+            renderAll();
+            showToast(`Removed ${bike.name}`);
+        }
+
+        function openReminderModal(remId = null) {
+            const bike = getActiveBike();
+            if (!bike) return;
+            document.getElementById('reminder-form').reset();
+            document.querySelectorAll('.rf-unit').forEach(el => el.textContent = state.unit);
+
+            const delBtn = document.getElementById('rf-delete-btn');
+            if (remId) {
+                const rem = (bike.reminders || []).find(r => r.id === remId);
+                if (!rem) return;
+                document.getElementById('reminder-modal-title').textContent = 'Edit Reminder';
+                document.getElementById('rf-id').value = rem.id;
+                document.getElementById('rf-name').value = rem.name;
+                document.getElementById('rf-last-date').value = rem.lastDate || '';
+                document.getElementById('rf-interval-days').value = rem.intervalDays || '';
+                document.getElementById('rf-last-odo').value = rem.lastOdo !== null && rem.lastOdo !== undefined ? rem.lastOdo : '';
+                document.getElementById('rf-interval-dist').value = rem.intervalDist || '';
+                delBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('reminder-modal-title').textContent = 'Add Custom Reminder';
+                document.getElementById('rf-id').value = '';
+                document.getElementById('rf-last-date').value = todayISO();
+                document.getElementById('rf-interval-days').value = 90;
+                if (bike.odometer !== '' && bike.odometer !== undefined) {
+                    document.getElementById('rf-last-odo').value = bike.odometer;
+                }
+                delBtn.classList.add('hidden');
+            }
+            document.getElementById('reminder-modal').classList.remove('hidden');
+        }
+
+        function saveReminderForm(e) {
+            e.preventDefault();
+            const bike = getActiveBike();
+            if (!bike) return;
+            if (!bike.reminders) bike.reminders = [];
+
+            const id = document.getElementById('rf-id').value;
+            const name = document.getElementById('rf-name').value.trim();
+            const lastDate = document.getElementById('rf-last-date').value;
+            const intervalDays = document.getElementById('rf-interval-days').value ? Number(document.getElementById('rf-interval-days').value) : null;
+            const lastOdoRaw = document.getElementById('rf-last-odo').value;
+            const lastOdo = lastOdoRaw === '' ? null : Number(lastOdoRaw);
+            const intervalDist = document.getElementById('rf-interval-dist').value ? Number(document.getElementById('rf-interval-dist').value) : null;
+
+            if (id) {
+                const rem = bike.reminders.find(r => r.id === id);
+                if (rem) {
+                    rem.name = name;
+                    rem.lastDate = lastDate;
+                    rem.intervalDays = intervalDays;
+                    rem.lastOdo = lastOdo;
+                    rem.intervalDist = intervalDist;
+                    rem.enabled = true;
+                }
+                showToast(`Updated "${name}"`);
+            } else {
+                bike.reminders.push({
+                    id: 'rem_' + Date.now(),
+                    name,
+                    icon: 'fa-bell',
+                    intervalDays,
+                    intervalDist,
+                    lastDate,
+                    lastOdo,
+                    enabled: true
+                });
+                showToast(`Added reminder "${name}"`);
+            }
+
+            saveState();
+            closeModal('reminder-modal');
+            renderAll();
+        }
+
+        function deleteEditingReminder() {
+            const bike = getActiveBike();
+            const id = document.getElementById('rf-id').value;
+            if (!bike || !id) return;
+            bike.reminders = (bike.reminders || []).filter(r => r.id !== id);
+            saveState();
+            closeModal('reminder-modal');
+            renderAll();
+            showToast('Reminder removed');
+        }
+
+        function openLogModal() {
+            const bike = getActiveBike();
+            if (!bike) return;
+            document.getElementById('log-form').reset();
+            document.getElementById('lf-date').value = todayISO();
+            document.querySelectorAll('.lf-unit').forEach(el => el.textContent = state.unit);
+            if (bike.odometer !== '' && bike.odometer !== undefined && bike.odometer !== null) {
+                document.getElementById('lf-odo').value = bike.odometer;
+            }
+
+            const sel = document.getElementById('lf-reset-reminder');
+            sel.innerHTML = `<option value="">— Don't change reminders —</option>` +
+                (bike.reminders || []).map(r => `<option value="${escapeHtml(r.id)}">Reset: ${escapeHtml(r.name)}</option>`).join('');
+
+            document.getElementById('log-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('lf-title').focus(), 50);
+        }
+
+        function saveLogEntry(e) {
+            e.preventDefault();
+            const bike = getActiveBike();
+            if (!bike) return;
+            if (!bike.logs) bike.logs = [];
+
+            const date = document.getElementById('lf-date').value || todayISO();
+            const category = document.getElementById('lf-category').value;
+            const title = document.getElementById('lf-title').value.trim();
+            const odoRaw = document.getElementById('lf-odo').value;
+            const odometer = odoRaw === '' ? null : Number(odoRaw);
+            const cost = Number(document.getElementById('lf-cost').value) || 0;
+            const by = document.getElementById('lf-by').value;
+            const resetId = document.getElementById('lf-reset-reminder').value;
+
+            if (!title) return;
+
+            bike.logs.unshift({
+                id: 'log_' + Date.now(),
+                date,
+                category,
+                title,
+                odometer,
+                cost,
+                by
+            });
+
+            if (odometer !== null && (bike.odometer === '' || bike.odometer === undefined || odometer > Number(bike.odometer))) {
+                bike.odometer = odometer;
+            }
+
+            if (resetId) {
+                const rem = (bike.reminders || []).find(r => r.id === resetId);
+                if (rem) {
+                    rem.lastDate = date;
+                    if (odometer !== null) rem.lastOdo = odometer;
+                    rem.enabled = true;
+                }
+            }
+
+            bike.updatedAt = new Date().toISOString();
+            saveState();
+            closeModal('log-modal');
+            renderAll();
+            showToast('Service entry logged!');
+        }
+
+        function deleteLogEntry(logId) {
+            const bike = getActiveBike();
+            if (!bike) return;
+            bike.logs = (bike.logs || []).filter(l => l.id !== logId);
+            saveState();
+            renderLogs(bike);
+            showToast('Log entry deleted');
+        }
+
+        // ── Export / Import JSON ──────────────────────────────────────────────
+        function exportData() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `weeecycle-garage-backup-${todayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Garage backup downloaded!');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (!parsed || !Array.isArray(parsed.bikes)) {
+                        throw new Error('Invalid backup format');
+                    }
+                    state = {
+                        version: 1,
+                        unit: parsed.unit === 'km' ? 'km' : 'mi',
+                        activeBikeId: parsed.activeBikeId || parsed.bikes[0]?.id || null,
+                        bikes: parsed.bikes
+                    };
+                    saveState();
+                    renderAll();
+                    showToast(`Imported ${state.bikes.length} bike(s) from backup!`);
+                } catch (err) {
+                    showToast('Invalid JSON backup file.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // ── Printable Garage Spec Sheet ───────────────────────────────────────
+        function printBikeSheet() {
+            const bike = getActiveBike();
+            if (!bike) return;
+
+            const lists = getChecklistsForBike(bike);
+            const cl = lists[activeChecklistTab];
+            const clSaved = (bike.checklists && bike.checklists[activeChecklistTab]) || {};
+            const activeRems = (bike.reminders || []).filter(r => r.enabled !== false);
+            const recentLogs = (bike.logs || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 8);
+
+            const remRows = activeRems.map(r => {
+                const ev = evaluateReminder(r, bike);
+                return `
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 5px 6px; font-weight: 700;">${escapeHtml(r.name)}</td>
+                        <td style="padding: 5px 6px;">${formatDateNice(r.lastDate)}</td>
+                        <td style="padding: 5px 6px;">${escapeHtml(ev.detail)}</td>
+                        <td style="padding: 5px 6px; font-weight: 700; text-transform: uppercase;">${ev.badge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const clItems = cl.items.map(item => {
+                const done = !!clSaved[item.id];
+                return `
+                    <div style="display:flex; align-items:flex-start; margin-bottom:6px; font-size:12px;">
+                        <span class="print-checkbox ${done ? 'checked' : ''}"></span>
+                        <span>${escapeHtml(item.text)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const logRows = recentLogs.length
+                ? recentLogs.map(l => `
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 4px 6px; white-space:nowrap;">${formatDateNice(l.date)}</td>
+                        <td style="padding: 4px 6px;">${escapeHtml(l.category)}</td>
+                        <td style="padding: 4px 6px;">${escapeHtml(l.title)}</td>
+                        <td style="padding: 4px 6px; text-align:right;">${l.odometer ? `${Number(l.odometer).toLocaleString()} ${state.unit}` : '—'}</td>
+                    </tr>
+                `).join('')
+                : `<tr><td colspan="4" style="padding:8px; color:#6b7280;">No service history recorded yet.</td></tr>`;
+
+            document.getElementById('print-sheet').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #FF8000; padding-bottom:8px; margin-bottom:14px;">
+                    <div>
+                        <div style="font-size:11px; text-transform:uppercase; letter-spacing:2px; color:#FF8000; font-weight:700;">Weeecycle.net · Personal Garage Spec Sheet</div>
+                        <h1 style="font-family:'Teko',sans-serif; font-size:36px; line-height:1; margin:2px 0 0 0; text-transform:uppercase;">
+                            ${escapeHtml(bike.name)} ${bike.year ? `(${escapeHtml(bike.year)})` : ''}
+                        </h1>
+                    </div>
+                    <div style="text-align:right; font-size:11px; color:#4b5563;">
+                        <div><strong>Type:</strong> ${escapeHtml(TYPE_LABELS[bike.type] || 'Bike')}</div>
+                        <div><strong>Odometer:</strong> ${bike.odometer !== '' && bike.odometer !== undefined ? `${Number(bike.odometer).toLocaleString()} ${state.unit}` : '—'}</div>
+                        <div><strong>Printed:</strong> ${formatDateNice(todayISO())}</div>
+                    </div>
+                </div>
+
+                <!-- Huge PSI + Core Specs -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr 1.6fr; gap:10px; margin-bottom:12px;">
+                    <div class="print-psi-box">
+                        <div style="font-size:11px; text-transform:uppercase; letter-spacing:1.5px; color:#4b5563;">Front Tire PSI</div>
+                        <div style="font-family:'Teko',sans-serif; font-size:46px; font-weight:700; line-height:1; margin:4px 0;">${bike.frontPsi || '—'} <span style="font-size:18px; color:#FF8000;">PSI</span></div>
+                        <div style="font-size:11px; color:#4b5563;">${bike.frontWidth ? `${bike.frontWidth}mm` : ''} · ${escapeHtml(TUBE_LABELS[bike.tubeType] || '')}</div>
+                    </div>
+                    <div class="print-psi-box">
+                        <div style="font-size:11px; text-transform:uppercase; letter-spacing:1.5px; color:#4b5563;">Rear Tire PSI</div>
+                        <div style="font-family:'Teko',sans-serif; font-size:46px; font-weight:700; line-height:1; margin:4px 0;">${bike.rearPsi || '—'} <span style="font-size:18px; color:#FF8000;">PSI</span></div>
+                        <div style="font-size:11px; color:#4b5563;">${bike.rearWidth ? `${bike.rearWidth}mm` : ''} · ${escapeHtml(TUBE_LABELS[bike.tubeType] || '')}</div>
+                    </div>
+                    <div class="print-card" style="margin-bottom:0; font-size:12px; line-height:1.45;">
+                        <div><strong>Tires:</strong> ${escapeHtml(bike.tireBrand || '—')}</div>
+                        <div><strong>Drivetrain:</strong> ${escapeHtml(bike.drivetrain || '—')}</div>
+                        <div><strong>Weight:</strong> ${bike.weight ? `${bike.weight} ${bike.weightUnit || 'lbs'}` : '—'}</div>
+                        <div><strong>Serial #:</strong> ${escapeHtml(bike.serial || '—')}</div>
+                        ${bike.notes ? `<div style="margin-top:4px; color:#374151;"><strong>Notes:</strong> ${escapeHtml(bike.notes)}</div>` : ''}
+                    </div>
+                </div>
+
+                <!-- Reminders Table -->
+                <div class="print-card">
+                    <div style="font-family:'Teko',sans-serif; font-size:20px; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Maintenance Schedule &amp; Reminders</div>
+                    <table style="width:100%; border-collapse:collapse; font-size:11.5px; text-align:left;">
+                        <thead>
+                            <tr style="border-bottom:2px solid #111827; text-transform:uppercase; font-size:10px;">
+                                <th style="padding:4px 6px;">Task</th>
+                                <th style="padding:4px 6px;">Last Done</th>
+                                <th style="padding:4px 6px;">Next Due</th>
+                                <th style="padding:4px 6px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>${remRows}</tbody>
+                    </table>
+                </div>
+
+                <!-- Checklist -->
+                <div class="print-card">
+                    <div style="font-family:'Teko',sans-serif; font-size:20px; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">${escapeHtml(cl.title)} Checklist</div>
+                    ${clItems}
+                </div>
+
+                <!-- Recent Service Log -->
+                <div class="print-card">
+                    <div style="font-family:'Teko',sans-serif; font-size:20px; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Recent Service History</div>
+                    <table style="width:100%; border-collapse:collapse; font-size:11px; text-align:left;">
+                        <thead>
+                            <tr style="border-bottom:1.5px solid #111827; text-transform:uppercase; font-size:10px;">
+                                <th style="padding:4px 6px;">Date</th>
+                                <th style="padding:4px 6px;">Category</th>
+                                <th style="padding:4px 6px;">Service / Part</th>
+                                <th style="padding:4px 6px; text-align:right;">Odometer</th>
+                            </tr>
+                        </thead>
+                        <tbody>${logRows}</tbody>
+                    </table>
+                </div>
+
+                <div style="text-align:center; font-size:10px; color:#6b7280; margin-top:8px;">
+                    Generated free at <strong>weeecycle.net/maintenance-log.html</strong> · Weeecycle Road &amp; Gravel Workshop · Lexington, KY · (859) 423-1806
+                </div>
+            `;
+
+            window.print();
+        }
+
+        // Handle incoming ?saved=1 or ?bikeId=... from Tire Pressure Calculator
+        (function initFromQuery() {
+            const params = new URLSearchParams(window.location.search);
+            const bikeId = params.get('bikeId');
+            if (bikeId && state.bikes.some(b => b.id === bikeId)) {
+                state.activeBikeId = bikeId;
+                saveState();
+            }
+            renderAll();
+            if (params.get('saved') === 'psi') {
+                showToast('Tire pressures saved from Tire Pressure Calculator!');
+                window.history.replaceState({}, '', 'maintenance-log.html');
+            }
+        })();
+
+        // Close modals on Escape key
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                ['bike-modal', 'reminder-modal', 'log-modal'].forEach(closeModal);
+            }
+        });
+    </script>
+
+</body>
+</html>
