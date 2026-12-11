@@ -11,10 +11,9 @@
     { "id": "tubeless-install", "name": "Tubeless tire installation", "price": 30, "unit": "tire", "maxQty": 2 },
     { "id": "wheel-truing", "name": "Wheel truing", "price": 15, "unit": "wheel", "maxQty": 2 },
     { "id": "wheel-bearing", "name": "Wheel bearing service", "price": 20, "unit": "wheel", "maxQty": 2 },
-    { "id": "headset", "name": "Headset service", "price": 15, "maxQty": 1 },
-    { "id": "bottom-bracket", "name": "Bottom bracket service", "price": 30, "maxQty": 1 },
+    { "id": "headset", "name": "Headset service", "price": 20, "maxQty": 1 },
     { "id": "component-single", "name": "Component installation (single)", "price": 20, "unit": "component", "maxQty": 6 },
-    { "id": "component-groupset", "name": "Groupset installation", "price": 50, "maxQty": 1 },
+    { "id": "component-groupset", "name": "Groupset installation", "price": 60, "maxQty": 1 },
     { "id": "chain-install", "name": "Chain installation", "price": 10, "maxQty": 1 }
   ]
 }
