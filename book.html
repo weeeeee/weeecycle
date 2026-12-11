@@ -78,6 +78,7 @@
             </a>
             <div class="hidden md:flex items-center gap-8">
                 <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide" href="services.html">Services</a>
+                <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide" href="repair-status.html">Repair Status</a>
                 <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide" href="contact.html">Contact</a>
                 <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide" href="https://weeecycle.substack.com" target="_blank" rel="noopener noreferrer">Substack</a>
                 <a class="bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold uppercase tracking-wider py-2 px-6 rounded transition transform hover:-translate-y-1 shadow-lg" href="donate.html">Donate a Bike</a>
@@ -88,6 +89,7 @@
         <div class="hidden md:hidden bg-brand-dark border-t border-brand-orange/20 absolute w-full left-0 shadow-2xl" id="mobile-menu">
             <div class="flex flex-col p-4 space-y-4">
                 <a class="text-xl font-display uppercase tracking-wide text-gray-200" href="services.html">Services</a>
+                <a class="text-xl font-display uppercase tracking-wide text-brand-orange font-bold" href="repair-status.html">Repair Status</a>
                 <a class="text-xl font-display uppercase tracking-wide text-gray-200" href="contact.html">Contact</a>
                 <a class="text-xl font-display uppercase tracking-wide text-gray-200" href="https://weeecycle.substack.com" target="_blank" rel="noopener noreferrer">Blog</a>
                 <a class="text-[#00b67a] text-xl font-display font-bold uppercase tracking-wide" href="donate.html">Donate a Bike</a>
@@ -340,6 +342,23 @@
         function showConfirmation(data, firstName, email) {
             $('mobile-bar').remove();
             const rows = (data.items || []).map(i => `<div class="flex justify-between"><span>${esc(i.name)}${i.qty > 1 ? ' ×' + i.qty : ''}</span><span>${i.lineTotal == null ? 'Quote' : money(i.lineTotal)}</span></div>`).join('');
+            const code = data.trackingCode || '';
+            const trackBlock = code ? `
+                    <div class="bg-brand-dark border-2 border-brand-orange/60 rounded-xl p-5 mb-5">
+                        <div class="text-xs font-display uppercase tracking-widest text-gray-400">Your Live Repair Tracking Code</div>
+                        <div class="font-display font-bold text-5xl tracking-[0.14em] text-brand-orange my-1">${esc(code)}</div>
+                        <p class="text-xs text-gray-400 mb-4">Use this code anytime to see when your bike is in the stand, waiting on parts, or ready for pickup.</p>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <a href="repair-status.html?code=${encodeURIComponent(code)}"
+                                class="inline-flex items-center gap-2 bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider text-base py-2.5 px-6 rounded-lg transition">
+                                <i class="fa-solid fa-bars-progress"></i> Track Repair Status
+                            </a>
+                            <button type="button" id="copy-track-code-btn"
+                                class="inline-flex items-center gap-2 bg-[#0B0B2B] hover:bg-gray-800 border border-gray-700 text-gray-200 font-display uppercase tracking-wider text-base py-2.5 px-5 rounded-lg transition">
+                                <i class="fa-regular fa-copy text-brand-orange"></i> Copy Code
+                            </button>
+                        </div>
+                    </div>` : '';
             $('main').innerHTML = `
                 <div class="max-w-xl mx-auto text-center bg-[#0B0B2B] border border-gray-800 rounded-xl p-8 md:p-12 shadow-2xl">
                     <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-brand-orange/10 border-2 border-brand-orange mb-6">
@@ -347,12 +366,22 @@
                     </div>
                     <h1 class="font-display font-bold text-5xl text-white uppercase mb-2">You're Booked!</h1>
                     <p class="text-gray-300 text-lg mb-6">Thanks, <span class="text-brand-orange font-semibold">${esc(firstName)}</span>. Drop-off: <strong class="text-white">${esc(data.dateLabel)}, ${esc(data.windowLabel)}</strong>.</p>
+                    ${trackBlock}
                     <div class="text-left text-gray-300 bg-brand-dark rounded-lg p-4 space-y-1 mb-4">${rows}
                         <div class="flex justify-between border-t border-gray-800 pt-2 mt-2 font-bold text-white"><span>Estimated total</span><span class="text-brand-orange">${money(data.estimate)}${data.needsQuote ? ' + quote' : ''}</span></div>
                     </div>
                     <p class="text-gray-500 text-sm mb-8">A confirmation is on its way to ${esc(email)}. Need to reschedule? Call or text <a href="tel:859-423-1806" class="text-brand-orange">859-423-1806</a>.</p>
-                    <a href="index.html" class="inline-block bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-lg uppercase tracking-wider py-3 px-8 rounded transition">Back to Home</a>
+                    <a href="index.html" class="inline-block border border-gray-700 hover:border-brand-orange text-gray-200 hover:text-white font-display font-bold text-lg uppercase tracking-wider py-3 px-8 rounded transition">Back to Home</a>
                 </div>`;
+            const copyBtn = $('copy-track-code-btn');
+            if (copyBtn && code) {
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard?.writeText(code).then(() => {
+                        copyBtn.innerHTML = '<i class="fa-solid fa-check text-[#00b67a]"></i> Copied!';
+                        setTimeout(() => { copyBtn.innerHTML = '<i class="fa-regular fa-copy text-brand-orange"></i> Copy Code'; }, 2000);
+                    }).catch(() => {});
+                });
+            }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 

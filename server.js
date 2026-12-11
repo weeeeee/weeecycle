@@ -109,6 +109,20 @@ catch (err) { console.error('FATAL: better-sqlite3 failed to load:', err.message
 
 const dbPath = process.env.DB_PATH || path.join(__dirname, 'weeecycle-workshop.db');
 let workshopDb;
+
+const TRACKING_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function generateJobTrackingCode() {
+    for (let attempt = 0; attempt < 25; attempt++) {
+        const bytes = crypto.randomBytes(4);
+        let suffix = '';
+        for (let i = 0; i < 4; i++) suffix += TRACKING_CODE_ALPHABET[bytes[i] % TRACKING_CODE_ALPHABET.length];
+        const code = `WC-${suffix}`;
+        const exists = workshopDb && workshopDb.prepare('SELECT 1 FROM jobs WHERE trackingCode = ?').get(code);
+        if (!exists) return code;
+    }
+    return `WC-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+}
+
 try {
     if (!BetterSQLite) throw new Error('better-sqlite3 not loaded');
     workshopDb = new BetterSQLite(dbPath);
@@ -202,7 +216,23 @@ try {
         "ALTER TABLE invoices ADD COLUMN hostedInvoiceUrl TEXT",
         "ALTER TABLE invoices ADD COLUMN discount REAL DEFAULT 0",
         "ALTER TABLE invoices ADD COLUMN bikeImage TEXT",
+        "ALTER TABLE jobs ADD COLUMN trackingCode TEXT",
+        "ALTER TABLE jobs ADD COLUMN publicNote TEXT",
+        "ALTER TABLE jobs ADD COLUMN estimatedReady TEXT",
     ]) { try { workshopDb.exec(sql); } catch (_) {} }
+    try { workshopDb.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_jobs_tracking_code ON jobs(trackingCode)"); } catch (_) {}
+
+    // Backfill: assign every existing job a short, unguessable customer tracking code (WC-XXXX)
+    try {
+        const missingCodes = workshopDb.prepare("SELECT id FROM jobs WHERE trackingCode IS NULL OR TRIM(trackingCode) = ''").all();
+        if (missingCodes.length) {
+            const setCode = workshopDb.prepare('UPDATE jobs SET trackingCode = ? WHERE id = ?');
+            workshopDb.transaction(() => {
+                for (const j of missingCodes) setCode.run(generateJobTrackingCode(), j.id);
+            })();
+            console.log(`Backfilled tracking codes for ${missingCodes.length} existing job(s).`);
+        }
+    } catch (err) { console.error('Tracking code backfill failed:', err.message); }
 
     // Backfill: give every existing build a Tire component panel (new builds get one from BUILD_COMPONENT_TYPES already)
     try {
@@ -296,13 +326,19 @@ app.get('/api/jobs', requireMechanicAuth, (req, res) => {
 });
 
 app.post('/api/jobs', requireMechanicAuth, (req, res) => {
-    const { customerId, title, stage, bikeModel, estimatedCost, notes } = req.body;
+    const { customerId, title, stage, bikeModel, estimatedCost, notes, publicNote, estimatedReady } = req.body;
     const now = new Date().toISOString();
+    const trackingCode = generateJobTrackingCode();
+    const cleanPublicNote = String(publicNote || '').trim().slice(0, 500);
+    const cleanEstimatedReady = String(estimatedReady || '').trim().slice(0, 80);
     try {
         const info = workshopDb.prepare(
-            `INSERT INTO jobs (customerId,title,stage,bikeModel,estimatedCost,notes,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?)`
-        ).run(customerId, title, stage, bikeModel, estimatedCost, notes, now, now);
-        res.json({ id: info.lastInsertRowid, customerId, title, stage, bikeModel, estimatedCost, notes, createdAt: now, updatedAt: now });
+            `INSERT INTO jobs (customerId,title,stage,bikeModel,estimatedCost,notes,trackingCode,publicNote,estimatedReady,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?)`
+        ).run(customerId, title, stage, bikeModel, estimatedCost, notes, trackingCode, cleanPublicNote, cleanEstimatedReady, now, now);
+        res.json({
+            id: info.lastInsertRowid, customerId, title, stage, bikeModel, estimatedCost, notes,
+            trackingCode, publicNote: cleanPublicNote, estimatedReady: cleanEstimatedReady, createdAt: now, updatedAt: now
+        });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -318,6 +354,32 @@ app.put('/api/jobs/:id', requireMechanicAuth, (req, res) => {
                 .run(bikeModel === undefined ? null : String(bikeModel).slice(0, 200), notes, estimatedCost, now, req.params.id);
         }
         res.json({ success: true, id: req.params.id });
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// Update customer-facing live repair status fields (publicNote, estimatedReady, optional stage)
+app.put('/api/jobs/:id/public-status', requireMechanicAuth, (req, res) => {
+    const { publicNote, estimatedReady, stage } = req.body || {};
+    const now = new Date().toISOString();
+    try {
+        const existing = workshopDb.prepare('SELECT * FROM jobs WHERE id=?').get(req.params.id);
+        if (!existing) return res.status(404).json({ error: 'Job not found' });
+        const nextCode = existing.trackingCode || generateJobTrackingCode();
+        const nextPublicNote = publicNote !== undefined ? String(publicNote).trim().slice(0, 500) : (existing.publicNote || '');
+        const nextEstimatedReady = estimatedReady !== undefined ? String(estimatedReady).trim().slice(0, 80) : (existing.estimatedReady || '');
+        const nextStage = stage ? String(stage).trim().slice(0, 60) : existing.stage;
+        workshopDb.prepare(
+            `UPDATE jobs SET trackingCode=?, publicNote=?, estimatedReady=?, stage=?, updatedAt=? WHERE id=?`
+        ).run(nextCode, nextPublicNote, nextEstimatedReady, nextStage, now, req.params.id);
+        res.json({
+            success: true,
+            id: existing.id,
+            trackingCode: nextCode,
+            publicNote: nextPublicNote,
+            estimatedReady: nextEstimatedReady,
+            stage: nextStage,
+            updatedAt: now
+        });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -1415,12 +1477,13 @@ app.post('/api/public/book', async (req, res) => {
                 `Estimate: $${priced.estimate.toFixed(2)}${priced.needsQuote ? ' + Dream Build quote' : ''}.`,
                 notes?.trim() ? `Customer notes: ${notes.trim()}` : '',
             ].filter(Boolean).join(' ');
-            const jobId = workshopDb.prepare(`INSERT INTO jobs (customerId,title,stage,bikeModel,estimatedCost,notes,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?)`)
+            const trackingCode = generateJobTrackingCode();
+            const jobId = workshopDb.prepare(`INSERT INTO jobs (customerId,title,stage,bikeModel,estimatedCost,notes,trackingCode,publicNote,estimatedReady,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
                 .run(customerId, `Drop-off ${shortDate} ${windowLabel}: ${serviceSummary}`, 'In the shop', bikeModel?.trim() || 'Customer Bike',
-                    priced.estimate ? priced.estimate.toFixed(2) : '', jobNotes, now, now).lastInsertRowid;
+                    priced.estimate ? priced.estimate.toFixed(2) : '', jobNotes, trackingCode, '', '', now, now).lastInsertRowid;
             const id = workshopDb.prepare(`INSERT INTO bookings (customerId,jobId,date,dropWindow,items,estimate,needsQuote,bikeModel,notes,createdAt) VALUES (?,?,?,?,?,?,?,?,?,?)`)
                 .run(customerId, jobId, date, window, JSON.stringify(priced.items), priced.estimate, priced.needsQuote ? 1 : 0, bikeModel?.trim() || '', notes?.trim() || '', now).lastInsertRowid;
-            return { id, customerId, jobId, isNewCustomer };
+            return { id, customerId, jobId, trackingCode, isNewCustomer };
         })();
     } catch (err) {
         return res.status(err.status || 500).json({ error: err.message });
@@ -1431,6 +1494,7 @@ app.post('/api/public/book', async (req, res) => {
     const totalText = `$${priced.estimate.toFixed(2)}${priced.needsQuote ? ' + Dream Build (quoted separately)' : ''}`;
     const itemRows = priced.items.map(i => `<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;">${escapeHtml(i.name)}${i.qty > 1 ? ` ×${i.qty}` : ''}</td><td style="padding:8px 4px;text-align:right;">${i.lineTotal == null ? 'Quote' : `$${i.lineTotal.toFixed(2)}`}</td></tr>`).join('');
     const itemsTable = `<table style="width:100%;border-collapse:collapse;font-size:14px;">${itemRows}<tr><td style="padding:10px 4px;font-weight:bold;">Estimated total</td><td style="padding:10px 4px;text-align:right;font-weight:bold;color:#FF8000;">${escapeHtml(totalText)}</td></tr></table>`;
+    const trackUrl = `https://weeecycle.net/repair-status.html?code=${encodeURIComponent(booking.trackingCode)}`;
     const from = process.env.SMTP_FROM || '"Weeecycle" <steve@weeecycle.net>';
 
     if (transporter) {
@@ -1438,12 +1502,12 @@ app.post('/api/public/book', async (req, res) => {
             from,
             to: process.env.ADMIN_EMAIL || 'steve@weeecycle.net',
             replyTo: email.trim(),
-            subject: `📅 Booking Confirmed: ${fullName}, ${dateLabel} (${windowLabel})`,
+            subject: `📅 Booking Confirmed: ${fullName}, ${dateLabel} (${windowLabel}) [${booking.trackingCode}]`,
             html: `
                 <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
                     <div style="background:#FF8000;padding:20px;border-radius:8px 8px 0 0;">
                         <h2 style="color:#fff;margin:0;font-size:20px;">📅 New Online Booking</h2>
-                        <p style="color:#fff;margin:6px 0 0;font-size:15px;font-weight:bold;">${escapeHtml(dateLabel)}, ${windowLabel} drop-off</p>
+                        <p style="color:#fff;margin:6px 0 0;font-size:15px;font-weight:bold;">${escapeHtml(dateLabel)}, ${windowLabel} drop-off · Code: ${escapeHtml(booking.trackingCode)}</p>
                     </div>
                     <div style="background:#fff;padding:24px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 8px 8px;">
                         <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px;">
@@ -1452,12 +1516,13 @@ app.post('/api/public/book', async (req, res) => {
                             <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Email</td><td style="padding:8px 4px;">${escapeHtml(email.trim())}</td></tr>
                             <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Address</td><td style="padding:8px 4px;">${escapeHtml([address, city, state, zipCode].filter(Boolean).join(', ') || '—')}</td></tr>
                             <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Bike</td><td style="padding:8px 4px;">${escapeHtml(bikeModel?.trim() || '—')}</td></tr>
+                            <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Tracking Code</td><td style="padding:8px 4px;font-weight:bold;color:#FF8000;">${escapeHtml(booking.trackingCode)}</td></tr>
                             <tr><td style="padding:8px 4px;color:#64748b;">Notes</td><td style="padding:8px 4px;">${escapeHtml(notes?.trim() || '—')}</td></tr>
                         </table>
                         ${itemsTable}
                         <div style="margin-top:20px;padding:12px;background:#f8fafc;border-radius:6px;font-size:12px;color:#64748b;">
                             ${booking.isNewCustomer ? '🆕 <strong>New customer</strong> added to CMS.' : '🔄 <strong>Returning customer</strong>, CMS record updated.'}
-                            Job #${booking.jobId} is on the Service Board. Delete the job to cancel and free the slot.
+                            Job #${booking.jobId} (${escapeHtml(booking.trackingCode)}) is on the Service Board. Delete the job to cancel and free the slot.
                         </div>
                     </div>
                 </div>`
@@ -1467,7 +1532,7 @@ app.post('/api/public/book', async (req, res) => {
             from,
             to: email.trim(),
             replyTo: 'steve@weeecycle.net',
-            subject: `You're booked: ${dateLabel} (${windowLabel} drop-off) | Weeecycle`,
+            subject: `You're booked: ${dateLabel} (${windowLabel} drop-off) | Code ${booking.trackingCode} | Weeecycle`,
             html: `
                 <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
                     <div style="background:#050511;padding:20px;border-radius:8px 8px 0 0;">
@@ -1475,6 +1540,11 @@ app.post('/api/public/book', async (req, res) => {
                         <p style="color:#fff;margin:6px 0 0;font-size:15px;">Drop-off: <strong>${escapeHtml(dateLabel)}, ${windowLabel}</strong></p>
                     </div>
                     <div style="background:#fff;padding:24px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 8px 8px;">
+                        <div style="background:#050511;color:#fff;padding:16px 20px;border-radius:8px;margin-bottom:18px;text-align:center;">
+                            <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#94a3b8;">Your Live Repair Tracking Code</div>
+                            <div style="font-size:28px;font-weight:bold;letter-spacing:3px;color:#FF8000;margin:4px 0;">${escapeHtml(booking.trackingCode)}</div>
+                            <a href="${trackUrl}" style="display:inline-block;margin-top:8px;background:#FF8000;color:#fff;text-decoration:none;font-weight:bold;font-size:13px;padding:8px 18px;border-radius:6px;">Check Live Repair Status →</a>
+                        </div>
                         <p style="font-size:14px;margin-top:0;">Thank you for booking online with us. I look forward to servicing your bike. If you need to arrange a pick-up of your bike, it can be picked up for free from Lexington and the surrounding counties, including Richmond, Lawrenceburg and Frankfort.</p>
                         ${itemsTable}
                         <p style="font-size:13px;color:#64748b;margin-top:16px;">The service price is an estimate. Parts are extra (inner tubes, tires, etc.) in the final quote. We will check with you before doing any work beyond what you booked.${priced.needsQuote ? ' We\'ll reach out to talk through your Dream Build and send a quote.' : ''}</p>
@@ -1485,7 +1555,152 @@ app.post('/api/public/book', async (req, res) => {
         }).catch(err => console.error('Booking customer email failed:', err.message));
     }
 
-    res.json({ success: true, bookingId: booking.id, dateLabel, windowLabel, items: priced.items, estimate: priced.estimate, needsQuote: priced.needsQuote });
+    res.json({ success: true, bookingId: booking.id, trackingCode: booking.trackingCode, dateLabel, windowLabel, items: priced.items, estimate: priced.estimate, needsQuote: priced.needsQuote });
+});
+
+// ─── Public Live Repair Status Lookup ──────────────────────────────────────────
+
+const statusLookupRateLimit = new Map();
+function statusLookupRateLimited(ip) {
+    const now = Date.now();
+    const recent = (statusLookupRateLimit.get(ip) || []).filter(t => now - t < 15 * 60 * 1000);
+    recent.push(now);
+    statusLookupRateLimit.set(ip, recent);
+    return recent.length > 30;
+}
+
+function summarizeWorkOrderProgress(woRow) {
+    if (!woRow) return null;
+    try {
+        const order = hydrateWorkOrder(woRow);
+        const tpl = WORK_ORDER_TEMPLATES[order.edition];
+        if (!tpl) return null;
+        let totalItems = 0, completedItems = 0, passedItems = 0, adjustedItems = 0, recommendItems = 0;
+        tpl.sections.forEach(sec => sec.items.forEach(it => {
+            totalItems++;
+            const r = order.data.items[it.id] || {};
+            if (r.pass) passedItems++;
+            if (r.adjusted) adjustedItems++;
+            if (r.recommend) recommendItems++;
+            if (r.pass || r.adjusted) completedItems++;
+        }));
+        return {
+            edition: tpl.editionLabel,
+            woTag: order.data.header.woTag || '',
+            totalItems,
+            completedItems,
+            passedItems,
+            adjustedItems,
+            recommendItems,
+            dateCompleted: order.data.dateCompleted || ''
+        };
+    } catch (_) {
+        return null;
+    }
+}
+
+// GET /api/public/repair-status?code=WC-XXXX (or Work Order Tag #)
+// Returns privacy-safe repair status only (first name only, no phone/email/address/internal notes)
+app.get('/api/public/repair-status', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.ip;
+    if (statusLookupRateLimited(ip)) {
+        return res.status(429).json({ error: 'Too many status checks. Please wait a few minutes or text 859-423-1806.' });
+    }
+
+    const rawCode = String(req.query.code || '').trim().replace(/^#/, '');
+    if (!rawCode || rawCode.length < 3 || rawCode.length > 40) {
+        return res.status(400).json({ error: 'Please enter a valid work-order or tracking code (e.g. WC-7K3M).' });
+    }
+
+    const upper = rawCode.toUpperCase();
+    const candidates = [upper];
+    if (/^[A-Z0-9]{4}$/.test(upper)) candidates.push(`WC-${upper}`);
+    if (/^WC[A-Z0-9]{4}$/.test(upper)) candidates.push(`WC-${upper.slice(2)}`);
+
+    try {
+        let job = null;
+        for (const c of candidates) {
+            job = workshopDb.prepare('SELECT * FROM jobs WHERE UPPER(trackingCode) = ? LIMIT 1').get(c);
+            if (job) break;
+        }
+
+        let matchedWo = null;
+        if (!job) {
+            // Fallback: check work_orders by header.woTag (case-insensitive)
+            const woRows = workshopDb.prepare('SELECT * FROM work_orders ORDER BY updatedAt DESC, id DESC LIMIT 200').all();
+            for (const row of woRows) {
+                try {
+                    const parsed = JSON.parse(row.data || '{}');
+                    const tag = String(parsed?.header?.woTag || '').trim().replace(/^#/, '').toUpperCase();
+                    if (tag && candidates.includes(tag)) {
+                        matchedWo = row;
+                        break;
+                    }
+                } catch (_) {}
+            }
+            if (matchedWo && matchedWo.customerId) {
+                job = workshopDb.prepare('SELECT * FROM jobs WHERE customerId = ? ORDER BY updatedAt DESC, id DESC LIMIT 1')
+                    .get(matchedWo.customerId);
+            }
+        }
+
+        if (!job && !matchedWo) {
+            return res.status(404).json({
+                error: 'No repair found for that code. Double-check your confirmation email/tag or call/text 859-423-1806.'
+            });
+        }
+
+        const customerId = job ? job.customerId : matchedWo.customerId;
+        const customer = customerId
+            ? workshopDb.prepare('SELECT firstName FROM customers WHERE id = ?').get(customerId)
+            : null;
+
+        // Find linked booking (for scheduled drop-off date/window)
+        const booking = job
+            ? workshopDb.prepare('SELECT date, dropWindow, items, estimate, needsQuote FROM bookings WHERE jobId = ? ORDER BY id DESC LIMIT 1').get(job.id)
+            : null;
+
+        // Find linked inspection work order if we matched via job
+        if (!matchedWo && job && job.customerId) {
+            matchedWo = workshopDb.prepare(
+                'SELECT * FROM work_orders WHERE customerId = ? ORDER BY updatedAt DESC, id DESC LIMIT 1'
+            ).get(job.customerId);
+        }
+
+        const inspectionProgress = summarizeWorkOrderProgress(matchedWo);
+        const woData = matchedWo ? hydrateWorkOrder(matchedWo).data : null;
+
+        let bookingItems = [];
+        if (booking && booking.items) {
+            try { bookingItems = JSON.parse(booking.items).map(i => i.qty > 1 ? `${i.name} ×${i.qty}` : i.name); }
+            catch (_) {}
+        }
+
+        const effectiveStage = job
+            ? (job.stage || 'In the shop')
+            : (woData?.dateCompleted ? 'Waiting for pickup' : 'Service');
+
+        res.json({
+            trackingCode: job?.trackingCode || woData?.header?.woTag || upper,
+            customerFirstName: customer?.firstName ? String(customer.firstName).trim() : (woData?.header?.customer ? String(woData.header.customer).trim().split(/\s+/)[0] : ''),
+            bikeModel: (job?.bikeModel || woData?.header?.bike || 'Your Bike').trim(),
+            serviceTitle: (job?.title || (woData ? `${WORK_ORDER_TEMPLATES[matchedWo.edition]?.editionLabel || ''} Tune-Up / Inspection`.trim() : 'Workshop Service')).trim(),
+            stage: effectiveStage,
+            publicNote: (job?.publicNote || '').trim(),
+            estimatedReady: (job?.estimatedReady || '').trim(),
+            estimatedCost: job?.estimatedCost ? String(job.estimatedCost).trim() : '',
+            bookingItems,
+            dropOffDate: booking?.date ? bookingDateLabel(booking.date) : '',
+            dropOffWindow: booking?.dropWindow ? (BOOKING_WINDOW_LABELS[booking.dropWindow] || '') : '',
+            inspectionProgress,
+            createdAt: job?.createdAt || matchedWo?.createdAt || null,
+            updatedAt: job?.updatedAt || matchedWo?.updatedAt || null,
+        });
+    } catch (err) {
+        console.error('Repair status lookup error:', err.message);
+        res.status(500).json({ error: 'Unable to check repair status right now. Please call or text 859-423-1806.' });
+    }
 });
 
 // ─── Blog Comments ─────────────────────────────────────────────────────────────

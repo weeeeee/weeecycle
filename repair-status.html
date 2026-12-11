@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PXE6HLHC80"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-PXE6HLHC80');
+    </script>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Live Bike Repair Status Lookup | Weeecycle.net</title>
+    <meta name="description"
+        content="Check the live status of your bike repair at Weeecycle Workshop in Lexington, KY. Enter your work-order or tracking code to see if your bike is in the stand, waiting on parts, or ready for pickup." />
+    <meta name="keywords"
+        content="bike repair status, bicycle service tracker, work order lookup, weeecycle lexington ky, bike shop pickup status" />
+    <meta name="author" content="Weeecycle.net" />
+    <link rel="canonical" href="https://weeecycle.net/repair-status.html" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://weeecycle.net/repair-status.html" />
+    <meta property="og:title" content="Live Bike Repair Status Lookup | Weeecycle.net" />
+    <meta property="og:description"
+        content="Enter your Weeecycle tracking code to see real-time workshop updates — In the Stand, Waiting on Parts, or Ready for Pickup." />
+    <meta property="og:image" content="https://weeecycle.net/images/hero_gravel_realistic.png" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://weeecycle.net/repair-status.html" />
+    <meta name="twitter:title" content="Live Bike Repair Status Lookup | Weeecycle.net" />
+    <meta name="twitter:description"
+        content="Check live progress on your road or gravel bike repair at Weeecycle Workshop in Lexington, KY." />
+    <meta name="twitter:image" content="https://weeecycle.net/images/hero_gravel_realistic.png" />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Weeecycle Live Bike Repair Status Lookup",
+      "description": "Check real-time repair status for your bicycle in the Weeecycle workshop using your work-order or tracking code.",
+      "url": "https://weeecycle.net/repair-status.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "provider": {
+        "@type": "BicycleRepairShop",
+        "name": "Weeecycle.net",
+        "url": "https://weeecycle.net",
+        "telephone": "+18594231806",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Lexington",
+          "addressRegion": "KY",
+          "addressCountry": "US"
+        }
+      }
+    }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&family=Roboto+Condensed:ital,wght@0,300;0,400;0,700;1,400&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { dark: '#050511', blue: '#0B0B3B', orange: '#FF8000', slate: '#1e293b', light: '#f8fafc' }
+                    },
+                    fontFamily: { display: ['Teko', 'sans-serif'], body: ['Roboto Condensed', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050511; }
+        ::-webkit-scrollbar-thumb { background: #FF8000; border-radius: 4px; }
+
+        .code-input {
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 128, 0, 0.35);
+            color: #ffffff;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .code-input:focus {
+            border-color: #FF8000;
+            box-shadow: 0 0 0 4px rgba(255, 128, 0, 0.15);
+            outline: none;
+        }
+        .code-input::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+            letter-spacing: 0.08em;
+        }
+
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(255, 128, 0, 0.55); }
+            70% { box-shadow: 0 0 0 12px rgba(255, 128, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 128, 0, 0); }
+        }
+        .pulse-orange { animation: pulseRing 2s infinite; }
+
+        @keyframes pulseEmerald {
+            0% { box-shadow: 0 0 0 0 rgba(0, 182, 122, 0.55); }
+            70% { box-shadow: 0 0 0 12px rgba(0, 182, 122, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 182, 122, 0); }
+        }
+        .pulse-emerald { animation: pulseEmerald 2s infinite; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.3s ease forwards; }
+    </style>
+    <link rel="icon" type="image/png" href="images/logo/gradient-bike.png" />
+    <link rel="apple-touch-icon" href="images/logo/gradient-bike.png" />
+    <link rel="manifest" href="/manifest.json" />
+</head>
+
+<body class="bg-brand-dark text-gray-200 font-body antialiased selection:bg-brand-orange selection:text-white pb-20 md:pb-0">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-brand-dark/95 backdrop-blur border-b border-brand-orange/20 shadow-xl transition-all duration-300">
+        <div class="container mx-auto px-4 h-20 flex items-center justify-between gap-6">
+            <a class="flex items-center group flex-shrink-0" href="index.html">
+                <img src="images/logo/logo-landscape.png" alt="Weeecycle.net"
+                    class="h-10 md:h-12 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,128,0,0.3)] transition transform group-hover:scale-105" />
+            </a>
+            <div class="hidden md:flex items-center gap-6 lg:gap-8">
+                <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide whitespace-nowrap"
+                    href="/#services">Services</a>
+                <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide whitespace-nowrap"
+                    href="/#handbook">Handbook</a>
+                <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide whitespace-nowrap"
+                    href="https://weeecycle.substack.com" target="_blank" rel="noopener noreferrer">Substack</a>
+                <div class="relative group">
+                    <button
+                        class="font-display text-lg text-brand-orange font-bold uppercase tracking-wide flex items-center gap-1.5 whitespace-nowrap">
+                        Your Garage <i
+                            class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-hover:rotate-180"></i>
+                    </button>
+                    <div class="hidden group-hover:block absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50">
+                        <div
+                            class="bg-[#0B0B2B] border border-brand-orange/20 rounded-xl shadow-2xl overflow-hidden min-w-[230px]">
+                            <a href="tire-pressure.html"
+                                class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm border-b border-gray-800/60">
+                                <i class="fa-solid fa-gauge-high text-brand-orange/50 text-xs"></i> Tire Pressure Calc
+                            </a>
+                            <a href="garage.html"
+                                class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm border-b border-gray-800/60">
+                                <i class="fa-solid fa-wrench text-brand-orange/50 text-xs"></i> Bike Mechanic
+                            </a>
+                            <a href="maintenance-log.html"
+                                class="flex items-center gap-3 px-5 py-3 text-gray-300 hover:bg-brand-orange/10 hover:text-brand-orange transition font-display uppercase tracking-wide text-sm border-b border-gray-800/60">
+                                <i class="fa-solid fa-clipboard-list text-brand-orange/50 text-xs"></i> Maintenance Log
+                            </a>
+                            <a href="repair-status.html"
+                                class="flex items-center gap-3 px-5 py-3 text-brand-orange font-bold hover:bg-brand-orange/10 transition font-display uppercase tracking-wide text-sm">
+                                <i class="fa-solid fa-bars-progress text-brand-orange text-xs"></i> Live Repair Status
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <a class="bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider py-2 px-5 lg:px-6 rounded transition transform hover:-translate-y-1 shadow-lg shadow-orange-900/50 whitespace-nowrap"
+                    href="book.html">Book Service</a>
+                <a class="bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold uppercase tracking-wider py-2 px-5 lg:px-6 rounded transition transform hover:-translate-y-1 shadow-lg whitespace-nowrap"
+                    href="donate.html">Donate a Bike</a>
+                <div class="flex items-center gap-4 border-l border-gray-700 pl-5 ml-1">
+                    <a href="https://www.instagram.com/weeecycle/" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-instagram text-xl"></i></a>
+                    <a href="https://www.facebook.com/profile.php?id=61584485203543" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-facebook text-xl"></i></a>
+                    <a href="https://www.youtube.com/@weeecycle" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-youtube text-xl"></i></a>
+                    <a href="https://www.tiktok.com/@weeecycling" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-tiktok text-xl"></i></a>
+                </div>
+            </div>
+            <button class="md:hidden text-white hover:text-brand-orange transition" aria-label="Menu"
+                onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <span class="material-symbols-outlined text-4xl">menu</span>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div class="hidden md:hidden bg-brand-dark border-t border-brand-orange/20 absolute w-full left-0 shadow-2xl"
+            id="mobile-menu">
+            <div class="flex flex-col p-4 space-y-4">
+                <a class="text-xl font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
+                    href="/#services" onclick="this.closest('#mobile-menu').classList.add('hidden')">Services</a>
+                <a class="text-xl font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
+                    href="/#handbook" onclick="this.closest('#mobile-menu').classList.add('hidden')">Handbook</a>
+                <a class="text-xl font-display uppercase tracking-wide text-gray-200"
+                    href="https://weeecycle.substack.com" target="_blank" rel="noopener noreferrer"
+                    onclick="this.closest('#mobile-menu').classList.add('hidden')">Substack</a>
+                <div>
+                    <p class="text-xs text-brand-orange font-display uppercase tracking-widest mb-2">Your Garage</p>
+                    <div class="pl-3 border-l border-brand-orange/20 space-y-2">
+                        <a class="block text-lg font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
+                            href="tire-pressure.html"
+                            onclick="this.closest('#mobile-menu').classList.add('hidden')">Tire Calc</a>
+                        <a class="block text-lg font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
+                            href="garage.html" onclick="this.closest('#mobile-menu').classList.add('hidden')">Bike
+                            Mechanic</a>
+                        <a class="block text-lg font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
+                            href="maintenance-log.html"
+                            onclick="this.closest('#mobile-menu').classList.add('hidden')">Maintenance Log</a>
+                        <a class="block text-lg font-display uppercase tracking-wide text-brand-orange font-bold"
+                            href="repair-status.html"
+                            onclick="this.closest('#mobile-menu').classList.add('hidden')">Live Repair Status</a>
+                    </div>
+                </div>
+                <a class="text-xl font-display uppercase tracking-wide text-gray-200" href="mechanic-login.html"
+                    onclick="this.closest('#mobile-menu').classList.add('hidden')">Shop Mechanic</a>
+                <a class="text-brand-orange text-xl font-display font-bold uppercase tracking-wide" href="book.html"
+                    onclick="this.closest('#mobile-menu').classList.add('hidden')">Book Now</a>
+                <a class="text-[#00b67a] text-xl font-display font-bold uppercase tracking-wide" href="donate.html"
+                    onclick="this.closest('#mobile-menu').classList.add('hidden')">Donate a Bike</a>
+                <div class="flex gap-6 pt-4 border-t border-gray-800">
+                    <a href="https://www.instagram.com/weeecycle/" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-instagram text-2xl"></i></a>
+                    <a href="https://www.facebook.com/profile.php?id=61584485203543" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-facebook text-2xl"></i></a>
+                    <a href="https://www.youtube.com/@weeecycle" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-youtube text-2xl"></i></a>
+                    <a href="https://www.tiktok.com/@weeecycling" target="_blank"
+                        class="text-gray-400 hover:text-brand-orange transition-colors"><i
+                            class="fab fa-tiktok text-2xl"></i></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="relative pt-32 pb-10 bg-gradient-to-b from-brand-blue/80 to-brand-dark overflow-hidden">
+        <div class="absolute inset-0 opacity-10"
+            style="background-image: repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(255,128,0,0.4) 40px,rgba(255,128,0,0.4) 41px),repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,128,0,0.4) 40px,rgba(255,128,0,0.4) 41px);">
+        </div>
+        <div class="container mx-auto px-4 max-w-4xl text-center relative z-10">
+            <div
+                class="inline-flex items-center gap-2 bg-brand-orange/10 border border-brand-orange/30 rounded-full px-5 py-1.5 mb-5">
+                <span class="w-2 h-2 rounded-full bg-[#00b67a] animate-pulse"></span>
+                <span class="font-display text-brand-orange uppercase tracking-widest text-sm">Real-Time Workshop Tracker</span>
+            </div>
+            <h1
+                class="font-display font-bold text-6xl md:text-8xl text-white uppercase tracking-tight leading-none mb-4">
+                Live Repair <span
+                    class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-orange-300">Status</span>
+            </h1>
+            <p class="font-body text-lg md:text-xl text-gray-300 max-w-2xl mx-auto font-light">
+                Enter your work-order or tracking code from your booking email or bike tag to check live workshop progress.
+            </p>
+        </div>
+    </section>
+
+    <!-- Main Lookup & Live Status Panel -->
+    <main class="container mx-auto px-4 max-w-4xl pb-20">
+
+        <!-- Search Form Card -->
+        <div class="bg-[#0B0B2B] border border-brand-orange/30 rounded-2xl p-6 md:p-8 shadow-2xl mb-8">
+            <form id="lookup-form" onsubmit="handleLookupSubmit(event)" class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-ticket text-brand-orange/60 absolute left-4 top-1/2 -translate-y-1/2 text-lg"></i>
+                    <input id="code-input" type="text" autocomplete="off" spellcheck="false" maxlength="32"
+                        placeholder="Enter Code (e.g. WC-7K3M)"
+                        class="code-input w-full rounded-xl pl-12 pr-4 py-4 font-display text-2xl font-bold" />
+                </div>
+                <button id="lookup-btn" type="submit"
+                    class="bg-brand-orange hover:bg-orange-600 disabled:opacity-50 text-white font-display font-bold text-2xl uppercase tracking-wider py-4 px-10 rounded-xl transition transform hover:-translate-y-0.5 shadow-lg shadow-orange-900/40 whitespace-nowrap flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                    <span>Check Status</span>
+                </button>
+            </form>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-4 text-xs text-gray-400">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span>Find your code in your booking email or bike hang-tag.</span>
+                    <button type="button" onclick="openDemoMode('Service')"
+                        class="text-brand-orange hover:text-orange-300 font-display uppercase tracking-wider underline underline-offset-2">
+                        Preview Live Demo
+                    </button>
+                </div>
+                <div id="recent-codes-wrap" class="hidden flex flex-wrap items-center gap-1.5">
+                    <span class="text-gray-500 uppercase font-display tracking-wider">Recent:</span>
+                    <div id="recent-codes" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="lookup-error"
+                class="hidden mt-5 bg-red-950/50 border border-red-500/40 text-red-200 rounded-xl px-5 py-4 text-sm flex items-start gap-3 fade-in">
+                <i class="fa-solid fa-circle-exclamation text-red-400 mt-0.5 text-base"></i>
+                <div>
+                    <p id="lookup-error-text" class="font-medium"></p>
+                    <p class="text-xs text-red-300/80 mt-1">
+                        Need help finding your code? Call or text Steve at
+                        <a href="tel:859-423-1806" class="text-brand-orange underline font-bold">859-423-1806</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demo Switcher Banner (only shown in Demo Preview) -->
+        <div id="demo-banner"
+            class="hidden mb-6 bg-amber-950/30 border border-amber-500/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
+            <div class="flex items-center gap-2.5 text-sm text-amber-200">
+                <i class="fa-solid fa-flask text-amber-400"></i>
+                <span><strong>Live Demo Preview</strong> — Click a stage to see what customers experience:</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="openDemoMode('In the shop')" class="demo-stage-btn text-xs font-display uppercase tracking-wider px-2.5 py-1 rounded-lg border border-gray-700 bg-brand-dark text-gray-300 hover:border-brand-orange">Checked In</button>
+                <button type="button" onclick="openDemoMode('Approval')" class="demo-stage-btn text-xs font-display uppercase tracking-wider px-2.5 py-1 rounded-lg border border-gray-700 bg-brand-dark text-gray-300 hover:border-brand-orange">Needs Approval</button>
+                <button type="button" onclick="openDemoMode('Awaiting for parts')" class="demo-stage-btn text-xs font-display uppercase tracking-wider px-2.5 py-1 rounded-lg border border-gray-700 bg-brand-dark text-gray-300 hover:border-brand-orange">Waiting on Parts</button>
+                <button type="button" onclick="openDemoMode('Service')" class="demo-stage-btn text-xs font-display uppercase tracking-wider px-2.5 py-1 rounded-lg border border-gray-700 bg-brand-dark text-gray-300 hover:border-brand-orange">In Stand</button>
+                <button type="button" onclick="openDemoMode('Waiting for pickup')" class="demo-stage-btn text-xs font-display uppercase tracking-wider px-2.5 py-1 rounded-lg border border-gray-700 bg-brand-dark text-gray-300 hover:border-[#00b67a]">Ready for Pickup</button>
+            </div>
+        </div>
+
+        <!-- Status Result Container -->
+        <div id="status-result" class="hidden space-y-6 fade-in">
+
+            <!-- Hero Status Card -->
+            <div id="status-hero-card"
+                class="bg-[#0B0B2B] border border-brand-orange/30 rounded-2xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+                <div id="status-accent-bar"
+                    class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-brand-orange to-orange-300"></div>
+
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-gray-800">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                            <span id="res-code-pill"
+                                class="font-display font-bold text-sm uppercase tracking-widest bg-brand-dark border border-gray-700 text-brand-orange px-3 py-1 rounded-full"></span>
+                            <span id="res-stage-badge"
+                                class="inline-flex items-center gap-2 font-display font-bold text-sm uppercase tracking-widest px-3.5 py-1 rounded-full"></span>
+                        </div>
+                        <p id="res-greeting" class="text-gray-400 text-sm mb-1"></p>
+                        <h2 id="res-bike-model"
+                            class="font-display font-bold text-4xl md:text-5xl text-white uppercase tracking-wide leading-none mb-2">
+                        </h2>
+                        <p id="res-service-title" class="text-gray-300 text-base font-light"></p>
+                    </div>
+
+                    <div class="flex flex-wrap md:flex-col items-start md:items-end gap-2 flex-shrink-0">
+                        <div class="flex items-center gap-2">
+                            <button id="refresh-btn" type="button" onclick="refreshCurrentCode()"
+                                class="inline-flex items-center gap-2 bg-brand-dark hover:bg-gray-800 border border-gray-700 hover:border-brand-orange/50 text-gray-200 font-display uppercase tracking-wider text-xs py-2 px-3.5 rounded-lg transition">
+                                <i class="fa-solid fa-rotate text-brand-orange"></i> Refresh
+                            </button>
+                            <button id="share-btn" type="button" onclick="copyShareLink()"
+                                class="inline-flex items-center gap-2 bg-brand-dark hover:bg-gray-800 border border-gray-700 hover:border-brand-orange/50 text-gray-200 font-display uppercase tracking-wider text-xs py-2 px-3.5 rounded-lg transition">
+                                <i class="fa-solid fa-link text-brand-orange"></i> Copy Link
+                            </button>
+                        </div>
+                        <div id="res-updated-at" class="text-xs text-gray-500"></div>
+                    </div>
+                </div>
+
+                <!-- Special Stage Action Callout (Ready for Pickup / Approval / Waiting on Parts / Complete) -->
+                <div id="stage-callout" class="hidden mt-6 rounded-xl p-5 border"></div>
+
+                <!-- Visual 5-Step Progress Tracker -->
+                <div class="mt-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-display uppercase tracking-widest text-sm text-gray-400">Workshop Progress</h3>
+                        <span id="res-stage-explainer" class="text-xs text-gray-400"></span>
+                    </div>
+
+                    <div id="progress-stepper" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Mechanic Note & ETA (shown when present) -->
+                <div id="mechanic-update-box"
+                    class="hidden mt-6 bg-brand-dark/80 border border-brand-orange/30 rounded-xl p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="font-display font-bold uppercase tracking-widest text-sm text-brand-orange flex items-center gap-2">
+                            <i class="fa-solid fa-comment-dots"></i> Note From Your Mechanic
+                        </span>
+                        <span id="res-eta-pill"
+                            class="hidden text-xs font-display font-bold uppercase tracking-wider bg-brand-orange/15 text-brand-orange border border-brand-orange/30 px-3 py-0.5 rounded-full"></span>
+                    </div>
+                    <p id="res-public-note" class="text-gray-200 text-base leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Inspection Progress + Job Summary Grid -->
+            <div class="grid md:grid-cols-12 gap-6">
+
+                <!-- Left: Service Summary & Optional Inspection Progress -->
+                <div class="md:col-span-7 space-y-6">
+
+                    <!-- Inspection Checklist Progress (shown when work_order exists) -->
+                    <div id="inspection-card"
+                        class="hidden bg-[#0B0B2B] border border-gray-800 rounded-2xl p-6 shadow-xl">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-check text-brand-orange text-lg"></i>
+                                <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide">
+                                    Inspection Checklist
+                                </h3>
+                            </div>
+                            <span id="insp-edition"
+                                class="text-xs font-display uppercase tracking-wider bg-brand-dark border border-gray-700 text-gray-300 px-2.5 py-0.5 rounded-full"></span>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-400 font-display uppercase tracking-wider mb-1.5">
+                            <span id="insp-progress-label">0 of 0 checks completed</span>
+                            <span id="insp-progress-pct" class="text-brand-orange font-bold">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-brand-dark rounded-full overflow-hidden border border-gray-800 mb-4">
+                            <div id="insp-progress-bar"
+                                class="h-full bg-gradient-to-r from-brand-orange to-[#00b67a] transition-all duration-500"
+                                style="width: 0%"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-brand-dark/70 border border-gray-800 rounded-xl p-2.5">
+                                <div id="insp-passed" class="font-display font-bold text-2xl text-[#00b67a] leading-none">0</div>
+                                <div class="text-[11px] text-gray-500 uppercase font-display tracking-wider mt-1">Passed</div>
+                            </div>
+                            <div class="bg-brand-dark/70 border border-gray-800 rounded-xl p-2.5">
+                                <div id="insp-adjusted" class="font-display font-bold text-2xl text-brand-orange leading-none">0</div>
+                                <div class="text-[11px] text-gray-500 uppercase font-display tracking-wider mt-1">Adjusted</div>
+                            </div>
+                            <div class="bg-brand-dark/70 border border-gray-800 rounded-xl p-2.5">
+                                <div id="insp-recommend" class="font-display font-bold text-2xl text-amber-400 leading-none">0</div>
+                                <div class="text-[11px] text-gray-500 uppercase font-display tracking-wider mt-1">Recommended</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Service Details -->
+                    <div class="bg-[#0B0B2B] border border-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-bicycle text-brand-orange text-base"></i> Service Details
+                        </h3>
+                        <dl id="service-details-list" class="space-y-3 text-sm"></dl>
+                    </div>
+                </div>
+
+                <!-- Right: Pickup Hours & Direct Contact -->
+                <div class="md:col-span-5 space-y-6">
+                    <div class="bg-[#0B0B2B] border border-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-clock text-brand-orange text-base"></i> Pickup &amp; Contact
+                        </h3>
+                        <div class="space-y-3 text-sm text-gray-300 mb-5">
+                            <div class="bg-brand-dark/70 border border-gray-800 rounded-xl p-3.5">
+                                <div class="text-xs font-display uppercase tracking-widest text-brand-orange mb-1">Drop-Off &amp; Pickup Hours</div>
+                                <p class="text-white font-medium">Evenings: 6:00 PM &ndash; 8:00 PM</p>
+                                <p class="text-white font-medium">Saturdays: 9:00 AM &ndash; 12:00 PM</p>
+                                <p class="text-xs text-gray-500 mt-1">Closed Wednesdays · Lexington, KY</p>
+                            </div>
+                            <div class="bg-brand-dark/70 border border-gray-800 rounded-xl p-3.5">
+                                <div class="text-xs font-display uppercase tracking-widest text-gray-400 mb-1">Phone / Text Hours</div>
+                                <p class="text-gray-200">9:00 AM &ndash; 8:00 PM (Mon, Tue, Thu&ndash;Sun)</p>
+                            </div>
+                        </div>
+                        <a href="tel:859-423-1806"
+                            class="w-full inline-flex items-center justify-center gap-2 bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-xl uppercase tracking-wider py-3 px-6 rounded-xl transition shadow-lg shadow-orange-900/40">
+                            <i class="fa-solid fa-phone"></i> Call / Text 859-423-1806
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- While You Wait: Useful Garage Tools -->
+            <div class="bg-[#0B0B2B]/70 border border-gray-800 rounded-2xl p-6">
+                <div class="text-xs font-display uppercase tracking-widest text-brand-orange font-bold mb-3">
+                    While Your Bike Is In The Stand
+                </div>
+                <div class="grid sm:grid-cols-3 gap-3">
+                    <a href="tire-pressure.html"
+                        class="flex items-center gap-3 bg-brand-dark/70 hover:bg-brand-dark border border-gray-800 hover:border-brand-orange/40 rounded-xl p-4 transition">
+                        <i class="fa-solid fa-gauge-high text-brand-orange text-xl"></i>
+                        <div>
+                            <div class="font-display font-bold text-lg text-white uppercase leading-none">Tire Pressure Calc</div>
+                            <div class="text-xs text-gray-400 mt-1">Dial in your exact PSI</div>
+                        </div>
+                    </a>
+                    <a href="maintenance-log.html"
+                        class="flex items-center gap-3 bg-brand-dark/70 hover:bg-brand-dark border border-gray-800 hover:border-brand-orange/40 rounded-xl p-4 transition">
+                        <i class="fa-solid fa-clipboard-list text-brand-orange text-xl"></i>
+                        <div>
+                            <div class="font-display font-bold text-lg text-white uppercase leading-none">Maintenance Log</div>
+                            <div class="text-xs text-gray-400 mt-1">Track chain &amp; sealant dates</div>
+                        </div>
+                    </a>
+                    <a href="/#handbook"
+                        class="flex items-center gap-3 bg-brand-dark/70 hover:bg-brand-dark border border-gray-800 hover:border-brand-orange/40 rounded-xl p-4 transition">
+                        <i class="fa-solid fa-book-open text-brand-orange text-xl"></i>
+                        <div>
+                            <div class="font-display font-bold text-lg text-white uppercase leading-none">Mechanics Handbook</div>
+                            <div class="text-xs text-gray-400 mt-1">100-page DIY guide ($6.99)</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- How It Works (shown before first lookup) -->
+        <div id="how-it-works" class="grid sm:grid-cols-3 gap-5 mt-8">
+            <div class="bg-[#0B0B2B] border border-gray-800 rounded-2xl p-6">
+                <div class="w-11 h-11 rounded-xl bg-brand-orange/15 border border-brand-orange/30 flex items-center justify-center text-brand-orange mb-4">
+                    <i class="fa-solid fa-calendar-check text-lg"></i>
+                </div>
+                <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-1">1. Book or Drop Off</h3>
+                <p class="text-gray-400 text-sm font-light leading-relaxed">
+                    Every online booking or shop drop-off gets a private 4-character tracking code (like <strong class="text-gray-200">WC-7K3M</strong>).
+                </p>
+            </div>
+            <div class="bg-[#0B0B2B] border border-gray-800 rounded-2xl p-6">
+                <div class="w-11 h-11 rounded-xl bg-brand-orange/15 border border-brand-orange/30 flex items-center justify-center text-brand-orange mb-4">
+                    <i class="fa-solid fa-screwdriver-wrench text-lg"></i>
+                </div>
+                <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-1">2. Follow Live Progress</h3>
+                <p class="text-gray-400 text-sm font-light leading-relaxed">
+                    As your bike moves across our workshop board — Inspection, Waiting on Parts, In the Stand, or QA Test — this page updates live.
+                </p>
+            </div>
+            <div class="bg-[#0B0B2B] border border-gray-800 rounded-2xl p-6">
+                <div class="w-11 h-11 rounded-xl bg-[#00b67a]/15 border border-[#00b67a]/30 flex items-center justify-center text-[#00b67a] mb-4">
+                    <i class="fa-solid fa-flag-checkered text-lg"></i>
+                </div>
+                <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-1">3. Ready For Pickup</h3>
+                <p class="text-gray-400 text-sm font-light leading-relaxed">
+                    See the green Ready for Pickup banner, check evening/Saturday pickup hours, and roll back out tuned and race-ready.
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-gray-900 py-12">
+        <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex flex-col items-center md:items-start">
+                <a href="index.html" class="inline-block group">
+                    <img src="images/logo/logo-landscape.png" alt="Weeecycle.net"
+                        class="h-10 md:h-12 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,128,0,0.3)] transition transform group-hover:scale-105" />
+                </a>
+                <span class="text-gray-500 text-xs uppercase tracking-[0.2em] mt-2">Building Speed. Fixing Fun.</span>
+            </div>
+            <div class="flex flex-col items-center md:items-end gap-2">
+                <a href="https://www.trustpilot.com/review/weeecycle.net" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 text-[#00b67a] hover:text-white transition text-sm font-display uppercase tracking-wider">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
+                    </svg>
+                    Review us on Trustpilot
+                </a>
+                <span class="text-gray-600 text-xs uppercase tracking-wider">&copy; 2026 Weeecycle | Lexington, KY. All
+                    rights reserved. &nbsp;&middot;&nbsp; <a href="/privacy.html"
+                        class="hover:text-brand-orange transition-colors">Privacy Policy</a></span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const RECENT_KEY = 'weeecycle_recent_repair_codes_v1';
+        let currentCode = '';
+        let isDemo = false;
+
+        // Maps all 8 real Service Board stages from server.js / tracker
+        const STAGE_META = {
+            'In the shop': {
+                stepIndex: 0,
+                label: 'Checked In · In Queue',
+                shortLabel: 'In Queue',
+                explainer: 'Safely checked into the workshop and queued for the workstand.',
+                badgeClass: 'bg-gray-800 text-gray-200 border border-gray-600',
+                accentBar: 'from-gray-500 to-gray-300',
+                dotClass: 'bg-gray-400',
+                icon: 'fa-warehouse',
+                subStatus: null
+            },
+            'Inspection': {
+                stepIndex: 1,
+                label: 'Initial Inspection',
+                shortLabel: 'Inspecting',
+                explainer: 'Checking drivetrain, brakes, wheels, bearings, and frame.',
+                badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+                accentBar: 'from-amber-500 to-brand-orange',
+                dotClass: 'bg-amber-400',
+                icon: 'fa-magnifying-glass',
+                subStatus: null
+            },
+            'Approval': {
+                stepIndex: 1,
+                label: 'Awaiting Your Approval',
+                shortLabel: 'Needs Approval',
+                explainer: 'Waiting on your OK before proceeding with recommended work.',
+                badgeClass: 'bg-blue-500/20 text-blue-300 border border-blue-500/40',
+                accentBar: 'from-blue-500 to-cyan-400',
+                dotClass: 'bg-blue-400',
+                icon: 'fa-phone-volume',
+                subStatus: 'Awaiting Approval'
+            },
+            'Awaiting for parts': {
+                stepIndex: 2,
+                label: 'Waiting on Parts',
+                shortLabel: 'Waiting on Parts',
+                explainer: 'Parts are on order — work resumes immediately once they arrive.',
+                badgeClass: 'bg-red-500/20 text-red-300 border border-red-500/40',
+                accentBar: 'from-red-500 to-amber-500',
+                dotClass: 'bg-red-400',
+                icon: 'fa-box-open',
+                subStatus: 'Parts Ordered'
+            },
+            'Service': {
+                stepIndex: 2,
+                label: 'In The Stand · Servicing',
+                shortLabel: 'In The Stand',
+                explainer: 'Your bike is actively in the workstand being tuned and serviced.',
+                badgeClass: 'bg-brand-orange/20 text-brand-orange border border-brand-orange/40',
+                accentBar: 'from-brand-orange to-orange-300',
+                dotClass: 'bg-brand-orange',
+                icon: 'fa-screwdriver-wrench',
+                subStatus: null
+            },
+            'Testing': {
+                stepIndex: 3,
+                label: 'QA & Test Ride',
+                shortLabel: 'Testing & QA',
+                explainer: 'Final bolt torque checks, shifting under load, and brake bed-in.',
+                badgeClass: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40',
+                accentBar: 'from-cyan-400 to-[#00b67a]',
+                dotClass: 'bg-cyan-400',
+                icon: 'fa-clipboard-check',
+                subStatus: null
+            },
+            'Waiting for pickup': {
+                stepIndex: 4,
+                label: 'Ready For Pickup!',
+                shortLabel: 'Ready!',
+                explainer: 'All done, tuned, and waiting for you to pick up!',
+                badgeClass: 'bg-[#00b67a]/20 text-[#00b67a] border border-[#00b67a]/50',
+                accentBar: 'from-[#00b67a] to-emerald-300',
+                dotClass: 'bg-[#00b67a]',
+                icon: 'fa-circle-check',
+                subStatus: null
+            },
+            'Complete': {
+                stepIndex: 5,
+                label: 'Picked Up · Complete',
+                shortLabel: 'Complete',
+                explainer: 'Service complete and picked up. Enjoy the ride!',
+                badgeClass: 'bg-[#00b67a]/20 text-[#00b67a] border border-[#00b67a]/40',
+                accentBar: 'from-[#00b67a] to-teal-300',
+                dotClass: 'bg-[#00b67a]',
+                icon: 'fa-flag-checkered',
+                subStatus: null
+            }
+        };
+
+        const MILESTONES = [
+            { title: 'Checked In', icon: 'fa-warehouse' },
+            { title: 'Inspection', icon: 'fa-magnifying-glass' },
+            { title: 'In The Stand', icon: 'fa-screwdriver-wrench' },
+            { title: 'QA & Test', icon: 'fa-clipboard-check' },
+            { title: 'Ready for Pickup', icon: 'fa-flag-checkered' }
+        ];
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatRelativeTime(iso) {
+            if (!iso) return '';
+            const diffSec = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+            if (diffSec < 60) return 'Updated just now';
+            const mins = Math.floor(diffSec / 60);
+            if (mins < 60) return `Updated ${mins} min${mins === 1 ? '' : 's'} ago`;
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return `Updated ${hrs} hr${hrs === 1 ? '' : 's'} ago`;
+            const d = new Date(iso);
+            return 'Updated ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        }
+
+        function getRecentCodes() {
+            try {
+                const raw = localStorage.getItem(RECENT_KEY);
+                const parsed = JSON.parse(raw || '[]');
+                return Array.isArray(parsed) ? parsed.slice(0, 4) : [];
+            } catch (_) { return []; }
+        }
+
+        function saveRecentCode(code) {
+            if (!code || code === 'DEMO') return;
+            const list = [code, ...getRecentCodes().filter(c => c !== code)].slice(0, 4);
+            try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (_) {}
+            renderRecentCodes();
+        }
+
+        function renderRecentCodes() {
+            const list = getRecentCodes();
+            const wrap = document.getElementById('recent-codes-wrap');
+            const container = document.getElementById('recent-codes');
+            if (!list.length) {
+                wrap.classList.add('hidden');
+                return;
+            }
+            wrap.classList.remove('hidden');
+            container.innerHTML = list.map(c => `
+                <button type="button" onclick="lookupCode('${escapeHtml(c)}')"
+                    class="bg-brand-dark hover:bg-brand-orange/20 border border-gray-700 hover:border-brand-orange/50 text-gray-200 hover:text-brand-orange font-display font-bold tracking-wider px-2.5 py-0.5 rounded-md transition">
+                    ${escapeHtml(c)}
+                </button>
+            `).join('');
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('lookup-error');
+            document.getElementById('lookup-error-text').textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('lookup-error').classList.add('hidden');
+        }
+
+        function handleLookupSubmit(e) {
+            e.preventDefault();
+            const code = document.getElementById('code-input').value.trim();
+            if (!code) {
+                showError('Please enter your tracking code (for example: WC-7K3M).');
+                document.getElementById('code-input').focus();
+                return;
+            }
+            if (code.toUpperCase() === 'DEMO') {
+                openDemoMode('Service');
+                return;
+            }
+            lookupCode(code);
+        }
+
+        async function lookupCode(rawCode, { silentScroll = false } = {}) {
+            hideError();
+            isDemo = false;
+            document.getElementById('demo-banner').classList.add('hidden');
+            const clean = String(rawCode || '').trim().toUpperCase();
+            document.getElementById('code-input').value = clean;
+
+            const btn = document.getElementById('lookup-btn');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-lg"></i><span>Checking…</span>`;
+
+            try {
+                const res = await fetch(`/api/public/repair-status?code=${encodeURIComponent(clean)}`, {
+                    cache: 'no-store'
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    document.getElementById('status-result').classList.add('hidden');
+                    document.getElementById('how-it-works').classList.remove('hidden');
+                    showError(data.error || 'Could not find a repair matching that code.');
+                    return;
+                }
+
+                currentCode = data.trackingCode || clean;
+                document.getElementById('code-input').value = currentCode;
+                saveRecentCode(currentCode);
+
+                // Keep URL shareable
+                const url = new URL(window.location.href);
+                url.searchParams.set('code', currentCode);
+                window.history.replaceState({}, '', url.toString());
+
+                renderStatus(data);
+                if (!silentScroll) {
+                    document.getElementById('status-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            } catch (err) {
+                showError('Could not reach the workshop server right now. Please try again or call/text 859-423-1806.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        function refreshCurrentCode() {
+            if (isDemo) return;
+            if (!currentCode) return;
+            const icon = document.querySelector('#refresh-btn i');
+            if (icon) icon.classList.add('fa-spin');
+            lookupCode(currentCode, { silentScroll: true }).finally(() => {
+                setTimeout(() => { if (icon) icon.classList.remove('fa-spin'); }, 400);
+            });
+        }
+
+        function copyShareLink() {
+            const url = new URL(window.location.href);
+            if (currentCode) url.searchParams.set('code', currentCode);
+            const btn = document.getElementById('share-btn');
+            const orig = btn.innerHTML;
+            navigator.clipboard?.writeText(url.toString()).then(() => {
+                btn.innerHTML = `<i class="fa-solid fa-check text-[#00b67a]"></i> Copied!`;
+                setTimeout(() => { btn.innerHTML = orig; }, 2000);
+            }).catch(() => {
+                window.prompt('Copy this repair status link:', url.toString());
+            });
+        }
+
+        function openDemoMode(stage) {
+            hideError();
+            isDemo = true;
+            currentCode = 'DEMO';
+            document.getElementById('code-input').value = 'WC-DEMO';
+            document.getElementById('demo-banner').classList.remove('hidden');
+
+            const notesByStage = {
+                'In the shop': 'Checked in safely! We have your Diverge queued for tomorrow evening\'s stand session.',
+                'Approval': 'Chain measured at 0.75% wear and rear brake pads are below 1mm. We sent a quick text with pricing to approve swapping both while it\'s in the stand!',
+                'Awaiting for parts': 'Ordered Shimano GRX 12-speed chain + L05A finned resin pads (arriving Thursday). Will install as soon as the box lands!',
+                'Service': 'Drivetrain degreased, rear derailleur hanger aligned with DAG gauge, and fresh tubeless sealant added front & rear.',
+                'Waiting for pickup': 'Shifts like butter and brakes are dialed! Ready for pickup tonight 6–8 PM or Saturday 9 AM–12 PM.'
+            };
+
+            const inspByStage = {
+                'In the shop': null,
+                'Approval': { edition: 'Disc Brake', totalItems: 13, completedItems: 5, passedItems: 3, adjustedItems: 2, recommendItems: 2 },
+                'Awaiting for parts': { edition: 'Disc Brake', totalItems: 13, completedItems: 7, passedItems: 5, adjustedItems: 2, recommendItems: 1 },
+                'Service': { edition: 'Disc Brake', totalItems: 13, completedItems: 10, passedItems: 6, adjustedItems: 4, recommendItems: 0 },
+                'Waiting for pickup': { edition: 'Disc Brake', totalItems: 13, completedItems: 13, passedItems: 8, adjustedItems: 5, recommendItems: 0, dateCompleted: '2026-12-11' }
+            };
+
+            renderStatus({
+                trackingCode: 'WC-DEMO',
+                customerFirstName: 'Alex',
+                bikeModel: '2024 Specialized Diverge STR',
+                serviceTitle: 'The Tune-Up + Tubeless Tire Installation',
+                stage,
+                publicNote: notesByStage[stage] || '',
+                estimatedReady: stage === 'Waiting for pickup' ? 'Ready Now!' : 'Tomorrow by 6:00 PM',
+                estimatedCost: '130.00',
+                bookingItems: ['The Tune-Up', 'Tubeless tire installation ×1'],
+                dropOffDate: 'Thu, Dec 10',
+                dropOffWindow: '6:00–8:00 PM',
+                inspectionProgress: inspByStage[stage],
+                createdAt: new Date(Date.now() - 28 * 3600 * 1000).toISOString(),
+                updatedAt: new Date(Date.now() - 12 * 60 * 1000).toISOString()
+            });
+        }
+
+        function renderStatus(data) {
+            const meta = STAGE_META[data.stage] || STAGE_META['In the shop'];
+
+            document.getElementById('how-it-works').classList.add('hidden');
+            document.getElementById('status-result').classList.remove('hidden');
+
+            document.getElementById('status-accent-bar').className =
+                `absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r ${meta.accentBar}`;
+
+            document.getElementById('res-code-pill').textContent = data.trackingCode || '—';
+
+            const badgeEl = document.getElementById('res-stage-badge');
+            badgeEl.className = `inline-flex items-center gap-2 font-display font-bold text-sm uppercase tracking-widest px-3.5 py-1 rounded-full ${meta.badgeClass}`;
+            badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full ${meta.dotClass} animate-pulse"></span> ${escapeHtml(meta.label)}`;
+
+            document.getElementById('res-greeting').textContent = data.customerFirstName
+                ? `Live workshop update for ${data.customerFirstName}`
+                : 'Live workshop update';
+            document.getElementById('res-bike-model').textContent = data.bikeModel || 'Your Bike';
+            document.getElementById('res-service-title').textContent = data.serviceTitle || 'Workshop Service';
+            document.getElementById('res-updated-at').textContent = formatRelativeTime(data.updatedAt || data.createdAt);
+            document.getElementById('res-stage-explainer').textContent = meta.explainer;
+
+            // Special Stage Callout
+            const callout = document.getElementById('stage-callout');
+            if (data.stage === 'Waiting for pickup') {
+                callout.className = 'mt-6 rounded-xl p-5 border bg-[#00b67a]/15 border-[#00b67a]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+                callout.innerHTML = `
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-11 h-11 rounded-full bg-[#00b67a] text-white flex items-center justify-center flex-shrink-0 pulse-emerald">
+                            <i class="fa-solid fa-check text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl text-white uppercase tracking-wide leading-tight">
+                                Your Bike Is Ready For Pickup!
+                            </div>
+                            <p class="text-sm text-emerald-100/90 mt-0.5">
+                                Swing by during pickup hours: <strong>Evenings 6:00–8:00 PM</strong> or <strong>Saturdays 9:00 AM–12:00 PM</strong> (Closed Wednesdays).
+                            </p>
+                        </div>
+                    </div>
+                    <a href="tel:859-423-1806"
+                        class="inline-flex items-center justify-center gap-2 bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold uppercase tracking-wider text-base py-2.5 px-5 rounded-xl transition whitespace-nowrap">
+                        <i class="fa-solid fa-phone"></i> Text On Your Way
+                    </a>
+                `;
+            } else if (data.stage === 'Approval') {
+                callout.className = 'mt-6 rounded-xl p-5 border bg-blue-950/50 border-blue-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+                callout.innerHTML = `
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-11 h-11 rounded-full bg-blue-500 text-white flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-phone-volume text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl text-white uppercase tracking-wide leading-tight">
+                                Quick Approval Needed
+                            </div>
+                            <p class="text-sm text-blue-100/90 mt-0.5">
+                                We spotted something during inspection we'd like your OK on before going further. Check your texts/email or give Steve a quick call.
+                            </p>
+                        </div>
+                    </div>
+                    <a href="tel:859-423-1806"
+                        class="inline-flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-display font-bold uppercase tracking-wider text-base py-2.5 px-5 rounded-xl transition whitespace-nowrap">
+                        <i class="fa-solid fa-phone"></i> 859-423-1806
+                    </a>
+                `;
+            } else if (data.stage === 'Awaiting for parts') {
+                callout.className = 'mt-6 rounded-xl p-5 border bg-red-950/35 border-red-500/40 flex items-start gap-3.5';
+                callout.innerHTML = `
+                    <div class="w-11 h-11 rounded-full bg-red-500/20 border border-red-500/50 text-red-300 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-box-open text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="font-display font-bold text-2xl text-white uppercase tracking-wide leading-tight">
+                            Waiting On Parts Delivery
+                        </div>
+                        <p class="text-sm text-gray-300 mt-0.5">
+                            Your replacement parts are on order. Your bike stays safely stored in our workshop and moves straight back into the stand as soon as they arrive.
+                        </p>
+                    </div>
+                `;
+            } else if (data.stage === 'Complete') {
+                callout.className = 'mt-6 rounded-xl p-5 border bg-[#00b67a]/10 border-[#00b67a]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+                callout.innerHTML = `
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-11 h-11 rounded-full bg-[#00b67a]/20 border border-[#00b67a]/50 text-[#00b67a] flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-flag-checkered text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl text-white uppercase tracking-wide leading-tight">
+                                Service Complete — Enjoy The Ride!
+                            </div>
+                            <p class="text-sm text-gray-300 mt-0.5">
+                                Thanks for trusting Weeecycle with your bike! Happy with the tune? A quick review helps local Lexington riders find us.
+                            </p>
+                        </div>
+                    </div>
+                    <a href="https://www.trustpilot.com/review/weeecycle.net" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center justify-center gap-2 bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold uppercase tracking-wider text-base py-2.5 px-5 rounded-xl transition whitespace-nowrap">
+                        <i class="fa-solid fa-star"></i> Rate Us
+                    </a>
+                `;
+            } else {
+                callout.className = 'hidden';
+                callout.innerHTML = '';
+            }
+
+            // 5-Step Progress Stepper
+            const stepper = document.getElementById('progress-stepper');
+            stepper.innerHTML = MILESTONES.map((m, idx) => {
+                const isDone = idx < meta.stepIndex || data.stage === 'Complete';
+                const isCurrent = idx === meta.stepIndex && data.stage !== 'Complete';
+                const isPickupReady = isCurrent && data.stage === 'Waiting for pickup';
+
+                let cardStyle = 'bg-brand-dark/50 border-gray-800/80 text-gray-500';
+                let iconBg = 'bg-gray-900 border-gray-800 text-gray-600';
+                let statusTag = '';
+
+                if (isDone) {
+                    cardStyle = 'bg-[#00b67a]/10 border-[#00b67a]/35 text-gray-200';
+                    iconBg = 'bg-[#00b67a] border-[#00b67a] text-white';
+                } else if (isPickupReady) {
+                    cardStyle = 'bg-[#00b67a]/15 border-[#00b67a] text-white';
+                    iconBg = 'bg-[#00b67a] border-[#00b67a] text-white pulse-emerald';
+                    statusTag = `<span class="mt-1 inline-block text-[10px] font-display uppercase tracking-widest bg-[#00b67a]/25 text-[#00b67a] px-2 py-0.5 rounded-full">Ready Now</span>`;
+                } else if (isCurrent) {
+                    cardStyle = 'bg-brand-orange/10 border-brand-orange text-white';
+                    iconBg = 'bg-brand-orange border-brand-orange text-white pulse-orange';
+                    statusTag = meta.subStatus
+                        ? `<span class="mt-1 inline-block text-[10px] font-display uppercase tracking-widest bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">${escapeHtml(meta.subStatus)}</span>`
+                        : `<span class="mt-1 inline-block text-[10px] font-display uppercase tracking-widest bg-brand-orange/25 text-brand-orange px-2 py-0.5 rounded-full">Current Step</span>`;
+                }
+
+                return `
+                    <div class="border ${cardStyle} rounded-xl p-3.5 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2 transition">
+                        <div class="w-9 h-9 rounded-full border flex items-center justify-center flex-shrink-0 ${iconBg}">
+                            <i class="fa-solid ${isDone ? 'fa-check' : m.icon} text-sm"></i>
+                        </div>
+                        <div class="sm:w-full">
+                            <div class="font-display font-bold uppercase tracking-wide text-base leading-tight">${escapeHtml(m.title)}</div>
+                            ${statusTag}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Mechanic Update & ETA
+            const noteBox = document.getElementById('mechanic-update-box');
+            const etaPill = document.getElementById('res-eta-pill');
+            if (data.publicNote || data.estimatedReady) {
+                noteBox.classList.remove('hidden');
+                document.getElementById('res-public-note').textContent =
+                    data.publicNote || 'No additional notes — we\'ll reach out if anything changes!';
+                if (data.estimatedReady) {
+                    etaPill.textContent = `Est. Ready: ${data.estimatedReady}`;
+                    etaPill.classList.remove('hidden');
+                } else {
+                    etaPill.classList.add('hidden');
+                }
+            } else {
+                noteBox.classList.add('hidden');
+            }
+
+            // Inspection Progress Card
+            const inspCard = document.getElementById('inspection-card');
+            if (data.inspectionProgress && data.inspectionProgress.totalItems > 0) {
+                const ip = data.inspectionProgress;
+                const pct = Math.round((ip.completedItems / ip.totalItems) * 100);
+                inspCard.classList.remove('hidden');
+                document.getElementById('insp-edition').textContent = `${ip.edition || 'Workshop'} Edition`;
+                document.getElementById('insp-progress-label').textContent = `${ip.completedItems} of ${ip.totalItems} safety & tune checks completed`;
+                document.getElementById('insp-progress-pct').textContent = `${pct}%`;
+                document.getElementById('insp-progress-bar').style.width = `${pct}%`;
+                document.getElementById('insp-passed').textContent = ip.passedItems || 0;
+                document.getElementById('insp-adjusted').textContent = ip.adjustedItems || 0;
+                document.getElementById('insp-recommend').textContent = ip.recommendItems || 0;
+            } else {
+                inspCard.classList.add('hidden');
+            }
+
+            // Service Details List
+            const details = [];
+            details.push(['Tracking Code', `<span class="font-mono font-bold text-brand-orange">${escapeHtml(data.trackingCode)}</span>`]);
+            details.push(['Bike', escapeHtml(data.bikeModel || 'Customer Bike')]);
+            if (data.dropOffDate) {
+                details.push(['Scheduled Drop-Off', escapeHtml(`${data.dropOffDate}${data.dropOffWindow ? ', ' + data.dropOffWindow : ''}`)]);
+            }
+            if (data.bookingItems && data.bookingItems.length) {
+                details.push(['Booked Services', escapeHtml(data.bookingItems.join(' · '))]);
+            } else if (data.serviceTitle) {
+                details.push(['Service Scope', escapeHtml(data.serviceTitle)]);
+            }
+            if (data.estimatedCost && !isNaN(Number(data.estimatedCost))) {
+                details.push(['Estimated Service Total', `<span class="font-bold text-white">$${Number(data.estimatedCost).toFixed(2)}</span> <span class="text-xs text-gray-500">(parts extra if needed)</span>`]);
+            }
+            if (data.createdAt) {
+                const checkedIn = new Date(data.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                details.push(['Logged In Shop', escapeHtml(checkedIn)]);
+            }
+
+            document.getElementById('service-details-list').innerHTML = details.map(([k, v]) => `
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1 py-2 border-b border-gray-800/70 last:border-0">
+                    <dt class="text-gray-400 font-display uppercase tracking-wider text-xs">${k}</dt>
+                    <dd class="text-gray-100 sm:text-right">${v}</dd>
+                </div>
+            `).join('');
+        }
+
+        // Init: render recent codes & auto-lookup if ?code=... in URL
+        (function init() {
+            renderRecentCodes();
+            const params = new URLSearchParams(window.location.search);
+            const urlCode = (params.get('code') || '').trim();
+            if (urlCode) {
+                if (urlCode.toUpperCase() === 'DEMO' || urlCode.toUpperCase() === 'WC-DEMO') {
+                    openDemoMode('Service');
+                } else {
+                    lookupCode(urlCode, { silentScroll: true });
+                }
+            }
+        })();
+    </script>
+
+</body>
+</html>
