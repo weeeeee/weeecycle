@@ -214,9 +214,22 @@ try {
     try { workshopDb.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_jobs_tracking_code ON jobs(trackingCode)"); } catch (_) {}
     try { workshopDb.exec("CREATE INDEX IF NOT EXISTS idx_work_orders_job_id ON work_orders(jobId)"); } catch (_) {}
 
-    // Backfill: assign every existing job a short, unguessable customer tracking code (WC-XXXX)
+    // Valid Service Board repair stages (used for Live Repair Status and tracking codes)
+    const VALID_REPAIR_STAGE_SQL = `'In the shop','Inspection','Approval','Awaiting for parts','Service','Testing','Waiting for pickup','Complete'`;
+
+    // Cleanup: remove WC-A2YH (non-repair Bike Donation intake record that should not appear in Live Repair Status)
     try {
-        const missingCodes = workshopDb.prepare("SELECT id FROM jobs WHERE trackingCode IS NULL OR TRIM(trackingCode) = ''").all();
+        const removed = workshopDb.prepare(
+            `DELETE FROM jobs WHERE UPPER(trackingCode) = 'WC-A2YH' AND (stage IS NULL OR stage NOT IN (${VALID_REPAIR_STAGE_SQL}))`
+        ).run();
+        if (removed.changes) console.log(`Removed non-repair job WC-A2YH (${removed.changes} row).`);
+    } catch (err) { console.error('Non-repair job cleanup failed:', err.message); }
+
+    // Backfill: assign every existing repair job a short, unguessable customer tracking code (WC-XXXX)
+    try {
+        const missingCodes = workshopDb.prepare(
+            `SELECT id FROM jobs WHERE (trackingCode IS NULL OR TRIM(trackingCode) = '') AND stage IN (${VALID_REPAIR_STAGE_SQL})`
+        ).all();
         if (missingCodes.length) {
             const setCode = workshopDb.prepare('UPDATE jobs SET trackingCode = ? WHERE id = ?');
             workshopDb.transaction(() => {
@@ -1610,6 +1623,17 @@ function summarizeWorkOrderProgress(woRow) {
     }
 }
 
+const VALID_REPAIR_STAGES = new Set([
+    'In the shop',
+    'Inspection',
+    'Approval',
+    'Awaiting for parts',
+    'Service',
+    'Testing',
+    'Waiting for pickup',
+    'Complete',
+]);
+
 // GET /api/public/repair-status?code=WC-XXXX (or Work Order Tag #)
 // Returns privacy-safe repair status only (first name only, no phone/email/address/internal notes)
 app.get('/api/public/repair-status', (req, res) => {
@@ -1632,8 +1656,11 @@ app.get('/api/public/repair-status', (req, res) => {
     try {
         let job = null;
         for (const c of candidates) {
-            job = workshopDb.prepare('SELECT * FROM jobs WHERE UPPER(trackingCode) = ? LIMIT 1').get(c);
-            if (job) break;
+            const candidateJob = workshopDb.prepare('SELECT * FROM jobs WHERE UPPER(trackingCode) = ? LIMIT 1').get(c);
+            if (candidateJob && VALID_REPAIR_STAGES.has(candidateJob.stage)) {
+                job = candidateJob;
+                break;
+            }
         }
 
         let matchedWo = null;

@@ -1011,7 +1011,7 @@ async function openRepairCodesModal() {
 function renderJobCards() {
     if (!modalEl) return;
     const body = modalEl.querySelector('#rc-body');
-    const visible = cachedJobs.filter(j => showCompleted || j.stage !== 'Complete');
+    const visible = cachedJobs.filter(j => STAGES.includes(j.stage) && (showCompleted || j.stage !== 'Complete'));
 
     if (!visible.length) {
         body.innerHTML = `<div style="text-align:center;padding:32px;color:#94a3b8;">No active repair jobs on the Service Board.</div>`;
@@ -1047,6 +1047,7 @@ function renderJobCards() {
                         <button type="button" class="rc-btn rc-copy-link" data-copy="${esc(link)}">Copy Link</button>
                         <button type="button" class="rc-btn rc-copy-sms" data-copy="${esc(smsText)}">Copy SMS</button>
                         <a href="${esc(link)}" target="_blank" rel="noopener noreferrer" class="rc-btn" style="text-decoration:none;">Live ↗</a>
+                        <button type="button" class="rc-btn rc-delete-job" title="Remove this job from Service Board &amp; Live Repair Status" style="color:#f87171;">🗑️</button>
                     </div>
                 </div>
                 <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">${esc(job.title || '')}</div>
@@ -1070,6 +1071,25 @@ function renderJobCards() {
     body.querySelectorAll('.rc-job-card').forEach(card => {
         const jobId = card.dataset.jobId;
         card.querySelector('.rc-open-hub-wo').addEventListener('click', () => openJobHubModal(jobId, 'workorder'));
+
+        const deleteBtn = card.querySelector('.rc-delete-job');
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', async () => {
+                const jobObj = cachedJobs.find(j => String(j.id) === String(jobId));
+                const label = jobObj?.trackingCode || `#${jobId}`;
+                if (!window.confirm(`Remove ${label} (${jobObj?.title || 'this job'}) from Service Board and Live Repair Status?`)) return;
+                deleteBtn.disabled = true;
+                try {
+                    await apiJson(`${API_BASE}/jobs/${jobId}`, { method: 'DELETE' });
+                    cachedJobs = cachedJobs.filter(j => String(j.id) !== String(jobId));
+                    stageMutatedInModal = true;
+                    renderJobCards();
+                } catch (err) {
+                    alert('Failed to delete job: ' + err.message);
+                    deleteBtn.disabled = false;
+                }
+            });
+        }
 
         const saveBtn = card.querySelector('.rc-save-btn');
         saveBtn.addEventListener('click', async () => {
