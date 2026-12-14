@@ -1,5 +1,10 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   publish = "."
 
 [build.environment]
   npm_config_ignore_scripts = "true"
+
+[context.staging]
+  command = "printf '\\n/*\\n  X-Robots-Tag: noindex, nofollow\\n' >> _headers && printf 'User-agent: *\\nDisallow: /\\n' > robots.txt"
