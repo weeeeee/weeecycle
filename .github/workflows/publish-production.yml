@@ -1,0 +1,39 @@
+# Netlify and Railway publish weeecycle.net from main.
+# Agent work lands on cursor/* branches first, which left the live site on the
+# previous production build until someone merged. This publishes those branches
+# onto main so production rebuilds on its own.
+
+name: Publish to production
+
+on:
+  push:
+    branches:
+      - "cursor/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Publish this branch onto main
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "cursoragent"
+          git config user.email "cursoragent@cursor.com"
+          git fetch origin "$BRANCH"
+          git merge "origin/$BRANCH" -m "Publish $BRANCH to production"
+          git push origin HEAD:main
