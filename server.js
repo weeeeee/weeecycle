@@ -131,7 +131,7 @@ try {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             firstName TEXT, lastName TEXT, phone TEXT, email TEXT,
             stripeCustomerId TEXT, address TEXT, city TEXT, state TEXT,
-            zipCode TEXT, createdAt TEXT, updatedAt TEXT
+            zipCode TEXT, bikeDonor INTEGER DEFAULT 0, createdAt TEXT, updatedAt TEXT
         );
         CREATE TABLE IF NOT EXISTS jobs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -202,6 +202,7 @@ try {
         "ALTER TABLE customers ADD COLUMN email TEXT",
         "ALTER TABLE customers ADD COLUMN stripeCustomerId TEXT",
         "ALTER TABLE customers ADD COLUMN company TEXT",
+        "ALTER TABLE customers ADD COLUMN bikeDonor INTEGER DEFAULT 0",
         "ALTER TABLE invoices ADD COLUMN stripeInvoiceId TEXT",
         "ALTER TABLE invoices ADD COLUMN hostedInvoiceUrl TEXT",
         "ALTER TABLE invoices ADD COLUMN discount REAL DEFAULT 0",
@@ -212,6 +213,20 @@ try {
         "ALTER TABLE work_orders ADD COLUMN jobId INTEGER",
     ]) { try { workshopDb.exec(sql); } catch (_) {} }
     try { workshopDb.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_jobs_tracking_code ON jobs(trackingCode)"); } catch (_) {}
+
+    // Customers who already have a bike-donation intake keep that mark even if the job is later removed.
+    try {
+        const marked = workshopDb.prepare(`
+            UPDATE customers SET bikeDonor = 1
+            WHERE COALESCE(bikeDonor, 0) = 0
+              AND id IN (
+                SELECT customerId FROM jobs
+                WHERE lower(COALESCE(title, '')) LIKE '%bike donation%'
+                   OR lower(COALESCE(notes, '')) LIKE '%bike donation%'
+              )
+        `).run();
+        if (marked.changes) console.log(`Tagged ${marked.changes} existing bike donor(s).`);
+    } catch (err) { console.error('Bike donor backfill failed:', err.message); }
     try { workshopDb.exec("CREATE INDEX IF NOT EXISTS idx_work_orders_job_id ON work_orders(jobId)"); } catch (_) {}
 
     // Valid Service Board repair stages (used for Live Repair Status and tracking codes)
@@ -287,8 +302,33 @@ try {
 
 
 // REST API Endpoints for Customers (Protected by requireMechanicAuth)
+function isBikeDonationText(title, notes) {
+    const blob = `${title || ''}\n${notes || ''}`.toLowerCase();
+    return blob.includes('bike donation');
+}
+
+function markCustomerBikeDonor(customerId) {
+    if (!customerId) return;
+    try {
+        workshopDb.prepare('UPDATE customers SET bikeDonor=1 WHERE id=? AND COALESCE(bikeDonor,0)=0').run(customerId);
+    } catch (err) { console.error('Failed to tag bike donor:', err.message); }
+}
+
 app.get('/api/customers', requireMechanicAuth, (req, res) => {
-    try { res.json(workshopDb.prepare('SELECT * FROM customers ORDER BY id DESC').all()); }
+    try {
+        const donorIds = new Set(
+            workshopDb.prepare(`
+                SELECT DISTINCT customerId AS id FROM jobs
+                WHERE lower(COALESCE(title, '')) LIKE '%bike donation%'
+                   OR lower(COALESCE(notes, '')) LIKE '%bike donation%'
+            `).all().map(r => r.id)
+        );
+        const rows = workshopDb.prepare('SELECT * FROM customers ORDER BY id DESC').all().map(c => ({
+            ...c,
+            bikeDonor: Number(c.bikeDonor) === 1 || donorIds.has(c.id) ? 1 : 0,
+        }));
+        res.json(rows);
+    }
     catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -340,6 +380,7 @@ app.post('/api/jobs', requireMechanicAuth, (req, res) => {
         const info = workshopDb.prepare(
             `INSERT INTO jobs (customerId,title,stage,bikeModel,estimatedCost,notes,trackingCode,publicNote,estimatedReady,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?)`
         ).run(customerId, title, stage, bikeModel, estimatedCost, notes, trackingCode, cleanPublicNote, cleanEstimatedReady, now, now);
+        if (isBikeDonationText(title, notes)) markCustomerBikeDonor(customerId);
         res.json({
             id: info.lastInsertRowid, customerId, title, stage, bikeModel, estimatedCost, notes,
             trackingCode, publicNote: cleanPublicNote, estimatedReady: cleanEstimatedReady, createdAt: now, updatedAt: now
@@ -1252,16 +1293,17 @@ app.post('/api/builds/migrate', requireMechanicAuth, (req, res) => {
 
 
 // Find a customer by phone and update them, or create a new one. Used by public signup and booking.
-function upsertPublicCustomer({ firstName, lastName, phone, email, address, city, state, zipCode }) {
+function upsertPublicCustomer({ firstName, lastName, phone, email, address, city, state, zipCode, bikeDonor }) {
     const now = new Date().toISOString();
+    const donorFlag = bikeDonor ? 1 : 0;
     const existing = workshopDb.prepare('SELECT * FROM customers WHERE phone=?').get(phone.trim());
     if (existing) {
-        workshopDb.prepare(`UPDATE customers SET firstName=?,lastName=?,email=?,address=?,city=?,state=?,zipCode=?,updatedAt=? WHERE id=?`)
-            .run(firstName.trim(), lastName.trim(), email?.trim() || existing.email, address?.trim(), city?.trim(), state, zipCode?.trim(), now, existing.id);
+        workshopDb.prepare(`UPDATE customers SET firstName=?,lastName=?,email=?,address=?,city=?,state=?,zipCode=?,bikeDonor=CASE WHEN ?=1 THEN 1 ELSE COALESCE(bikeDonor,0) END,updatedAt=? WHERE id=?`)
+            .run(firstName.trim(), lastName.trim(), email?.trim() || existing.email, address?.trim(), city?.trim(), state, zipCode?.trim(), donorFlag, now, existing.id);
         return { customerId: existing.id, isNewCustomer: false };
     }
-    const info = workshopDb.prepare(`INSERT INTO customers (firstName,lastName,phone,email,address,city,state,zipCode,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?)`)
-        .run(firstName.trim(), lastName.trim(), phone.trim(), email?.trim() || null, address?.trim(), city?.trim(), state, zipCode?.trim(), now, now);
+    const info = workshopDb.prepare(`INSERT INTO customers (firstName,lastName,phone,email,address,city,state,zipCode,bikeDonor,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
+        .run(firstName.trim(), lastName.trim(), phone.trim(), email?.trim() || null, address?.trim(), city?.trim(), state, zipCode?.trim(), donorFlag, now, now);
     return { customerId: info.lastInsertRowid, isNewCustomer: true };
 }
 
@@ -1272,7 +1314,8 @@ app.post('/api/public/signup', (req, res) => {
     }
     const now = new Date().toISOString();
     try {
-        const { customerId, isNewCustomer } = upsertPublicCustomer({ firstName, lastName, phone, email, address, city, state, zipCode });
+        const isBikeDonation = isBikeDonationText(requestedService, description);
+        const { customerId, isNewCustomer } = upsertPublicCustomer({ firstName, lastName, phone, email, address, city, state, zipCode, bikeDonor: isBikeDonation });
         let jobId = null;
         const serviceNotes = ['Customer self-service intake request.', description ? `Issue described: ${description.trim()}` : ''].filter(Boolean).join(' ');
         if (requestedService && requestedService.trim() !== '') {
