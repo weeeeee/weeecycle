@@ -26,17 +26,33 @@ let decorateTimer = null;
 let decorating = false;
 let decorateAgain = false;
 
+function jobIsBikeDonation(job) {
+    const blob = `${job?.title || ''}\n${job?.notes || ''}`.toLowerCase();
+    return blob.includes('bike donation') || blob.includes('donate a bike') || blob.includes('donated a bike');
+}
+
 async function loadCustomers(force = false) {
     const now = Date.now();
     if (!force && allCustomersCache.length && now - lastFetchAt < 4000) return;
-    const res = await fetch(`${API_BASE}/customers`, {
-        headers: authHeaders(),
-        credentials: 'include',
-    });
-    if (!res.ok) return;
-    const rows = await res.json();
+    const [custRes, jobRes] = await Promise.all([
+        fetch(`${API_BASE}/customers`, { headers: authHeaders(), credentials: 'include' }),
+        fetch(`${API_BASE}/jobs`, { headers: authHeaders(), credentials: 'include' }),
+    ]);
+    if (!custRes.ok) return;
+    const rows = await custRes.json();
     allCustomersCache = Array.isArray(rows) ? rows : [];
-    donorCache = allCustomersCache.filter(c => Number(c.bikeDonor) === 1);
+    const donorIds = new Set(
+        allCustomersCache.filter(c => Number(c.bikeDonor) === 1).map(c => Number(c.id))
+    );
+    if (jobRes.ok) {
+        const jobs = await jobRes.json();
+        if (Array.isArray(jobs)) {
+            for (const job of jobs) {
+                if (jobIsBikeDonation(job)) donorIds.add(Number(job.customerId));
+            }
+        }
+    }
+    donorCache = allCustomersCache.filter(c => donorIds.has(Number(c.id)));
     lastFetchAt = Date.now();
 }
 
