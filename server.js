@@ -232,14 +232,14 @@ try {
     // Record each bike once. These rows stay off the Service Board.
     try {
         const historicalDonations = [
-            { key: 'jubilee-invoice-009-1', bikeModel: 'Genesis Ground Force', stage: 'Ready for Jubilee', createdAt: '2026-09-18T16:00:00.000Z' },
-            { key: 'jubilee-invoice-009-2', bikeModel: 'Roadmaster', stage: 'Ready for Jubilee', createdAt: '2026-09-18T16:00:00.000Z' },
+            { key: 'jubilee-invoice-009-1', bikeModel: 'Genesis Ground Force', stage: 'Delivered to Jubilee', createdAt: '2026-09-18T16:00:00.000Z' },
+            { key: 'jubilee-invoice-009-2', bikeModel: 'Roadmaster', stage: 'Delivered to Jubilee', createdAt: '2026-09-18T16:00:00.000Z' },
             { key: 'jubilee-invoice-017-1', bikeModel: 'Bike', stage: 'Delivered to Jubilee', createdAt: '2026-10-19T16:00:00.000Z' },
             { key: 'jubilee-invoice-017-2', bikeModel: 'Bike', stage: 'Delivered to Jubilee', createdAt: '2026-10-19T16:00:00.000Z' },
             { key: 'jubilee-invoice-019-1', bikeModel: 'Mountain bike', stage: 'Delivered to Jubilee', createdAt: '2026-11-02T16:00:00.000Z' },
             { key: 'jubilee-invoice-019-2', bikeModel: 'Trek Navigator 2.0', stage: 'Delivered to Jubilee', createdAt: '2026-11-02T16:00:00.000Z' },
-            { key: 'jubilee-invoice-022-1', bikeModel: '26 inch bike', stage: 'Ready for Jubilee', createdAt: '2026-12-06T22:45:00.000Z' },
-            { key: 'jubilee-invoice-024-1', bikeModel: 'Bike', stage: 'Ready for Jubilee', createdAt: '2026-12-18T16:33:00.000Z' },
+            { key: 'jubilee-invoice-022-1', bikeModel: '26 inch bike', stage: 'Delivered to Jubilee', createdAt: '2026-12-06T22:45:00.000Z' },
+            { key: 'jubilee-invoice-024-1', bikeModel: 'Bike', stage: 'Delivered to Jubilee', createdAt: '2026-12-18T16:33:00.000Z' },
         ];
         const existing = workshopDb.prepare(`SELECT notes FROM jobs WHERE notes LIKE '%jubilee-invoice-%'`).all();
         const seen = new Set(existing.map(row => {
@@ -260,6 +260,11 @@ try {
             }
         })();
         if (added) console.log(`Added ${added} historical Jubilee donation bike(s).`);
+        const delivered = workshopDb.prepare(`
+            UPDATE jobs SET stage = 'Delivered to Jubilee', updatedAt = ?
+            WHERE notes LIKE '%jubilee-invoice-%' AND stage = 'Ready for Jubilee'
+        `).run(new Date().toISOString());
+        if (delivered.changes) console.log(`Marked ${delivered.changes} historical Jubilee bike(s) delivered.`);
     } catch (err) { console.error('Historical donation backfill failed:', err.message); }
     try { workshopDb.exec("CREATE INDEX IF NOT EXISTS idx_work_orders_job_id ON work_orders(jobId)"); } catch (_) {}
 
