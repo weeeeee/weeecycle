@@ -1150,7 +1150,7 @@
                     lastOdo: chainDate ? currentOdo : null,
                     enabled: true,
                     bookService: 'A La Carte',
-                    bookLabel: 'Chain Install ($10)'
+                    bookLabel: 'Chain Install ($15)'
                 },
                 {
                     id: 'chain-lube',
@@ -1205,6 +1205,16 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.bikes)) {
+                        let priceUpdated = false;
+                        for (const bike of parsed.bikes) {
+                            for (const rem of bike.reminders || []) {
+                                if (rem.bookLabel === 'Chain Install ($10)') {
+                                    rem.bookLabel = 'Chain Install ($15)';
+                                    priceUpdated = true;
+                                }
+                            }
+                        }
+                        if (priceUpdated) localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
                         return {
                             version: 1,
                             unit: parsed.unit === 'km' ? 'km' : 'mi',
@@ -1461,7 +1471,7 @@
                         lastOdo: 400,
                         enabled: true,
                         bookService: 'A La Carte',
-                        bookLabel: 'Chain Install ($10)'
+                        bookLabel: 'Chain Install ($15)'
                     },
                     {
                         id: 'chain-lube',
