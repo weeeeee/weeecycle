@@ -1688,8 +1688,13 @@ function donationPublicStage(stage) {
 }
 
 function publicDonationBikeType(model) {
-    const text = String(model || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    let text = String(model || '').replace(/\s+/g, ' ').trim();
     if (!text || text === 'Customer Bike' || /@|\d{3}/.test(text)) return 'Bike';
+    // Donors sometimes type a condition note after the bike type. Keep the type only.
+    const stop = text.search(/[.!?;]/);
+    if (stop >= 0) text = text.slice(0, stop).trim();
+    text = text.replace(/[,:]+$/g, '').trim();
+    if (!text || text.length > 32) return 'Bike';
     return text;
 }
 
