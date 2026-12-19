@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PXE6HLHC80"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-PXE6HLHC80');
+    </script>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Bike Donation Tracker | Jubilee Jobs | Weeecycle.net</title>
+    <meta name="description"
+        content="See how many bikes have been donated through Weeecycle for Jubilee Jobs of Lexington, and where those bikes are on the way from intake to delivery." />
+    <meta name="author" content="Weeecycle.net" />
+    <link rel="canonical" href="https://weeecycle.net/donation-tracker.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://weeecycle.net/donation-tracker.html" />
+    <meta property="og:title" content="Bike Donation Tracker | Weeecycle.net" />
+    <meta property="og:description"
+        content="Follow donated bikes from intake through preparation and delivery to Jubilee Jobs of Lexington. Names stay private." />
+    <meta property="og:image" content="https://weeecycle.net/images/logo/Jubilee%20and%20Weeecycle%20partnership.jpeg" />
+    <link rel="stylesheet" href="/css/tailwind.css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&family=Roboto+Condensed:ital,wght@0,300;0,400;0,700;1,400&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #050511; }
+    </style>
+</head>
+
+<body class="bg-brand-dark text-gray-200 font-body antialiased selection:bg-brand-orange selection:text-white">
+    <nav class="fixed top-0 w-full z-50 bg-brand-dark/95 backdrop-blur border-b border-brand-orange/20 shadow-xl">
+        <div class="container mx-auto px-4 h-20 flex items-center justify-between">
+            <a class="flex items-center group" href="index.html">
+                <img src="images/logo/logo-landscape.png" alt="Weeecycle.net"
+                    class="h-10 md:h-12 w-auto object-contain" />
+            </a>
+            <div class="hidden md:flex items-center gap-6">
+                <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide"
+                    href="index.html#services">Services</a>
+                <a class="font-display text-lg text-[#00b67a] font-bold uppercase tracking-wide"
+                    href="donation-tracker.html">Donation Tracker</a>
+                <a class="bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider py-2 px-6 rounded"
+                    href="book.html">Book Service</a>
+                <a class="bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold uppercase tracking-wider py-2 px-6 rounded"
+                    href="donate.html">Donate a Bike</a>
+            </div>
+            <button class="md:hidden text-white" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <span class="material-symbols-outlined text-4xl">menu</span>
+            </button>
+        </div>
+        <div class="hidden md:hidden bg-brand-dark border-t border-brand-orange/20 absolute w-full left-0" id="mobile-menu">
+            <div class="flex flex-col p-4 space-y-4">
+                <a class="text-xl font-display uppercase tracking-wide text-gray-200" href="index.html#services">Services</a>
+                <a class="text-[#00b67a] text-xl font-display font-bold uppercase tracking-wide" href="donation-tracker.html">Donation Tracker</a>
+                <a class="text-brand-orange text-xl font-display font-bold uppercase tracking-wide" href="book.html">Book Now</a>
+                <a class="text-[#00b67a] text-xl font-display font-bold uppercase tracking-wide" href="donate.html">Donate a Bike</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-32 pb-20 container mx-auto px-4 min-h-screen">
+        <div class="max-w-5xl mx-auto">
+            <div class="mb-10 text-center bg-[#0B0B2B] p-8 md:p-12 rounded-xl border border-gray-800 shadow-2xl">
+                <p class="text-[#00b67a] font-display font-bold uppercase tracking-widest mb-3">Jubilee Jobs of Lexington</p>
+                <h1 class="font-display font-bold text-5xl md:text-6xl text-white uppercase tracking-tight mb-4">
+                    Donation <span class="text-[#00b67a]">Tracker</span>
+                </h1>
+                <p class="text-gray-300 text-lg max-w-2xl mx-auto">
+                    Every donated bike is checked in, prepared in the shop, and passed to Jubilee Jobs.
+                    This page shows the count and the stage. Donor names stay private.
+                </p>
+            </div>
+
+            <p id="tracker-status" class="text-center text-gray-400 mb-6">Loading the donation count…</p>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-[#0B0B2B] border border-gray-800 rounded-xl p-5 text-center">
+                    <p class="text-gray-400 text-sm uppercase tracking-wider">Bikes donated</p>
+                    <p id="count-bikes" class="font-display text-5xl text-white mt-2">—</p>
+                </div>
+                <div class="bg-[#0B0B2B] border border-gray-800 rounded-xl p-5 text-center">
+                    <p class="text-gray-400 text-sm uppercase tracking-wider">Donors</p>
+                    <p id="count-donors" class="font-display text-5xl text-white mt-2">—</p>
+                </div>
+                <div class="bg-[#0B0B2B] border border-gray-800 rounded-xl p-5 text-center">
+                    <p class="text-gray-400 text-sm uppercase tracking-wider" id="year-label">This year</p>
+                    <p id="count-year" class="font-display text-5xl text-[#00b67a] mt-2">—</p>
+                </div>
+                <div class="bg-[#0B0B2B] border border-gray-800 rounded-xl p-5 text-center">
+                    <p class="text-gray-400 text-sm uppercase tracking-wider">Delivered</p>
+                    <p id="count-delivered" class="font-display text-5xl text-brand-orange mt-2">—</p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-4 gap-4 mb-10" id="stage-cards">
+                <div class="bg-[#0B0B2B] border border-gray-800 rounded-xl p-5">
+                    <p class="font-display text-2xl text-white uppercase">Received</p>
+                    <p class="text-gray-400 text-sm mt-1">Checked in and waiting for the shop.</p>
+                    <p id="stage-received" class="font-display text-4xl text-white mt-3">—</p>
+                </div>
+                <div class="bg-[#0B0B2B] border border-gray-800 rounded-xl p-5">
+                    <p class="font-display text-2xl text-white uppercase">Being prepared</p>
+                    <p class="text-gray-400 text-sm mt-1">Inspected and made ready to ride.</p>
+                    <p id="stage-preparing" class="font-display text-4xl text-white mt-3">—</p>
+                </div>
+                <div class="bg-[#0B0B2B] border border-gray-800 rounded-xl p-5">
+                    <p class="font-display text-2xl text-white uppercase">Ready</p>
+                    <p class="text-gray-400 text-sm mt-1">Waiting to go to Jubilee Jobs.</p>
+                    <p id="stage-ready" class="font-display text-4xl text-white mt-3">—</p>
+                </div>
+                <div class="bg-[#0B0B2B] border border-[#00b67a]/40 rounded-xl p-5">
+                    <p class="font-display text-2xl text-[#00b67a] uppercase">Delivered</p>
+                    <p class="text-gray-400 text-sm mt-1">Passed to Jubilee Jobs.</p>
+                    <p id="stage-delivered" class="font-display text-4xl text-[#00b67a] mt-3">—</p>
+                </div>
+            </div>
+
+            <section class="bg-[#0B0B2B] border border-gray-800 rounded-xl overflow-hidden mb-10">
+                <div class="px-6 py-4 border-b border-gray-800 flex items-center justify-between">
+                    <h2 class="font-display text-3xl text-white uppercase">Recent donations</h2>
+                    <span class="text-gray-500 text-sm">Bike type and stage only</span>
+                </div>
+                <ul id="recent-list" class="divide-y divide-gray-800"></ul>
+            </section>
+
+            <div class="text-center">
+                <a href="donate.html"
+                    class="inline-flex items-center gap-3 bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold text-2xl uppercase tracking-wider py-4 px-8 rounded">
+                    <i class="fa-solid fa-bicycle"></i> Donate a Bike
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-black border-t border-gray-900 py-10">
+        <div class="container mx-auto px-4 text-center text-gray-600 text-xs uppercase tracking-wider">
+            &copy; 2026 Weeecycle | Lexington, KY
+            &nbsp;&middot;&nbsp;
+            <a href="/privacy.html" class="hover:text-brand-orange">Privacy Policy</a>
+        </div>
+    </footer>
+
+    <script>
+        const stageClass = {
+            received: 'text-gray-200',
+            preparing: 'text-amber-300',
+            ready: 'text-brand-orange',
+            delivered: 'text-[#00b67a]',
+        };
+
+        function setText(id, value) {
+            document.getElementById(id).textContent = value;
+        }
+
+        async function loadTracker() {
+            const status = document.getElementById('tracker-status');
+            try {
+                const res = await fetch('/api/public/donation-tracker');
+                if (!res.ok) throw new Error('Tracker unavailable');
+                const data = await res.json();
+                setText('count-bikes', data.bikes);
+                setText('count-donors', data.donors);
+                setText('count-year', data.thisYear);
+                setText('count-delivered', data.stages.delivered);
+                setText('year-label', data.year ? String(data.year) : 'This year');
+                setText('stage-received', data.stages.received);
+                setText('stage-preparing', data.stages.preparing);
+                setText('stage-ready', data.stages.ready);
+                setText('stage-delivered', data.stages.delivered);
+
+                const list = document.getElementById('recent-list');
+                list.innerHTML = '';
+                if (!data.recent.length) {
+                    status.textContent = 'No donations are on the board yet. The first donated bike will show up here.';
+                    const empty = document.createElement('li');
+                    empty.className = 'px-6 py-8 text-center text-gray-400';
+                    empty.textContent = 'No donated bikes yet.';
+                    list.appendChild(empty);
+                    return;
+                }
+                status.textContent = data.bikes === 1
+                    ? '1 bike is on the donation board.'
+                    : data.bikes + ' bikes are on the donation board.';
+                for (const item of data.recent) {
+                    const li = document.createElement('li');
+                    li.className = 'px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2';
+                    const left = document.createElement('div');
+                    const bike = document.createElement('p');
+                    bike.className = 'text-white font-medium';
+                    bike.textContent = item.bikeType;
+                    const when = document.createElement('p');
+                    when.className = 'text-gray-500 text-sm';
+                    when.textContent = item.when || '';
+                    left.appendChild(bike);
+                    left.appendChild(when);
+                    const stage = document.createElement('p');
+                    stage.className = 'font-display text-xl uppercase ' + (stageClass[item.stageKey] || 'text-gray-200');
+                    stage.textContent = item.stage;
+                    li.appendChild(left);
+                    li.appendChild(stage);
+                    list.appendChild(li);
+                }
+            } catch (err) {
+                status.textContent = 'The donation count could not be loaded. Try again in a moment.';
+            }
+        }
+
+        loadTracker();
+    </script>
+</body>
+
+</html>

@@ -1677,6 +1677,81 @@ const VALID_REPAIR_STAGES = new Set([
     'Complete',
 ]);
 
+function donationPublicStage(stage) {
+    const value = String(stage || '').trim();
+    if (value === 'Complete') return { key: 'delivered', label: 'Delivered to Jubilee Jobs' };
+    if (value === 'Waiting for pickup') return { key: 'ready', label: 'Ready for Jubilee Jobs' };
+    if (['In the shop', 'Inspection', 'Approval', 'Awaiting for parts', 'Service', 'Testing'].includes(value)) {
+        return { key: 'preparing', label: 'Being prepared' };
+    }
+    return { key: 'received', label: 'Received' };
+}
+
+function publicDonationBikeType(model) {
+    const text = String(model || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!text || text === 'Customer Bike' || /@|\d{3}/.test(text)) return 'Bike';
+    return text;
+}
+
+function donationMonthLabel(iso) {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'America/New_York' });
+}
+
+// Public donation tracker. Counts and stages only — no names, phones, emails, or addresses.
+app.get('/api/public/donation-tracker', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+        const jobs = workshopDb.prepare(`
+            SELECT stage, bikeModel, createdAt
+            FROM jobs
+            WHERE LOWER(COALESCE(title, '')) LIKE '%bike donation%'
+               OR LOWER(COALESCE(notes, '')) LIKE '%bike donation%'
+            ORDER BY datetime(createdAt) DESC, id DESC
+        `).all();
+        const donorCount = workshopDb.prepare(`
+            SELECT COUNT(*) AS n FROM customers
+            WHERE COALESCE(bikeDonor, 0) = 1
+               OR id IN (
+                    SELECT customerId FROM jobs
+                    WHERE LOWER(COALESCE(title, '')) LIKE '%bike donation%'
+                       OR LOWER(COALESCE(notes, '')) LIKE '%bike donation%'
+               )
+        `).get().n;
+        const year = new Date().toLocaleString('en-US', { year: 'numeric', timeZone: 'America/New_York' });
+        const stages = { received: 0, preparing: 0, ready: 0, delivered: 0 };
+        let thisYear = 0;
+        const recent = [];
+        for (const job of jobs) {
+            const stage = donationPublicStage(job.stage);
+            stages[stage.key] += 1;
+            const createdYear = job.createdAt
+                ? new Date(job.createdAt).toLocaleString('en-US', { year: 'numeric', timeZone: 'America/New_York' })
+                : '';
+            if (createdYear === year) thisYear += 1;
+            if (recent.length < 12) {
+                recent.push({
+                    bikeType: publicDonationBikeType(job.bikeModel),
+                    stage: stage.label,
+                    stageKey: stage.key,
+                    when: donationMonthLabel(job.createdAt),
+                });
+            }
+        }
+        res.json({
+            bikes: jobs.length,
+            donors: donorCount,
+            thisYear,
+            year: Number(year),
+            stages,
+            recent,
+        });
+    } catch (err) {
+        res.status(500).json({ error: 'Could not load the donation tracker.' });
+    }
+});
+
 // GET /api/public/repair-status?code=WC-XXXX (or Work Order Tag #)
 // Returns privacy-safe repair status only (first name only, no phone/email/address/internal notes)
 app.get('/api/public/repair-status', (req, res) => {
