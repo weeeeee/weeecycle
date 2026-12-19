@@ -227,6 +227,40 @@ try {
         `).run();
         if (marked.changes) console.log(`Tagged ${marked.changes} existing bike donor(s).`);
     } catch (err) { console.error('Bike donor backfill failed:', err.message); }
+
+    // Eight Jubilee bikes were invoiced before the public tracker existed.
+    // Record each bike once. These rows stay off the Service Board.
+    try {
+        const historicalDonations = [
+            { key: 'jubilee-invoice-009-1', bikeModel: 'Genesis Ground Force', stage: 'Ready for Jubilee', createdAt: '2026-09-18T16:00:00.000Z' },
+            { key: 'jubilee-invoice-009-2', bikeModel: 'Roadmaster', stage: 'Ready for Jubilee', createdAt: '2026-09-18T16:00:00.000Z' },
+            { key: 'jubilee-invoice-017-1', bikeModel: 'Bike', stage: 'Delivered to Jubilee', createdAt: '2026-10-19T16:00:00.000Z' },
+            { key: 'jubilee-invoice-017-2', bikeModel: 'Bike', stage: 'Delivered to Jubilee', createdAt: '2026-10-19T16:00:00.000Z' },
+            { key: 'jubilee-invoice-019-1', bikeModel: 'Mountain bike', stage: 'Delivered to Jubilee', createdAt: '2026-11-02T16:00:00.000Z' },
+            { key: 'jubilee-invoice-019-2', bikeModel: 'Trek Navigator 2.0', stage: 'Delivered to Jubilee', createdAt: '2026-11-02T16:00:00.000Z' },
+            { key: 'jubilee-invoice-022-1', bikeModel: '26 inch bike', stage: 'Ready for Jubilee', createdAt: '2026-12-06T22:45:00.000Z' },
+            { key: 'jubilee-invoice-024-1', bikeModel: 'Bike', stage: 'Ready for Jubilee', createdAt: '2026-12-18T16:33:00.000Z' },
+        ];
+        const existing = workshopDb.prepare(`SELECT notes FROM jobs WHERE notes LIKE '%jubilee-invoice-%'`).all();
+        const seen = new Set(existing.map(row => {
+            const match = String(row.notes || '').match(/jubilee-invoice-\d+-\d+/);
+            return match ? match[0] : '';
+        }));
+        const insertDonation = workshopDb.prepare(`
+            INSERT INTO jobs (customerId, title, stage, bikeModel, estimatedCost, notes, createdAt, updatedAt)
+            VALUES (NULL, 'Bike Donation', ?, ?, '', ?, ?, ?)
+        `);
+        let added = 0;
+        workshopDb.transaction(() => {
+            for (const bike of historicalDonations) {
+                if (seen.has(bike.key)) continue;
+                const notes = `Bike donation for Jubilee Jobs. Historical record ${bike.key}.`;
+                insertDonation.run(bike.stage, bike.bikeModel, notes, bike.createdAt, bike.createdAt);
+                added += 1;
+            }
+        })();
+        if (added) console.log(`Added ${added} historical Jubilee donation bike(s).`);
+    } catch (err) { console.error('Historical donation backfill failed:', err.message); }
     try { workshopDb.exec("CREATE INDEX IF NOT EXISTS idx_work_orders_job_id ON work_orders(jobId)"); } catch (_) {}
 
     // Rename the pickup stage so the Service Board matches pickup and delivery.
@@ -1698,8 +1732,8 @@ function normalizeRepairStage(stage) {
 
 function donationPublicStage(stage) {
     const value = String(stage || '').trim();
-    if (value === 'Complete') return { key: 'delivered', label: 'Delivered to Jubilee Jobs' };
-    if (value === 'Waiting for pickup' || value === 'Waiting for pickup/deliver') return { key: 'ready', label: 'Ready for Jubilee Jobs' };
+    if (value === 'Complete' || value === 'Delivered to Jubilee') return { key: 'delivered', label: 'Delivered to Jubilee Jobs' };
+    if (value === 'Waiting for pickup' || value === 'Waiting for pickup/deliver' || value === 'Ready for Jubilee') return { key: 'ready', label: 'Ready for Jubilee Jobs' };
     if (['In the shop', 'Inspection', 'Approval', 'Awaiting for parts', 'Service', 'Testing'].includes(value)) {
         return { key: 'preparing', label: 'Being prepared' };
     }
@@ -1710,7 +1744,7 @@ function publicDonationBikeType(model) {
     let text = String(model || '').replace(/\s+/g, ' ').trim();
     if (!text || text === 'Customer Bike' || /@|\d{3}/.test(text)) return 'Bike';
     // Donors sometimes type a condition note after the bike type. Keep the type only.
-    const stop = text.search(/[.!?;]/);
+    const stop = text.search(/[.!?;](?:\s|$)/);
     if (stop >= 0) text = text.slice(0, stop).trim();
     text = text.replace(/[,:]+$/g, '').trim();
     if (!text || text.length > 32) return 'Bike';
