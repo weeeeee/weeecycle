@@ -191,8 +191,6 @@
                 <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide whitespace-nowrap"
                     href="/#services">Services</a>
                 <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide whitespace-nowrap"
-                    href="/#handbook">Handbook</a>
-                <a class="font-display text-lg hover:text-brand-orange transition uppercase tracking-wide whitespace-nowrap"
                     href="https://weeecycle.substack.com" target="_blank" rel="noopener noreferrer">Substack</a>
                 <div class="relative group">
                     <button
@@ -252,8 +250,6 @@
             <div class="flex flex-col p-4 space-y-4">
                 <a class="text-xl font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
                     href="/#services" onclick="this.closest('#mobile-menu').classList.add('hidden')">Services</a>
-                <a class="text-xl font-display uppercase tracking-wide text-gray-200 hover:text-brand-orange transition"
-                    href="/#handbook" onclick="this.closest('#mobile-menu').classList.add('hidden')">Handbook</a>
                 <a class="text-xl font-display uppercase tracking-wide text-gray-200"
                     href="https://weeecycle.substack.com" target="_blank" rel="noopener noreferrer"
                     onclick="this.closest('#mobile-menu').classList.add('hidden')">Substack</a>
@@ -677,58 +673,28 @@
 
                 </div>
 
-                <!-- Data Backup & Handbook Promo Strip -->
-                <div class="grid md:grid-cols-2 gap-6">
-                    <!-- Privacy & Backup Box -->
-                    <div class="bg-[#0B0B2B]/80 border border-gray-800 rounded-2xl p-6 flex flex-col justify-between gap-4">
-                        <div>
-                            <div class="flex items-center gap-2 text-brand-orange font-display uppercase tracking-widest text-sm font-bold mb-1">
-                                <i class="fa-solid fa-hard-drive"></i> Your Data Stays Yours
-                            </div>
-                            <p class="text-gray-400 text-sm font-light leading-relaxed">
-                                Everything in your garage is saved directly in this browser's local storage — nothing is
-                                sent to a server. Switching phones or clearing browser data? Export a quick JSON backup anytime.
-                            </p>
+                <!-- Data Backup Strip -->
+                <div class="bg-[#0B0B2B]/80 border border-gray-800 rounded-2xl p-6 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 text-brand-orange font-display uppercase tracking-widest text-sm font-bold mb-1">
+                            <i class="fa-solid fa-hard-drive"></i> Your Data Stays Yours
                         </div>
-                        <div class="flex flex-wrap items-center gap-3">
-                            <button onclick="exportData()"
-                                class="inline-flex items-center gap-2 bg-brand-dark hover:bg-gray-800 border border-gray-700 hover:border-brand-orange/50 text-gray-200 font-display uppercase tracking-wider text-sm py-2.5 px-4 rounded-xl transition">
-                                <i class="fa-solid fa-download text-brand-orange"></i> Export Backup (.json)
-                            </button>
-                            <label
-                                class="cursor-pointer inline-flex items-center gap-2 bg-brand-dark hover:bg-gray-800 border border-gray-700 hover:border-brand-orange/50 text-gray-200 font-display uppercase tracking-wider text-sm py-2.5 px-4 rounded-xl transition">
-                                <i class="fa-solid fa-upload text-brand-orange"></i> Import Backup
-                                <input type="file" id="import-file" accept=".json,application/json" class="hidden"
-                                    onchange="importData(event)" />
-                            </label>
-                        </div>
+                        <p class="text-gray-400 text-sm font-light leading-relaxed">
+                            Everything in your garage is saved directly in this browser's local storage — nothing is
+                            sent to a server. Switching phones or clearing browser data? Export a quick JSON backup anytime.
+                        </p>
                     </div>
-
-                    <!-- Handbook CTA -->
-                    <div
-                        class="bg-gradient-to-br from-[#0B0B2B] to-brand-dark border border-brand-orange/30 rounded-2xl p-6 flex flex-col justify-between gap-4">
-                        <div>
-                            <div class="flex items-center gap-2 text-brand-orange font-display uppercase tracking-widest text-sm font-bold mb-1">
-                                <i class="fa-solid fa-book-open"></i> Wrenching At Home?
-                            </div>
-                            <h4 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-1">
-                                The Complete Bike Mechanics Handbook
-                            </h4>
-                            <p class="text-gray-400 text-sm font-light leading-relaxed">
-                                100 pages of real shop torque specs, hydraulic brake bleeds, tubeless setups, and
-                                derailleur tuning for road &amp; gravel bikes — just $6.99.
-                            </p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-3">
-                            <a href="/#handbook"
-                                class="inline-flex items-center gap-2 bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider text-sm py-2.5 px-5 rounded-xl transition shadow-lg shadow-orange-900/30">
-                                View Handbook <i class="fa-solid fa-arrow-right text-xs"></i>
-                            </a>
-                            <a href="book.html"
-                                class="inline-flex items-center gap-2 border border-gray-700 hover:border-brand-orange/50 text-gray-300 hover:text-white font-display uppercase tracking-wider text-sm py-2.5 px-5 rounded-xl transition">
-                                Book Lexington Shop
-                            </a>
-                        </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="exportData()"
+                            class="inline-flex items-center gap-2 bg-brand-dark hover:bg-gray-800 border border-gray-700 hover:border-brand-orange/50 text-gray-200 font-display uppercase tracking-wider text-sm py-2.5 px-4 rounded-xl transition">
+                            <i class="fa-solid fa-download text-brand-orange"></i> Export Backup (.json)
+                        </button>
+                        <label
+                            class="cursor-pointer inline-flex items-center gap-2 bg-brand-dark hover:bg-gray-800 border border-gray-700 hover:border-brand-orange/50 text-gray-200 font-display uppercase tracking-wider text-sm py-2.5 px-4 rounded-xl transition">
+                            <i class="fa-solid fa-upload text-brand-orange"></i> Import Backup
+                            <input type="file" id="import-file" accept=".json,application/json" class="hidden"
+                                onchange="importData(event)" />
+                        </label>
                     </div>
                 </div>
 
