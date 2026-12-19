@@ -213,7 +213,7 @@
                 return `
                 <div class="flex items-center gap-3 py-3">
                     <input type="checkbox" id="ac-${a.id}" data-extra="${a.id}" ${on ? 'checked' : ''} class="w-5 h-5 accent-[#FF8000] shrink-0">
-                    <label for="ac-${a.id}" class="flex-1 text-gray-200 cursor-pointer">${esc(a.name)} <span class="text-gray-500 text-sm">${money(a.price)}${a.unit ? ' / ' + esc(a.unit) : ''}</span></label>
+                    <label for="ac-${a.id}" class="flex-1 text-gray-200 cursor-pointer">${esc(a.name)} <span class="text-gray-500 text-sm">${money(a.price)}${a.unit ? ' / ' + esc(a.unit) : ''}${a.note ? ' (' + esc(a.note) + ')' : ''}</span></label>
                     ${(a.maxQty || 1) > 1 ? `<select data-qty="${a.id}" class="field !w-auto !py-1 !px-2 text-sm ${on ? '' : 'invisible'}">${qtyOpts}</select>` : ''}
                 </div>`;
             }).join('');
