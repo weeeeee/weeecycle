@@ -15,7 +15,7 @@ const STAGES = [
     'Awaiting for parts',
     'Service',
     'Testing',
-    'Waiting for pickup',
+    'Waiting for pickup/deliver',
     'Complete',
 ];
 
@@ -26,7 +26,7 @@ const STAGE_COLORS = {
     'Awaiting for parts': '#ef4444',
     'Service': '#8b5cf6',
     'Testing': '#06b6d4',
-    'Waiting for pickup': '#10b981',
+    'Waiting for pickup/deliver': '#10b981',
     'Complete': '#14b8a6',
 };
 
@@ -80,7 +80,9 @@ async function refreshData(force = false) {
             apiJson(`${API_BASE}/work-orders`),
             cachedTemplates ? Promise.resolve(cachedTemplates) : apiJson(`${API_BASE}/work-order-templates`),
         ]);
-        cachedJobs = Array.isArray(jobs) ? jobs : [];
+        cachedJobs = Array.isArray(jobs)
+            ? jobs.map(job => job.stage === 'Waiting for pickup' ? { ...job, stage: 'Waiting for pickup/deliver' } : job)
+            : [];
         cachedCustomers = Array.isArray(customers) ? customers : [];
         cachedWorkOrders = Array.isArray(workOrders) ? workOrders : [];
         cachedTemplates = templates || null;
@@ -872,8 +874,8 @@ async function openJobHubModal(jobId, initialTab = 'workorder') {
             btn.disabled = true;
             btn.textContent = 'Updating…';
             try {
-                await collectAndSaveWorkOrder('Waiting for pickup', true);
-                showBanner('Marked Complete & moved to "Waiting for pickup" — Live Repair Status is now GREEN!');
+                await collectAndSaveWorkOrder('Waiting for pickup/deliver', true);
+                showBanner('Marked Complete & moved to "Waiting for pickup/deliver" — Live Repair Status is now GREEN!');
             } catch (err) {
                 alert(err.message);
             } finally {

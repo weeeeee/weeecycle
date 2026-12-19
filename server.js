@@ -229,8 +229,15 @@ try {
     } catch (err) { console.error('Bike donor backfill failed:', err.message); }
     try { workshopDb.exec("CREATE INDEX IF NOT EXISTS idx_work_orders_job_id ON work_orders(jobId)"); } catch (_) {}
 
+    // Rename the pickup stage so the Service Board matches pickup and delivery.
+    try {
+        const renamed = workshopDb.prepare(`UPDATE jobs SET stage = ? WHERE stage = ?`)
+            .run('Waiting for pickup/deliver', 'Waiting for pickup');
+        if (renamed.changes) console.log(`Renamed ${renamed.changes} job(s) to Waiting for pickup/deliver.`);
+    } catch (err) { console.error('Pickup stage rename failed:', err.message); }
+
     // Valid Service Board repair stages (used for Live Repair Status and tracking codes)
-    const VALID_REPAIR_STAGE_SQL = `'In the shop','Inspection','Approval','Awaiting for parts','Service','Testing','Waiting for pickup','Complete'`;
+    const VALID_REPAIR_STAGE_SQL = `'In the shop','Inspection','Approval','Awaiting for parts','Service','Testing','Waiting for pickup','Waiting for pickup/deliver','Complete'`;
 
     // Cleanup: remove WC-A2YH (non-repair Bike Donation intake record that should not appear in Live Repair Status)
     try {
@@ -366,12 +373,17 @@ app.delete('/api/customers/:id', requireMechanicAuth, (req, res) => {
 
 // REST API Endpoints for Jobs
 app.get('/api/jobs', requireMechanicAuth, (req, res) => {
-    try { res.json(workshopDb.prepare('SELECT * FROM jobs ORDER BY id DESC').all()); }
+    try {
+        const jobs = workshopDb.prepare('SELECT * FROM jobs ORDER BY id DESC').all()
+            .map(job => ({ ...job, stage: normalizeRepairStage(job.stage) }));
+        res.json(jobs);
+    }
     catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 app.post('/api/jobs', requireMechanicAuth, (req, res) => {
-    const { customerId, title, stage, bikeModel, estimatedCost, notes, publicNote, estimatedReady } = req.body;
+    const { customerId, title, bikeModel, estimatedCost, notes, publicNote, estimatedReady } = req.body;
+    const stage = req.body.stage ? normalizeRepairStage(req.body.stage) : req.body.stage;
     const now = new Date().toISOString();
     const trackingCode = generateJobTrackingCode();
     const cleanPublicNote = String(publicNote || '').trim().slice(0, 500);
@@ -393,7 +405,7 @@ app.put('/api/jobs/:id', requireMechanicAuth, (req, res) => {
     const now = new Date().toISOString();
     try {
         if (stage && !notes && !estimatedCost) {
-            workshopDb.prepare(`UPDATE jobs SET stage=?,updatedAt=? WHERE id=?`).run(stage, now, req.params.id);
+            workshopDb.prepare(`UPDATE jobs SET stage=?,updatedAt=? WHERE id=?`).run(normalizeRepairStage(stage), now, req.params.id);
         } else {
             // bikeModel is optional here: when a request doesn't send it, the saved bike is left alone (an empty string clears it)
             workshopDb.prepare(`UPDATE jobs SET bikeModel=COALESCE(?,bikeModel),notes=?,estimatedCost=?,updatedAt=? WHERE id=?`)
@@ -413,7 +425,7 @@ app.put('/api/jobs/:id/public-status', requireMechanicAuth, (req, res) => {
         const nextCode = existing.trackingCode || generateJobTrackingCode();
         const nextPublicNote = publicNote !== undefined ? String(publicNote).trim().slice(0, 500) : (existing.publicNote || '');
         const nextEstimatedReady = estimatedReady !== undefined ? String(estimatedReady).trim().slice(0, 80) : (existing.estimatedReady || '');
-        const nextStage = stage ? String(stage).trim().slice(0, 60) : existing.stage;
+        const nextStage = stage ? normalizeRepairStage(String(stage).trim().slice(0, 60)) : normalizeRepairStage(existing.stage);
         workshopDb.prepare(
             `UPDATE jobs SET trackingCode=?, publicNote=?, estimatedReady=?, stage=?, updatedAt=? WHERE id=?`
         ).run(nextCode, nextPublicNote, nextEstimatedReady, nextStage, now, req.params.id);
@@ -907,7 +919,7 @@ app.post('/api/work-orders', requireMechanicAuth, (req, res) => {
             .run(edition, resolvedCustomerId, linkedJob ? linkedJob.id : null, JSON.stringify(cleaned), now, now);
         if (linkedJob) {
             if (syncStage) {
-                workshopDb.prepare('UPDATE jobs SET stage=?, updatedAt=? WHERE id=?').run(String(syncStage).trim().slice(0, 60), now, linkedJob.id);
+                workshopDb.prepare('UPDATE jobs SET stage=?, updatedAt=? WHERE id=?').run(normalizeRepairStage(String(syncStage).trim().slice(0, 60)), now, linkedJob.id);
             } else {
                 workshopDb.prepare('UPDATE jobs SET updatedAt=? WHERE id=?').run(now, linkedJob.id);
             }
@@ -938,7 +950,7 @@ app.put('/api/work-orders/:id', requireMechanicAuth, (req, res) => {
         if (linkedJob) {
             const syncStage = req.body.syncStage ? String(req.body.syncStage).trim().slice(0, 60) : null;
             if (syncStage) {
-                workshopDb.prepare('UPDATE jobs SET stage=?, updatedAt=? WHERE id=?').run(syncStage, now, linkedJob.id);
+                workshopDb.prepare('UPDATE jobs SET stage=?, updatedAt=? WHERE id=?').run(normalizeRepairStage(syncStage), now, linkedJob.id);
             } else {
                 workshopDb.prepare('UPDATE jobs SET updatedAt=? WHERE id=?').run(now, linkedJob.id);
             }
@@ -1674,13 +1686,20 @@ const VALID_REPAIR_STAGES = new Set([
     'Service',
     'Testing',
     'Waiting for pickup',
+    'Waiting for pickup/deliver',
     'Complete',
 ]);
+
+function normalizeRepairStage(stage) {
+    const value = String(stage || '').trim();
+    if (value === 'Waiting for pickup') return 'Waiting for pickup/deliver';
+    return value;
+}
 
 function donationPublicStage(stage) {
     const value = String(stage || '').trim();
     if (value === 'Complete') return { key: 'delivered', label: 'Delivered to Jubilee Jobs' };
-    if (value === 'Waiting for pickup') return { key: 'ready', label: 'Ready for Jubilee Jobs' };
+    if (value === 'Waiting for pickup' || value === 'Waiting for pickup/deliver') return { key: 'ready', label: 'Ready for Jubilee Jobs' };
     if (['In the shop', 'Inspection', 'Approval', 'Awaiting for parts', 'Service', 'Testing'].includes(value)) {
         return { key: 'preparing', label: 'Being prepared' };
     }
@@ -1781,7 +1800,7 @@ app.get('/api/public/repair-status', (req, res) => {
         for (const c of candidates) {
             const candidateJob = workshopDb.prepare('SELECT * FROM jobs WHERE UPPER(trackingCode) = ? LIMIT 1').get(c);
             if (candidateJob && VALID_REPAIR_STAGES.has(candidateJob.stage)) {
-                job = candidateJob;
+                job = { ...candidateJob, stage: normalizeRepairStage(candidateJob.stage) };
                 break;
             }
         }
@@ -1849,8 +1868,8 @@ app.get('/api/public/repair-status', (req, res) => {
         }
 
         const effectiveStage = job
-            ? (job.stage || 'In the shop')
-            : (woData?.dateCompleted ? 'Waiting for pickup' : 'Service');
+            ? normalizeRepairStage(job.stage || 'In the shop')
+            : (woData?.dateCompleted ? 'Waiting for pickup/deliver' : 'Service');
 
         const latestUpdatedAt = [job?.updatedAt, matchedWo?.updatedAt]
             .filter(Boolean)

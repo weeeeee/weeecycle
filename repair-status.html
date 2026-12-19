@@ -314,7 +314,7 @@
                 <button type="button" onclick="openDemoMode('Approval')" class="demo-stage-btn text-xs font-display uppercase tracking-wider px-2.5 py-1 rounded-lg border border-gray-700 bg-brand-dark text-gray-300 hover:border-brand-orange">Needs Approval</button>
                 <button type="button" onclick="openDemoMode('Awaiting for parts')" class="demo-stage-btn text-xs font-display uppercase tracking-wider px-2.5 py-1 rounded-lg border border-gray-700 bg-brand-dark text-gray-300 hover:border-brand-orange">Waiting on Parts</button>
                 <button type="button" onclick="openDemoMode('Service')" class="demo-stage-btn text-xs font-display uppercase tracking-wider px-2.5 py-1 rounded-lg border border-gray-700 bg-brand-dark text-gray-300 hover:border-brand-orange">In Stand</button>
-                <button type="button" onclick="openDemoMode('Waiting for pickup')" class="demo-stage-btn text-xs font-display uppercase tracking-wider px-2.5 py-1 rounded-lg border border-gray-700 bg-brand-dark text-gray-300 hover:border-[#00b67a]">Ready for Pickup</button>
+                <button type="button" onclick="openDemoMode('Waiting for pickup/deliver')" class="demo-stage-btn text-xs font-display uppercase tracking-wider px-2.5 py-1 rounded-lg border border-gray-700 bg-brand-dark text-gray-300 hover:border-[#00b67a]">Ready for Pickup</button>
             </div>
         </div>
 
@@ -646,7 +646,7 @@
                 icon: 'fa-clipboard-check',
                 subStatus: null
             },
-            'Waiting for pickup': {
+            'Waiting for pickup/deliver': {
                 stepIndex: 4,
                 label: 'Ready For Pickup!',
                 shortLabel: 'Ready!',
@@ -836,7 +836,7 @@
                 'Approval': 'Chain measured at 0.75% wear and rear brake pads are below 1mm. We sent a quick text with pricing to approve swapping both while it\'s in the stand!',
                 'Awaiting for parts': 'Ordered Shimano GRX 12-speed chain + L05A finned resin pads (arriving Thursday). Will install as soon as the box lands!',
                 'Service': 'Drivetrain degreased, rear derailleur hanger aligned with DAG gauge, and fresh tubeless sealant added front & rear.',
-                'Waiting for pickup': 'Shifts like butter and brakes are dialed! Ready for pickup tonight 6–8 PM or Saturday 9 AM–12 PM.'
+                'Waiting for pickup/deliver': 'Shifts like butter and brakes are dialed! Ready for pickup tonight 6–8 PM or Saturday 9 AM–12 PM.'
             };
 
             const inspByStage = {
@@ -844,7 +844,7 @@
                 'Approval': { edition: 'Disc Brake', totalItems: 13, completedItems: 5, passedItems: 3, adjustedItems: 2, recommendItems: 2 },
                 'Awaiting for parts': { edition: 'Disc Brake', totalItems: 13, completedItems: 7, passedItems: 5, adjustedItems: 2, recommendItems: 1 },
                 'Service': { edition: 'Disc Brake', totalItems: 13, completedItems: 10, passedItems: 6, adjustedItems: 4, recommendItems: 0 },
-                'Waiting for pickup': { edition: 'Disc Brake', totalItems: 13, completedItems: 13, passedItems: 8, adjustedItems: 5, recommendItems: 0, dateCompleted: '2026-12-11' }
+                'Waiting for pickup/deliver': { edition: 'Disc Brake', totalItems: 13, completedItems: 13, passedItems: 8, adjustedItems: 5, recommendItems: 0, dateCompleted: '2026-12-11' }
             };
 
             renderStatus({
@@ -854,7 +854,7 @@
                 serviceTitle: 'The Tune-Up + Tubeless Tire Installation',
                 stage,
                 publicNote: notesByStage[stage] || '',
-                estimatedReady: stage === 'Waiting for pickup' ? 'Ready Now!' : 'Tomorrow by 6:00 PM',
+                estimatedReady: stage === 'Waiting for pickup/deliver' ? 'Ready Now!' : 'Tomorrow by 6:00 PM',
                 estimatedCost: '130.00',
                 bookingItems: ['The Tune-Up', 'Tubeless tire installation ×1'],
                 dropOffDate: 'Thu, Dec 10',
@@ -866,6 +866,7 @@
         }
 
         function renderStatus(data) {
+            if (data.stage === 'Waiting for pickup') data.stage = 'Waiting for pickup/deliver';
             const meta = STAGE_META[data.stage] || STAGE_META['In the shop'];
 
             document.getElementById('how-it-works').classList.add('hidden');
@@ -890,7 +891,7 @@
 
             // Special Stage Callout
             const callout = document.getElementById('stage-callout');
-            if (data.stage === 'Waiting for pickup') {
+            if (data.stage === 'Waiting for pickup/deliver') {
                 callout.className = 'mt-6 rounded-xl p-5 border bg-[#00b67a]/15 border-[#00b67a]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
                 callout.innerHTML = `
                     <div class="flex items-start gap-3.5">
@@ -978,7 +979,7 @@
             stepper.innerHTML = MILESTONES.map((m, idx) => {
                 const isDone = idx < meta.stepIndex || data.stage === 'Complete';
                 const isCurrent = idx === meta.stepIndex && data.stage !== 'Complete';
-                const isPickupReady = isCurrent && data.stage === 'Waiting for pickup';
+                const isPickupReady = isCurrent && data.stage === 'Waiting for pickup/deliver';
 
                 let cardStyle = 'bg-brand-dark/50 border-gray-800/80 text-gray-500';
                 let iconBg = 'bg-gray-900 border-gray-800 text-gray-600';
