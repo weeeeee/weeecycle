@@ -86,7 +86,7 @@
                 <a class="bg-brand-orange hover:bg-orange-600 text-white font-display font-bold uppercase tracking-wider py-2 px-6 rounded transition transform hover:-translate-y-1 shadow-lg shadow-orange-900/50"
                     href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3x6SwQu0mqha83rJVX_iWqzLIz2XDzxFz01k9106CX66tHPRbispkzi-2oZc-gdBV1BngHI9bY" target="_blank" rel="noopener">Book Service</a>
                 <a class="font-display text-lg text-[#00b67a] font-bold uppercase tracking-wide" href="donation-tracker.html">Donation Tracker</a>
-                <a class="bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold uppercase tracking-wider py-2 px-6 rounded transition transform hover:-translate-y-1 shadow-lg" href="donate.html">Donate a Bike</a>
+                <a class="bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold uppercase tracking-wider py-2 px-6 rounded transition transform hover:-translate-y-1 shadow-lg" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3x6SwQu0mqha83rJVX_iWqzLIz2XDzxFz01k9106CX66tHPRbispkzi-2oZc-gdBV1BngHI9bY" target="_blank" rel="noopener">Donate a Bike</a>
             </div>
             <button class="md:hidden text-white hover:text-brand-orange transition"
                 onclick="document.getElementById('mobile-menu').classList.toggle('hidden')"><span
@@ -106,7 +106,7 @@
                 <a class="text-brand-orange text-xl font-display font-bold uppercase tracking-wide" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3x6SwQu0mqha83rJVX_iWqzLIz2XDzxFz01k9106CX66tHPRbispkzi-2oZc-gdBV1BngHI9bY" target="_blank" rel="noopener"
                     onclick="this.closest('#mobile-menu').classList.add('hidden')">Book Now</a>
                 <a class="text-[#00b67a] text-xl font-display font-bold uppercase tracking-wide" href="donation-tracker.html" onclick="this.closest('#mobile-menu').classList.add('hidden')">Donation Tracker</a>
-                <a class="text-[#00b67a] text-xl font-display font-bold uppercase tracking-wide" href="donate.html" onclick="this.closest('#mobile-menu').classList.add('hidden')">Donate a Bike</a>
+                <a class="text-[#00b67a] text-xl font-display font-bold uppercase tracking-wide" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3x6SwQu0mqha83rJVX_iWqzLIz2XDzxFz01k9106CX66tHPRbispkzi-2oZc-gdBV1BngHI9bY" target="_blank" rel="noopener" onclick="this.closest('#mobile-menu').classList.add('hidden')">Donate a Bike</a>
             </div>
         </div>
     </nav>
@@ -141,49 +141,14 @@
                     <span class="material-symbols-outlined transform group-open:rotate-180 transition-transform duration-300 text-3xl">expand_more</span>
                 </summary>
                 
-                <div class="p-8 md:p-10 border-t border-gray-800 bg-brand-dark/50">
-                    <form id="donateForm" name="contact" method="POST" data-netlify="true" class="space-y-6">
-                        <input type="hidden" name="form-name" value="contact" />
-                        <input type="hidden" name="subject" value="Bike Donation Request" />
-                        
-                        <div class="grid md:grid-cols-2 gap-6">
-                            <!-- Name -->
-                            <div class="md:col-span-2">
-                                <label for="fullname" class="block text-[#00b67a] font-display font-bold text-lg uppercase tracking-wide mb-2">Full Name <span class="text-brand-orange">*</span></label>
-                                <input type="text" id="fullname" name="fullname" required class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-[#00b67a] transition" placeholder="Your Name">
-                            </div>
-
-                            <!-- Address -->
-                            <div class="md:col-span-2">
-                                <label for="address" class="block text-[#00b67a] font-display font-bold text-lg uppercase tracking-wide mb-2">Home Address to pick up bike <span class="text-brand-orange">*</span></label>
-                                <input type="text" id="address" name="address" required class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-[#00b67a] transition" placeholder="Street Address, City, State, Zip Code">
-                            </div>
-                            
-                            <!-- Phone -->
-                            <div>
-                                <label for="phone" class="block text-[#00b67a] font-display font-bold text-lg uppercase tracking-wide mb-2">Phone Number <span class="text-brand-orange">*</span></label>
-                                <input type="tel" id="phone" name="phone" required class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-[#00b67a] transition" placeholder="Your Phone Number">
-                            </div>
-                            
-                            <!-- Email -->
-                            <div>
-                                <label for="email" class="block text-[#00b67a] font-display font-bold text-lg uppercase tracking-wide mb-2">Email Address <span class="text-brand-orange">*</span></label>
-                                <input type="email" id="email" name="email" required class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-[#00b67a] transition" placeholder="your@email.com">
-                            </div>
-
-                            <!-- Type of bike -->
-                            <div class="md:col-span-2">
-                                <label for="bike-type" class="block text-[#00b67a] font-display font-bold text-lg uppercase tracking-wide mb-2">Type of Bike <span class="text-brand-orange">*</span></label>
-                                <input type="text" id="bike-type" name="bike-type" required class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-[#00b67a] transition" placeholder="e.g. Road, Mountain, Hybrid (No kids bikes or eBikes)">
-                            </div>
-                        </div>
-
-                        <div class="pt-4">
-                            <button type="submit" class="w-full bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold text-2xl uppercase tracking-wider py-4 rounded transition transform hover:-translate-y-1 shadow-lg flex justify-center items-center gap-3">
-                                Donate Bike <i class="fa-solid fa-arrow-right text-lg"></i>
-                            </button>
-                        </div>
-                    </form>
+                <div class="p-8 md:p-10 border-t border-gray-800 bg-brand-dark/50 space-y-6">
+                    <p class="text-gray-300 text-lg md:text-xl font-light">
+                        Schedule your bike drop-off or pickup on our calendar; choose donation when asked.
+                    </p>
+                    <a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3x6SwQu0mqha83rJVX_iWqzLIz2XDzxFz01k9106CX66tHPRbispkzi-2oZc-gdBV1BngHI9bY" target="_blank" rel="noopener"
+                        class="w-full bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold text-2xl uppercase tracking-wider py-4 rounded transition transform hover:-translate-y-1 shadow-lg flex justify-center items-center gap-3">
+                        Donate Bike <i class="fa-solid fa-arrow-right text-lg"></i>
+                    </a>
                 </div>
             </details>
         </div>
@@ -203,75 +168,6 @@
         </div>
     </footer>
 
-    <script>
-        document.getElementById('donateForm').addEventListener('submit', async function (e) {
-            e.preventDefault();
-
-            const submitBtn = document.querySelector('#donateForm button[type="submit"]');
-            const originalText = submitBtn.innerHTML;
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Submitting…';
-
-            try {
-                const fullName = document.getElementById('fullname').value.trim();
-                const nameParts = fullName.split(' ');
-                const firstName = nameParts[0] || 'Donation';
-                const lastName = nameParts.slice(1).join(' ') || 'Request';
-                const bikeType = document.getElementById('bike-type').value.trim();
-
-                const payload = {
-                    firstName: firstName,
-                    lastName: lastName,
-                    address: document.getElementById('address').value.trim(),
-                    phone: document.getElementById('phone').value.trim(),
-                    email: document.getElementById('email').value.trim(),
-                    requestedService: 'Bike Donation',
-                    bikeModel: bikeType,
-                    description: 'Bike donation for Jubilee Jobs.'
-                };
-                
-                await fetch('/api/public/signup', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload),
-                });
-            } catch (err) {
-                console.warn('Backend email notification skipped (server unreachable):', err.message);
-            }
-
-            try {
-                const formData = new FormData(document.getElementById('donateForm'));
-                await fetch('/', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams(formData).toString(),
-                });
-                
-                // Show confirmation UI
-                const formContainer = document.getElementById('donateForm');
-                formContainer.innerHTML = `
-                    <div class="text-center py-8 px-4">
-                        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#00b67a]/10 border-2 border-[#00b67a] mb-6">
-                            <span class="material-symbols-outlined text-[#00b67a] text-5xl">check_circle</span>
-                        </div>
-                        <h3 class="font-display font-bold text-4xl text-white uppercase mb-3">Donation Request Received!</h3>
-                        <p class="text-gray-400 text-lg mb-8">Thank you for your generosity. We'll be in touch soon regarding your bike donation to Jubilee Jobs.</p>
-                        <a href="donation-tracker.html" class="inline-block bg-[#00b67a] hover:bg-[#00a067] text-white font-display font-bold text-lg uppercase tracking-wider py-3 px-8 rounded transition transform hover:-translate-y-1 shadow-lg mb-3">
-                            See the donation tracker
-                        </a>
-                        <a href="index.html" class="inline-block bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-lg uppercase tracking-wider py-3 px-8 rounded transition transform hover:-translate-y-1 shadow-lg shadow-orange-900/50">
-                            Back to Home
-                        </a>
-                    </div>
-                `;
-            } catch (err) {
-                console.warn('Form submission failed:', err.message);
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalText;
-                alert('There was an error submitting your request. Please try again.');
-            }
-        });
-    </script>
 </body>
 
 </html>
