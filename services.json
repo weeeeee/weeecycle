@@ -7,13 +7,13 @@
     { "id": "dream-build", "name": "Dream Build", "price": null, "blurb": "Custom build consultation. Quoted after we talk through your build." }
   ],
   "alacarte": [
-    { "id": "tire-install", "name": "Tire puncture (flat tire)", "price": 25, "unit": "tire", "note": "including butyl tube", "maxQty": 2 },
+    { "id": "tire-install", "name": "Tire puncture (flat tire)", "price": 10, "unit": "tire", "note": "including butyl tube", "maxQty": 2 },
     { "id": "tubeless-install", "name": "Tubeless tire installation", "price": 35, "unit": "tire", "maxQty": 2 },
     { "id": "wheel-truing", "name": "Wheel truing", "price": 15, "unit": "wheel", "maxQty": 2 },
     { "id": "wheel-bearing", "name": "Wheel bearing service", "price": 20, "unit": "wheel", "maxQty": 2 },
     { "id": "headset", "name": "Headset service", "price": 20, "maxQty": 1 },
     { "id": "component-single", "name": "Component installation (single)", "price": 20, "unit": "component", "maxQty": 6 },
     { "id": "component-groupset", "name": "Groupset installation", "price": 70, "maxQty": 1 },
-    { "id": "chain-install", "name": "Chain installation", "price": 15, "maxQty": 1 }
+    { "id": "chain-install", "name": "Chain installation", "price": 10, "maxQty": 1 }
   ]
 }
