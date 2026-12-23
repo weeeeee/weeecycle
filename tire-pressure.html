@@ -929,8 +929,8 @@
                     let priceUpdated = false;
                     for (const bike of parsed.bikes) {
                         for (const rem of bike.reminders || []) {
-                            if (rem.bookLabel === 'Chain Install ($10)') {
-                                rem.bookLabel = 'Chain Install ($15)';
+                            if (rem.bookLabel === 'Chain Install ($15)') {
+                                rem.bookLabel = 'Chain Install ($10)';
                                 priceUpdated = true;
                             }
                         }
