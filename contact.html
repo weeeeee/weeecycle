@@ -154,129 +154,28 @@
                 <div class="text-center mb-12">
                     <h1 class="font-display font-bold text-6xl text-white uppercase leading-none mb-4">Book
                         Your<br /><span class="text-brand-orange">Service</span></h1>
-                    <p class="text-gray-400 text-lg max-w-2xl mx-auto">Tell us about your bike and what you need. We'll
-                        get back to you to confirm your appointment.</p>
+                    <p class="text-gray-400 text-lg max-w-2xl mx-auto">Book drop-off, pickup or a donation on our calendar — it shows real open times.</p>
                 </div>
 
                 <div class="grid lg:grid-cols-3 gap-8">
                     <!-- Left: Form Column -->
                     <div class="lg:col-span-2 bg-[#0B0B2B] border border-gray-800 rounded-xl p-8 shadow-2xl">
-                        <form id="contactForm" name="contact" method="POST" data-netlify="true" class="space-y-6">
-                            <!-- Required for Netlify -->
-                            <input type="hidden" name="form-name" value="contact" />
-                            <input type="hidden" name="subject" value="New Service Request - Weeecycle.net" />
-
-                            <div class="grid md:grid-cols-2 gap-6">
-                                <!-- Full Name -->
-                                <div>
-                                    <label for="fullname"
-                                        class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Full
-                                        Name</label>
-                                    <input type="text" id="fullname" name="fullname" required
-                                        class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition"
-                                        placeholder="Your Name">
-                                </div>
-
-                                <!-- Mobile Phone -->
-                                <div>
-                                    <label for="phone"
-                                        class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Mobile
-                                        Phone</label>
-                                    <input type="tel" id="phone" name="phone" required
-                                        class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition"
-                                        placeholder="Your Phone Number">
-                                </div>
-
-                                <!-- Email Address -->
-                                <div class="md:col-span-2">
-                                    <label for="email"
-                                        class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Email
-                                        Address</label>
-                                    <input type="email" id="email" name="email" required
-                                        class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition"
-                                        placeholder="your@email.com">
-                                </div>
-
-                                <!-- Address -->
-                                <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-6 gap-4">
-                                    <div class="md:col-span-6">
-                                        <label for="address" class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Address</label>
-                                        <input type="text" id="address" name="address" class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition" placeholder="Street Address">
-                                    </div>
-                                    <div class="md:col-span-3">
-                                        <label for="city" class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">City</label>
-                                        <input type="text" id="city" name="city" class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition" placeholder="City">
-                                    </div>
-                                    <div class="md:col-span-1">
-                                        <label for="state" class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">State</label>
-                                        <input type="text" id="state" name="state" class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition" placeholder="KY">
-                                    </div>
-                                    <div class="md:col-span-2">
-                                        <label for="zip" class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Zip Code</label>
-                                        <input type="text" id="zip" name="zip" class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition" placeholder="Zip Code">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Menu Selection -->
-                            <div>
-                                <label for="service-menu"
-                                    class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">The
-                                    Menu Selection</label>
-                                <select id="service-menu" name="service-menu" onchange="toggleCustomerAlaCarte()"
-                                    class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition">
-                                    <option value="Safety Check">1. Safety Check</option>
-                                    <option value="The Tune-Up">2. The Tune-Up</option>
-                                    <option value="Overhaul">3. Tune Up - Overhaul</option>
-                                    <option value="Dream Build">4. Dream Build</option>
-                                    <option value="A La Carte">5. A La Carte</option>
-                                </select>
-
-
-                                <!-- A La Carte sub-selection -->
-                                <select id="contact-custom-service" onchange="toggleCustomerAlaCarteOther()" class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition mt-3 hidden">
-                                    <option value="" disabled selected>Select A La Carte Service</option>
-                                    <option value="Tire puncture (flat tire)">Tire puncture (flat tire) — $10 / tire, including butyl tube</option>
-                                    <option value="Tubeless tire installation">Tubeless tire installation</option>
-                                    <option value="Wheel truing">Wheel truing</option>
-                                    <option value="Wheel bearing service">Wheel bearing service</option>
-                                    <option value="Headset service">Headset service</option>
-                                    <option value="Component installation">Component installation</option>
-                                    <option value="Chain installation">Chain installation</option>
-                                    <option value="Other">Other (Please describe)</option>
-                                </select>
-                                <input type="text" id="contact-custom-other" placeholder="Specify Other Service"
-                                    class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition mt-3 hidden">
-                            </div>
-
-
-
-
-                            <!-- Make/Model -->
-                            <div>
-                                <label for="bike-model"
-                                    class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Make/Model
-                                    of
-                                    Bike</label>
-                                <input type="text" id="bike-model" name="bike-model"
-                                    class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition"
-                                    placeholder="e.g. Specialized Tarmac, Trek Domane">
-                            </div>
-
-                            <!-- Description -->
-                            <div>
-                                <label for="description"
-                                    class="block text-brand-orange font-display font-bold uppercase tracking-wide mb-2">Description
-                                    of Issue(s)</label>
-                                <textarea id="description" name="description" rows="5"
-                                    class="w-full bg-brand-dark border border-gray-700 rounded px-4 py-3 text-white focus:outline-none focus:border-brand-orange transition"
-                                    placeholder="Describe what needs fixing..."></textarea>
-                            </div>
-
-                            <button type="submit"
-                                class="w-full bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-xl uppercase tracking-wider py-4 rounded transition transform hover:-translate-y-1 shadow-lg shadow-orange-900/50">Submit
-                                Request</button>
-                        </form>
+                        <h2 class="font-display font-bold text-3xl text-white uppercase tracking-wide mb-6">Book on the Calendar</h2>
+                        <p class="text-gray-300 text-lg font-light mb-8">
+                            Book drop-off, pickup or a donation on our calendar — it shows real open times.
+                        </p>
+                        <a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3x6SwQu0mqha83rJVX_iWqzLIz2XDzxFz01k9106CX66tHPRbispkzi-2oZc-gdBV1BngHI9bY" target="_blank" rel="noopener"
+                            class="w-full inline-flex items-center justify-center gap-3 bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-xl uppercase tracking-wider py-4 rounded transition transform hover:-translate-y-1 shadow-lg shadow-orange-900/50">
+                            <i class="fa-solid fa-calendar-check text-xl" aria-hidden="true"></i> Book on the Calendar
+                        </a>
+                        <p class="text-gray-400 text-base mt-6">
+                            Questions? Call or text
+                            <a href="tel:859-423-1806" class="text-brand-orange font-bold hover:underline">859-423-1806</a>
+                            or
+                            <a href="sms:859-423-1806" class="text-brand-orange font-bold hover:underline">text the shop</a>.
+                            Email
+                            <a href="mailto:steve@weeecycle.net" class="text-brand-orange font-bold hover:underline">steve@weeecycle.net</a>.
+                        </p>
                     </div>
 
                     <!-- Right: Info Panel Column -->
@@ -354,144 +253,6 @@
         </div>
     </footer>
 
-    <script>
-        // Pre-select service based on URL parameter
-        window.addEventListener('DOMContentLoaded', (event) => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const service = urlParams.get('service');
-            if (service) {
-                const select = document.getElementById('service-menu');
-                for (let i = 0; i < select.options.length; i++) {
-                    if (select.options[i].value === service) {
-                        select.selectedIndex = i;
-                        toggleCustomerAlaCarte();
-                        break;
-                    }
-                }
-            }
-        });
-
-        function toggleCustomerAlaCarte() {
-            const notify = document.getElementById('service-menu');
-            const custom = document.getElementById('contact-custom-service');
-            const other = document.getElementById('contact-custom-other');
-
-            if (notify.value === 'A La Carte') {
-                custom.classList.remove('hidden');
-                custom.focus();
-            } else {
-                custom.classList.add('hidden');
-                custom.value = '';
-                other.classList.add('hidden');
-                other.value = '';
-            }
-        }
-
-        function toggleCustomerAlaCarteOther() {
-            const custom = document.getElementById('contact-custom-service');
-            const other = document.getElementById('contact-custom-other');
-            if (custom.value === 'Other') {
-                other.classList.remove('hidden');
-                other.focus();
-            } else {
-                other.classList.add('hidden');
-                other.value = '';
-            }
-        }
-
-        document.getElementById('contactForm').addEventListener('submit', async function (e) {
-            e.preventDefault();
-
-            // --- A La Carte validation ---
-            let serviceValue = document.getElementById('service-menu').value;
-            if (serviceValue === 'A La Carte') {
-                const custom = document.getElementById('contact-custom-service').value.trim();
-                if (custom === 'Other') {
-                    const customOther = document.getElementById('contact-custom-other').value.trim();
-                    if (!customOther) {
-                        alert("Please enter a custom service description.");
-                        document.getElementById('contact-custom-other').focus();
-                        return;
-                    }
-                    serviceValue = `A La Carte — ${customOther}`;
-                } else if (!custom) {
-                    alert("Please select an A La Carte service.");
-                    document.getElementById('contact-custom-service').focus();
-                    return;
-                } else {
-                    serviceValue = `A La Carte — ${custom}`;
-                }
-            }
-
-            const submitBtn = document.querySelector('#contactForm button[type="submit"]');
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Submitting…';
-
-            // --- Build payload from form fields ---
-            const fullname = document.getElementById('fullname').value.trim();
-            const nameParts = fullname.split(' ');
-            const firstName = nameParts[0] || '';
-            const lastName = nameParts.slice(1).join(' ') || '';
-
-            const payload = {
-                firstName,
-                lastName,
-                phone: document.getElementById('phone').value.trim(),
-                email: document.getElementById('email').value.trim(),
-                address: document.getElementById('address').value.trim(),
-                city: document.getElementById('city').value.trim(),
-                state: document.getElementById('state').value.trim(),
-                zipCode: document.getElementById('zip').value.trim(),
-                requestedService: serviceValue,
-                bikeModel: document.getElementById('bike-model').value.trim(),
-                description: document.getElementById('description').value.trim(),
-            };
-
-            // --- Step 1: POST to server to populate Customer CMS ---
-            let cmsSuccess = false;
-            try {
-                const res = await fetch('/api/public/signup', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload),
-                });
-                if (res.ok) cmsSuccess = true;
-            } catch (err) {
-                // Server unreachable — don't block the user, still send Netlify form
-                console.warn('CMS sync skipped (server unreachable):', err.message);
-            }
-
-            // --- Step 2: Submit Netlify form in the background ---
-            try {
-                const formData = new FormData(document.getElementById('contactForm'));
-                // Ensure Netlify gets the resolved service value
-                formData.set('service-menu', serviceValue);
-                await fetch('/', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams(formData).toString(),
-                });
-            } catch (err) {
-                console.warn('Netlify form submission failed:', err.message);
-            }
-
-            // --- Step 3: Show confirmation UI ---
-            const formContainer = document.getElementById('contactForm');
-            formContainer.innerHTML = `
-                <div class="text-center py-12 px-4">
-                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-brand-orange/10 border-2 border-brand-orange mb-6">
-                        <span class="material-symbols-outlined text-brand-orange text-5xl">check_circle</span>
-                    </div>
-                    <h3 class="font-display font-bold text-4xl text-white uppercase mb-3">Request Received!</h3>
-                    <p class="text-gray-400 text-lg mb-2">Thanks, <span class="text-brand-orange font-semibold">${fullname}</span>. We'll be in touch soon to confirm your appointment.</p>
-                    <p class="text-gray-600 text-sm mb-8">Service: <span class="text-gray-400">${serviceValue}</span></p>
-                    <a href="index.html" class="inline-block bg-brand-orange hover:bg-orange-600 text-white font-display font-bold text-lg uppercase tracking-wider py-3 px-8 rounded transition transform hover:-translate-y-1 shadow-lg shadow-orange-900/50">
-                        Back to Home
-                    </a>
-                </div>
-            `;
-        });
-    </script>
 </body>
 
 </html>
