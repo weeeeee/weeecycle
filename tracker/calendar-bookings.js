@@ -49,6 +49,16 @@ async function showPanel() {
           method: 'PUT', body: JSON.stringify({ stage: 'In the shop' })
         })));
       }
+      if (row.status === 'active' && row.kind === 'donation' && row.stage === 'Intake') {
+        card.append(action('Bike received', () => api('/api/jobs/' + row.activeJobId, {
+          method: 'PUT', body: JSON.stringify({ stage: 'Received' })
+        })));
+      }
+      if (row.status === 'active' && row.kind === 'pickup' && row.stage === 'Intake') {
+        card.append(action('Bike received — move to Service Board', () => api('/api/jobs/' + row.activeJobId, {
+          method: 'PUT', body: JSON.stringify({ stage: 'In the shop' })
+        })));
+      }
       panel.append(card);
     }
   } catch (err) {

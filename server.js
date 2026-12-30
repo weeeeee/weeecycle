@@ -1617,7 +1617,6 @@ function donationPublicStage(stage, calendarDonation) {
     if (['In the shop', 'Inspection', 'Approval', 'Awaiting for parts', 'Service', 'Testing'].includes(value)) {
         return { key: 'preparing', label: 'Being prepared' };
     }
-    if (calendarDonation && value === 'Intake') return { key: 'scheduled', label: 'Scheduled' };
     return { key: 'received', label: 'Received' };
 }
 
@@ -1648,19 +1647,39 @@ app.get('/api/public/donation-tracker', (_req, res) => {
             FROM jobs
             WHERE (LOWER(COALESCE(title, '')) LIKE '%bike donation%'
                OR LOWER(COALESCE(notes, '')) LIKE '%bike donation%') AND NOT EXISTS (SELECT 1 FROM calendar_bookings cb WHERE (cb.donationJobId = jobs.id OR cb.repairJobId = jobs.id) AND (cb.activeJobId IS NOT jobs.id OR cb.kind <> 'donation' OR (cb.status = 'cancelled' AND cb.retainedAfterCancel = 0)))
+               AND NOT EXISTS (SELECT 1 FROM calendar_bookings cb WHERE cb.donationJobId = jobs.id AND jobs.stage = 'Intake')
             ORDER BY datetime(createdAt) DESC, id DESC
         `).all();
         const donorCount = workshopDb.prepare(`
             SELECT COUNT(*) AS n FROM customers
-            WHERE COALESCE(bikeDonor, 0) = 1
-               OR id IN (
+            WHERE (
+                COALESCE(bikeDonor, 0) = 1
+                OR id IN (
                     SELECT customerId FROM jobs
                     WHERE (LOWER(COALESCE(title, '')) LIKE '%bike donation%'
                        OR LOWER(COALESCE(notes, '')) LIKE '%bike donation%') AND NOT EXISTS (SELECT 1 FROM calendar_bookings cb WHERE (cb.donationJobId = jobs.id OR cb.repairJobId = jobs.id) AND (cb.activeJobId IS NOT jobs.id OR cb.kind <> 'donation' OR (cb.status = 'cancelled' AND cb.retainedAfterCancel = 0)))
-               )
+                       AND NOT EXISTS (SELECT 1 FROM calendar_bookings cb WHERE cb.donationJobId = jobs.id AND jobs.stage = 'Intake')
+                )
+            )
+            AND NOT (
+                EXISTS (
+                    SELECT 1 FROM jobs
+                    JOIN calendar_bookings cb ON cb.donationJobId = jobs.id
+                    WHERE jobs.customerId = customers.id AND jobs.stage = 'Intake'
+                )
+                AND NOT EXISTS (
+                    SELECT 1 FROM jobs
+                    WHERE jobs.customerId = customers.id
+                      AND (LOWER(COALESCE(title, '')) LIKE '%bike donation%'
+                       OR LOWER(COALESCE(notes, '')) LIKE '%bike donation%')
+                      AND NOT EXISTS (SELECT 1 FROM calendar_bookings cb WHERE (cb.donationJobId = jobs.id OR cb.repairJobId = jobs.id) AND (cb.activeJobId IS NOT jobs.id OR cb.kind <> 'donation' OR (cb.status = 'cancelled' AND cb.retainedAfterCancel = 0)))
+                      AND NOT EXISTS (SELECT 1 FROM calendar_bookings cb WHERE cb.donationJobId = jobs.id AND jobs.stage = 'Intake')
+                )
+                AND COALESCE((SELECT previouslyDonor FROM calendar_sync_donors WHERE customerId = customers.id), 0) = 0
+            )
         `).get().n;
         const year = new Date().toLocaleString('en-US', { year: 'numeric', timeZone: 'America/New_York' });
-        const stages = { scheduled: 0, received: 0, preparing: 0, ready: 0, delivered: 0 };
+        const stages = { received: 0, preparing: 0, ready: 0, delivered: 0 };
         let thisYear = 0;
         const recent = [];
         for (const job of jobs) {
@@ -2222,30 +2241,16 @@ function calendarUpsertJob(m, kind, p, block, now, warnings) {
         m[previousKey] = null;
         return id;
     }
-    const title = kind === 'donation' ? 'Bike Donation' : 'Calendar repair booking';
+    const title = kind === 'donation' ? 'Bike Donation' : kind === 'pickup' ? 'Pickup booking' : 'Calendar repair booking';
     const bikeModel = kind === 'donation' ? 'Bike' : 'Customer Bike';
     id = Number(workshopDb.prepare(
         "INSERT INTO jobs (customerId,title,stage,bikeModel,estimatedCost,notes,createdAt,updatedAt) VALUES (?,?, 'Intake',?,'',?,?,?)"
     ).run(m.customerId, title, bikeModel, block, now, now).lastInsertRowid);
-    if (kind === 'repair') {
+    if (kind === 'repair' || kind === 'pickup') {
         workshopDb.prepare('UPDATE jobs SET trackingCode=? WHERE id=?').run(generateJobTrackingCode(), id);
     }
     m[key] = id;
     return id;
-}
-
-function calendarAttachPickupNote(m, block, now) {
-    const open = workshopDb.prepare(`
-        SELECT * FROM jobs
-        WHERE customerId=? AND stage NOT IN ('Cancelled', 'Complete')
-          AND lower(COALESCE(title, '')) NOT LIKE '%bike donation%'
-        ORDER BY id DESC LIMIT 1
-    `).get(m.customerId);
-    if (!open) return null;
-    const notes = calendarMergeNotes(open.notes, m.calendarBlock, block);
-    workshopDb.prepare('UPDATE jobs SET notes=?,updatedAt=? WHERE id=?').run(notes, now, open.id);
-    m.repairJobId = open.id;
-    return open.id;
 }
 
 function calendarUpsertBuild(m, block, now, warnings) {
@@ -2380,7 +2385,7 @@ app.post('/api/calendar-sync', calendarRequireSecret, (req, res) => {
                 m.activeJobId = calendarUpsertJob(m, 'donation', p, block, now, warnings);
                 calendarUpsertBuild(m, block, now, warnings);
             } else if (classification.kind === 'pickup') {
-                calendarAttachPickupNote(m, block, now);
+                m.activeJobId = calendarUpsertJob(m, 'pickup', p, block, now, warnings);
             }
 
             m.kind = classification.kind;
