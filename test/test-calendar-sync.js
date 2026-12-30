@@ -134,19 +134,32 @@ async function main() {
   });
 
   let donation;
-  await check('donation is public as Scheduled and generic', async () => {
+  await check('calendar donation stays off the public tracker until received', async () => {
+    const before = await request('GET', '/api/public/donation-tracker');
     const r = await sync(booking('donation1', 'DONATION mountain bike'));
     assert.equal(r.data.kind, 'donation');
     donation = r.data;
     const pub = await request('GET', '/api/public/donation-tracker');
     assert.equal(pub.status, 200);
-    const row = pub.data.recent.find(item => item.stage === 'Scheduled');
-    assert.ok(row, JSON.stringify(pub.data.recent));
-    assert.equal(row.bikeType, 'Bike');
-    assert.equal(pub.data.stages.scheduled >= 1, true);
+    assert.equal(pub.data.bikes, before.data.bikes);
+    assert.equal(pub.data.donors, before.data.donors);
+    assert.equal(pub.data.thisYear, before.data.thisYear);
+    assert.equal(pub.data.stages.scheduled, undefined);
+    assert.equal(pub.data.recent.some(item => item.stage === 'Scheduled'), false);
     const text = JSON.stringify(pub.data);
     assert.equal(text.includes('Test Customer'), false);
     assert.equal(text.includes('@example.test'), false);
+  });
+
+  await check('received calendar donation counts publicly like other donations', async () => {
+    const Database = require(path.join(repo, 'node_modules', 'better-sqlite3'));
+    const db = new Database(dbPath);
+    db.prepare("UPDATE jobs SET stage='Received' WHERE id=?").run(donation.jobId);
+    db.close();
+    const pub = await request('GET', '/api/public/donation-tracker');
+    const row = pub.data.recent.find(item => item.stage === 'Received' && item.bikeType === 'Bike');
+    assert.ok(row, JSON.stringify(pub.data.recent));
+    assert.equal(pub.data.stages.received >= 1, true);
   });
 
   await check('leading keyword beats conflicting free text', async () => {
@@ -154,18 +167,45 @@ async function main() {
     assert.equal(r.data.kind, 'repair');
   });
 
-  await check('pickup does not create a repair job', async () => {
-    const before = (await sync(booking('repair-for-pickup', 'REPAIR brakes'))).data;
-    const pickup = await sync(booking('pickup1', 'PICKUP my bike', { who: 'repair-for-pickup' }));
-    assert.equal(pickup.data.kind, 'pickup');
-    assert.equal(pickup.data.jobId, null);
-    assert.ok(before.jobId);
+  let pickup;
+  await check('pickup creates its own intake job', async () => {
+    const pickupRes = await sync(booking('pickup1', 'PICKUP my bike'));
+    assert.equal(pickupRes.data.kind, 'pickup');
+    assert.ok(pickupRes.data.jobId);
+    pickup = pickupRes.data;
+    const Database = require(path.join(repo, 'node_modules', 'better-sqlite3'));
+    const db = new Database(dbPath);
+    const job = db.prepare('SELECT title, stage FROM jobs WHERE id=?').get(pickup.jobId);
+    db.close();
+    assert.match(job.title, /^Pickup/);
+    assert.equal(job.stage, 'Intake');
   });
 
-  await check('cancel removes a scheduled donation from the public tracker', async () => {
-    const r = await sync({ eventId: 'donation1', status: 'cancelled', updated: tick() });
+  await check('pickup duplicate and reschedule reuse the same job', async () => {
+    const again = await sync(booking('pickup1', 'PICKUP my bike'));
+    assert.equal(again.data.result, 'unchanged');
+    const moved = await sync(booking('pickup1', 'PICKUP my bike', { start: '2027-01-04T23:00:00Z', end: '2027-01-04T23:15:00Z' }));
+    assert.equal(moved.data.jobId, pickup.jobId);
+    assert.equal(moved.data.result, 'updated');
+  });
+
+  await check('cancel marks the pickup job cancelled', async () => {
+    const r = await sync({ eventId: 'pickup1', status: 'cancelled', updated: tick() });
+    assert.equal(r.data.result, 'cancelled');
+    const Database = require(path.join(repo, 'node_modules', 'better-sqlite3'));
+    const db = new Database(dbPath);
+    assert.equal(db.prepare('SELECT stage FROM jobs WHERE id=?').get(pickup.jobId).stage, 'Cancelled');
+    db.close();
+  });
+
+  await check('cancel keeps an unreceived calendar donation off the public tracker', async () => {
+    const created = await sync(booking('donation-cancel', 'DONATION road bike'));
+    assert.equal(created.data.kind, 'donation');
+    const before = await request('GET', '/api/public/donation-tracker');
+    const r = await sync({ eventId: 'donation-cancel', status: 'cancelled', updated: tick() });
     assert.equal(r.status, 200);
     const pub = await request('GET', '/api/public/donation-tracker');
+    assert.equal(pub.data.bikes, before.data.bikes);
     assert.equal(pub.data.recent.some(item => item.stage === 'Scheduled'), false);
   });
 
