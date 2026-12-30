@@ -5,7 +5,7 @@
  * Add Script Property CALENDAR_SYNC_SECRET (same value as Railway).
  * Optional Script Property SYNC_FROM: ISO date/time with timezone.
  * Run previewCalendarSync to check recognition without changing anything.
- * Run setupCalendarSync once to install the 10-minute trigger.
+ * Run setupCalendarSync once to install the 5-minute trigger.
  * This script only reads Google Calendar.
  */
 var WCS_CALENDAR = 'steve@weeecycle.net';
@@ -260,6 +260,6 @@ function setupCalendarSync() {
     return t.getHandlerFunction() === 'syncCalendarBookings';
   });
   existing.forEach(function (t) { ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('syncCalendarBookings').timeBased().everyMinutes(10).create();
+  ScriptApp.newTrigger('syncCalendarBookings').timeBased().everyMinutes(5).create();
   syncCalendarBookings();
 }

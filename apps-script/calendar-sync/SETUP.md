@@ -8,7 +8,7 @@ Do this on a computer after the website change is live. It takes about 10 minute
 4. Click the gear for **Project Settings**. Under **Script Properties**, click **Add script property**. Enter **CALENDAR_SYNC_SECRET** as the name and the same password as the value, then save.
 5. Go back to the editor, choose **setupCalendarSync** from the function menu at the top, and click **Run**. Allow Google to let the script read the calendar, connect to the website, and run on a schedule.
 
-You do not need to deploy this script as a web app or copy a web link. After it runs, it starts checking automatically every 10 minutes. The first run brings in upcoming bookings and skips past appointments.
+You do not need to deploy this script as a web app or copy a web link. After it runs, it starts checking automatically every 5 minutes. The first run brings in upcoming bookings and skips past appointments.
 
 Also add one required question to the existing booking page:
 
