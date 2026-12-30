@@ -258,7 +258,6 @@ function buildPostPage({ title, subtitle, dateRaw, bodyHtml, bodyText, slug, cat
                     <a href="https://www.instagram.com/weeecycle/" target="_blank" class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-instagram text-xl"></i></a>
                     <a href="https://www.facebook.com/profile.php?id=61584485203543" target="_blank" class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-facebook text-xl"></i></a>
                     <a href="https://www.youtube.com/@weeecycle" target="_blank" class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-youtube text-xl"></i></a>
-                    <a href="https://www.tiktok.com/@weeecycling" target="_blank" class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-tiktok text-xl"></i></a>
                 </div>
             </div>
             <button class="md:hidden text-white hover:text-brand-orange transition" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
@@ -275,7 +274,6 @@ function buildPostPage({ title, subtitle, dateRaw, bodyHtml, bodyText, slug, cat
                     <a href="https://www.instagram.com/weeecycle/" target="_blank" class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-instagram text-2xl"></i></a>
                     <a href="https://www.facebook.com/profile.php?id=61584485203543" target="_blank" class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-facebook text-2xl"></i></a>
                     <a href="https://www.youtube.com/@weeecycle" target="_blank" class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-youtube text-2xl"></i></a>
-                    <a href="https://www.tiktok.com/@weeecycling" target="_blank" class="text-gray-400 hover:text-brand-orange transition-colors"><i class="fab fa-tiktok text-2xl"></i></a>
                 </div>
             </div>
         </div>
