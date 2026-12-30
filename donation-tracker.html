@@ -99,7 +99,12 @@
                 </div>
             </div>
 
-            <div class="grid md:grid-cols-4 gap-4 mb-10" id="stage-cards">
+            <div class="grid md:grid-cols-5 gap-4 mb-10" id="stage-cards">
+                <div class="bg-[#0B0B2B] border border-gray-800 rounded-xl p-5">
+                    <p class="font-display text-2xl text-white uppercase">Scheduled</p>
+                    <p class="text-gray-400 text-sm mt-1">Booked, not yet at the shop.</p>
+                    <p id="stage-scheduled" class="font-display text-4xl text-white mt-3">—</p>
+                </div>
                 <div class="bg-[#0B0B2B] border border-gray-800 rounded-xl p-5">
                     <p class="font-display text-2xl text-white uppercase">Received</p>
                     <p class="text-gray-400 text-sm mt-1">Checked in and waiting for the shop.</p>
@@ -149,6 +154,7 @@
 
     <script>
         const stageClass = {
+            scheduled: 'text-gray-200',
             received: 'text-gray-200',
             preparing: 'text-amber-300',
             ready: 'text-brand-orange',
@@ -170,6 +176,7 @@
                 setText('count-year', data.thisYear);
                 setText('count-delivered', data.stages.delivered);
                 setText('year-label', data.year ? String(data.year) : 'This year');
+                setText('stage-scheduled', data.stages.scheduled || 0);
                 setText('stage-received', data.stages.received);
                 setText('stage-preparing', data.stages.preparing);
                 setText('stage-ready', data.stages.ready);

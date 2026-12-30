@@ -214,6 +214,41 @@ try {
     ]) { try { workshopDb.exec(sql); } catch (_) {} }
     try { workshopDb.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_jobs_tracking_code ON jobs(trackingCode)"); } catch (_) {}
 
+    if (workshopDb) {
+        workshopDb.transaction(() => {
+            const buildCols = new Set(workshopDb.prepare('PRAGMA table_info(builds)').all().map(c => c.name));
+            if (!buildCols.has('isDonated')) workshopDb.exec('ALTER TABLE builds ADD COLUMN isDonated INTEGER NOT NULL DEFAULT 0');
+            if (!buildCols.has('donationCancelled')) workshopDb.exec('ALTER TABLE builds ADD COLUMN donationCancelled INTEGER NOT NULL DEFAULT 0');
+            workshopDb.exec(`
+                CREATE TABLE IF NOT EXISTS calendar_bookings (
+                    eventId TEXT PRIMARY KEY,
+                    customerId INTEGER,
+                    kind TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    repairJobId INTEGER,
+                    donationJobId INTEGER,
+                    buildId INTEGER,
+                    activeJobId INTEGER,
+                    startAt TEXT,
+                    endAt TEXT,
+                    eventUpdated INTEGER NOT NULL DEFAULT 0,
+                    payloadHash TEXT,
+                    reviewReason TEXT NOT NULL DEFAULT '',
+                    retainedAfterCancel INTEGER NOT NULL DEFAULT 0,
+                    calendarBlock TEXT,
+                    previousRepairStage TEXT,
+                    previousDonationStage TEXT,
+                    createdAt TEXT NOT NULL,
+                    updatedAt TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS calendar_sync_donors (
+                    customerId INTEGER PRIMARY KEY,
+                    previouslyDonor INTEGER NOT NULL
+                );
+            `);
+        })();
+    }
+
     // Customers who already have a bike-donation intake keep that mark even if the job is later removed.
     try {
         const marked = workshopDb.prepare(`
@@ -221,8 +256,8 @@ try {
             WHERE COALESCE(bikeDonor, 0) = 0
               AND id IN (
                 SELECT customerId FROM jobs
-                WHERE lower(COALESCE(title, '')) LIKE '%bike donation%'
-                   OR lower(COALESCE(notes, '')) LIKE '%bike donation%'
+                WHERE (lower(COALESCE(title, '')) LIKE '%bike donation%'
+                   OR lower(COALESCE(notes, '')) LIKE '%bike donation%') AND NOT EXISTS (SELECT 1 FROM calendar_bookings cb WHERE (cb.donationJobId = jobs.id OR cb.repairJobId = jobs.id) AND (cb.activeJobId IS NOT jobs.id OR cb.kind <> 'donation' OR (cb.status = 'cancelled' AND cb.retainedAfterCancel = 0)))
               )
         `).run();
         if (marked.changes) console.log(`Tagged ${marked.changes} existing bike donor(s).`);
@@ -1575,13 +1610,14 @@ function normalizeRepairStage(stage) {
     return value;
 }
 
-function donationPublicStage(stage) {
+function donationPublicStage(stage, calendarDonation) {
     const value = String(stage || '').trim();
     if (value === 'Complete' || value === 'Delivered to Jubilee') return { key: 'delivered', label: 'Delivered to Jubilee Jobs' };
     if (value === 'Waiting for pickup' || value === 'Waiting for pickup/deliver' || value === 'Ready for Jubilee') return { key: 'ready', label: 'Ready for Jubilee Jobs' };
     if (['In the shop', 'Inspection', 'Approval', 'Awaiting for parts', 'Service', 'Testing'].includes(value)) {
         return { key: 'preparing', label: 'Being prepared' };
     }
+    if (calendarDonation && value === 'Intake') return { key: 'scheduled', label: 'Scheduled' };
     return { key: 'received', label: 'Received' };
 }
 
@@ -1607,10 +1643,11 @@ app.get('/api/public/donation-tracker', (_req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
         const jobs = workshopDb.prepare(`
-            SELECT stage, bikeModel, createdAt
+            SELECT stage, bikeModel, createdAt,
+                   EXISTS (SELECT 1 FROM calendar_bookings cb WHERE cb.donationJobId = jobs.id) AS calendarDonation
             FROM jobs
-            WHERE LOWER(COALESCE(title, '')) LIKE '%bike donation%'
-               OR LOWER(COALESCE(notes, '')) LIKE '%bike donation%'
+            WHERE (LOWER(COALESCE(title, '')) LIKE '%bike donation%'
+               OR LOWER(COALESCE(notes, '')) LIKE '%bike donation%') AND NOT EXISTS (SELECT 1 FROM calendar_bookings cb WHERE (cb.donationJobId = jobs.id OR cb.repairJobId = jobs.id) AND (cb.activeJobId IS NOT jobs.id OR cb.kind <> 'donation' OR (cb.status = 'cancelled' AND cb.retainedAfterCancel = 0)))
             ORDER BY datetime(createdAt) DESC, id DESC
         `).all();
         const donorCount = workshopDb.prepare(`
@@ -1618,16 +1655,16 @@ app.get('/api/public/donation-tracker', (_req, res) => {
             WHERE COALESCE(bikeDonor, 0) = 1
                OR id IN (
                     SELECT customerId FROM jobs
-                    WHERE LOWER(COALESCE(title, '')) LIKE '%bike donation%'
-                       OR LOWER(COALESCE(notes, '')) LIKE '%bike donation%'
+                    WHERE (LOWER(COALESCE(title, '')) LIKE '%bike donation%'
+                       OR LOWER(COALESCE(notes, '')) LIKE '%bike donation%') AND NOT EXISTS (SELECT 1 FROM calendar_bookings cb WHERE (cb.donationJobId = jobs.id OR cb.repairJobId = jobs.id) AND (cb.activeJobId IS NOT jobs.id OR cb.kind <> 'donation' OR (cb.status = 'cancelled' AND cb.retainedAfterCancel = 0)))
                )
         `).get().n;
         const year = new Date().toLocaleString('en-US', { year: 'numeric', timeZone: 'America/New_York' });
-        const stages = { received: 0, preparing: 0, ready: 0, delivered: 0 };
+        const stages = { scheduled: 0, received: 0, preparing: 0, ready: 0, delivered: 0 };
         let thisYear = 0;
         const recent = [];
         for (const job of jobs) {
-            const stage = donationPublicStage(job.stage);
+            const stage = donationPublicStage(job.stage, job.calendarDonation);
             stages[stage.key] += 1;
             const createdYear = job.createdAt
                 ? new Date(job.createdAt).toLocaleString('en-US', { year: 'numeric', timeZone: 'America/New_York' })
@@ -1635,7 +1672,7 @@ app.get('/api/public/donation-tracker', (_req, res) => {
             if (createdYear === year) thisYear += 1;
             if (recent.length < 12) {
                 recent.push({
-                    bikeType: publicDonationBikeType(job.bikeModel),
+                    bikeType: job.calendarDonation ? 'Bike' : publicDonationBikeType(job.bikeModel),
                     stage: stage.label,
                     stageKey: stage.key,
                     when: donationMonthLabel(job.createdAt),
@@ -1878,6 +1915,528 @@ app.get('/api/admin/comments', requireMechanicAuth, (req, res) => {
         ).all();
         res.json(rows);
     } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+
+// ─── Google Calendar appointment sync ─────────────────────────────────────────
+const CALENDAR_SYNC_START = '[Calendar booking]';
+const CALENDAR_SYNC_END = '[/Calendar booking]';
+
+function calendarPlainText(value) {
+    return String(value || '')
+        .replace(/<\s*br\s*\/?>/gi, '\n')
+        .replace(/<\/\s*(p|div|li|tr|h[1-6])\s*>/gi, '\n')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#0*39;|&apos;/gi, "'")
+        .replace(/&#(\d+);/g, (_, n) => Number(n) <= 0x10ffff ? String.fromCodePoint(Number(n)) : '')
+        .replace(/&amp;/gi, '&')
+        .replace(/\r/g, '')
+        .replace(/[\u2018\u2019]/g, "'");
+}
+
+function calendarClean(value, max = 4000) {
+    return String(value ?? '').replace(/\u0000/g, '').trim().slice(0, max);
+}
+
+const CALENDAR_BASE_TITLE = /we{2,}cycle\s+bike\s+drop[- ]off(?:\s*,\s*pickup\s+or\s+donation|\s+or\s+pickup)/ig;
+
+function parseCalendarBooking(event) {
+    const title = calendarClean(event.title, 1000);
+    const lines = calendarPlainText(event.description).split('\n');
+    const fields = {};
+    let current = null;
+    const labels = [
+        ['answer', /^what(?:'s| is) the issue(?:, or is this a donation)?\??/i],
+        ['visit', /^(?:visit type|appointment type|booking type)(?:\s*\([^\n]*?\))?/i],
+        ['firstName', /^first name/i],
+        ['lastName', /^last name/i],
+        ['name', /^(?:booked by|full name|name)/i],
+        ['email', /^e-?mail(?: address)?/i],
+        ['phone', /^(?:phone(?: number)?|telephone|mobile(?: number)?)/i],
+        ['bike', /^bike type/i],
+        ['stop', /^(?:reschedule|cancel|cancel appointment|reschedule appointment|additional notes)/i],
+    ];
+
+    for (const raw of lines) {
+        const line = raw.replace(/\*\*/g, '').trim();
+        let matched = false;
+        for (const [key, re] of labels) {
+            const m = line.match(re);
+            if (!m) continue;
+            let rest = line.slice(m[0].length);
+            if (!/^\s*[:：]/.test(rest) && rest.trim() !== '') {
+                const bareAllowed = /^(booked by|e-?mail(?: address)?|phone(?: number)?)$/i.test(m[0]) && /^\s/.test(rest);
+                if (!bareAllowed) continue;
+            }
+            rest = rest.replace(/^\s*[:：]\s*/, '').trim();
+            if (Object.prototype.hasOwnProperty.call(fields, key)) {
+                current = null;
+            } else {
+                fields[key] = rest;
+                current = key;
+            }
+            matched = true;
+            break;
+        }
+        if (!matched && current) fields[current] += (fields[current] ? '\n' : '') + line;
+    }
+    for (const k of Object.keys(fields)) fields[k] = fields[k].trim();
+
+    const emailMatch = String(fields.email || '').match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+    const email = calendarClean(emailMatch ? emailMatch[0] : event.email, 320).toLowerCase();
+    const titleName = title.match(/\(([^()]*)\)\s*(?:\[(?:DONATION|REPAIR|PICKUP)\])?\s*$/i);
+    let name = [fields.firstName, fields.lastName].filter(Boolean).join(' ');
+    if (!name && fields.name) name = fields.name.split('\n')[0].replace(/\S+@\S+/g, '').trim();
+    if (!name) name = calendarClean(event.name, 200);
+    if (!name && titleName) name = titleName[1].trim();
+    if (!name && email) name = email.split('@')[0];
+    name = calendarClean(name.replace(/\s+/g, ' '), 200);
+
+    const answer = calendarClean(fields.answer || '', 4000);
+    const phoneRe = /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}/;
+    let phone = calendarClean((fields.phone || '').split('\n')[0], 50);
+    if (!phone) {
+        const m = (answer + '\n' + (fields.visit || '')).match(phoneRe);
+        if (m) phone = m[0].trim();
+    }
+    return {
+        title, name,
+        email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '',
+        phone, answer,
+        visit: calendarClean(fields.visit || '', 500),
+        bike: calendarClean(fields.bike || '', 200),
+    };
+}
+
+function calendarDonationSignals(text) {
+    let value = String(text || '').toLowerCase().replace(/[\u2018\u2019]/g, "'");
+    let negated = false;
+    const negatives = [
+        /\b(?:not|isn't|is not|wasn't|no|never)\s+(?:(?:a|an|another|my|this|one)\s+)*(?:(?:bike|bicycle)\s+)?donat\w*/g,
+        /\b(?:don't|do not|won't|will not|didn't|did not)\s+(?:(?:want|wish|plan|intend)\s+to\s+)?donat\w*/g,
+        /\b(?:this|my)(?:\s+(?:bike|bicycle))?\s+(?:was|is)\s+donated\b/g,
+        /\b(?:received|got|was given)\s+(?:a\s+)?donated\b/g,
+    ];
+    for (const re of negatives) value = value.replace(re, () => { negated = true; return ' '; });
+    const positive = /\bdonat(?:e|es|ed|ing|ion|ions|or|ors)\b|\bgiv(?:e|ing)\s+(?:(?:my|this|a|an|the|old|unused)\s+)*(?:bike|bicycle)\s+away\b|\bgiv(?:e|ing)\s+away\b|\b(?:give|giving)\s+(?:you\s+)?(?:my|this)\s+(?:old\s+|unused\s+)?(?:bike|bicycle)\s+to\s+(?:you|jubilee)\b/;
+    return { positive: positive.test(value), negated };
+}
+
+function leadingVisitKind(text) {
+    const value = String(text || '').replace(/^[\s\-–—:]+/, '');
+    if (/^donation\b/i.test(value)) return 'donation';
+    if (/^pick[\s-]?up\b/i.test(value)) return 'pickup';
+    if (/^repair\b/i.test(value)) return 'repair';
+    return '';
+}
+
+function classifyCalendarBooking(p) {
+    const markers = [...new Set([...p.title.matchAll(/\[(DONATION|REPAIR|PICKUP)\]/ig)].map(m => m[1].toLowerCase()))];
+    if (markers.length === 1) return { kind: markers[0], review: '' };
+    if (markers.length > 1) return { kind: 'review', review: 'Conflicting markers in the calendar title.' };
+
+    // A leading REPAIR, PICKUP, or DONATION keyword is authoritative.
+    const keyword = leadingVisitKind(p.visit) || leadingVisitKind(p.answer);
+    if (keyword) return { kind: keyword, review: '' };
+
+    let extraTitle = p.title.replace(CALENDAR_BASE_TITLE, ' ');
+    extraTitle = extraTitle.replace(/\([^()]*\)\s*$/, ' ');
+    if (p.name) extraTitle = extraTitle.split(p.name).join(' ');
+    extraTitle = extraTitle.replace(/[()\[\]\-–—]/g, ' ').trim();
+
+    const answer = p.answer.replace(/^[\s\-–—:]+/, '');
+    const combined = [answer, extraTitle].filter(Boolean).join('\n');
+    const signals = calendarDonationSignals(combined);
+
+    if (signals.positive && !signals.negated) {
+        const separateRepair = /\b(?:also|another|second|plus|my other)\b/i.test(combined)
+            && /\b(?:repair|fix|tune[ -]?up|flat|brakes?)\b/i.test(combined)
+            && /\b(?:repair my|fix my|my other|another bike.*(?:repair|fix)|(?:repair|fix).*another)\b/i.test(combined);
+        const repairAndDonate = /\b(?:repair|fix)\s+(?:my|one)\b[\s\S]{0,100}\b(?:and|plus)\b[\s\S]{0,100}\bdonat/i.test(combined)
+            || /\bdonat\w*[\s\S]{0,100}\b(?:and|plus)\b[\s\S]{0,40}\b(?:repair|fix)\s+(?:my|another|one)\b/i.test(combined);
+        if (separateRepair || repairAndDonate) return { kind: 'review', review: 'Booking may include both a repair and a donation.' };
+        const multiple = /\b(?:[2-9]|[1-9]\d+|two|three|four|five|six|several|multiple|a few|couple of)\s+(?:\w+\s+)?(?:bikes|bicycles)\b/i.test(combined);
+        return { kind: 'donation', review: multiple ? 'Customer mentioned multiple bikes. One donated bike was recorded; check the count.' : '' };
+    }
+
+    if (signals.positive) return { kind: 'review', review: 'Unclear whether this booking is a repair or a donation.' };
+    if (!signals.negated && /\b(?:jubilee|charity)\b/i.test(combined)) {
+        return { kind: 'review', review: 'Booking may be related to a donation but is unclear.' };
+    }
+    if (!answer && !extraTitle) return { kind: 'review', review: 'No booking answer could be read. Check the calendar event.' };
+    const pickupStart = /^(?:i\s+(?:am|'m|will|want to|need to|would like to)\s+|come\s+to\s+|coming\s+to\s+)?(?:pick[ -]?up|picking\s+up|collect(?:ing)?\s+(?:my|the|a)\s+bike)\b/i;
+    if (pickupStart.test(answer) || pickupStart.test(extraTitle)) return { kind: 'pickup', review: '' };
+    return { kind: 'repair', review: '' };
+}
+
+function calendarPhoneKey(phone) {
+    let digits = String(phone || '').replace(/\D/g, '');
+    if (digits.length === 11 && digits.startsWith('1')) digits = digits.slice(1);
+    return digits.length >= 7 ? digits : '';
+}
+
+function findCalendarCustomer(p, linkedId) {
+    if (linkedId) {
+        const linked = workshopDb.prepare('SELECT * FROM customers WHERE id=?').get(linkedId);
+        if (linked) return Number(linked.id);
+    }
+    const email = p.email || '';
+    const now = new Date().toISOString();
+    if (email) {
+        const row = workshopDb.prepare("SELECT * FROM customers WHERE lower(trim(COALESCE(email,'')))=? ORDER BY id LIMIT 1").get(email);
+        if (row) {
+            if (!row.phone && p.phone) workshopDb.prepare('UPDATE customers SET phone=?, updatedAt=? WHERE id=?').run(p.phone, now, row.id);
+            return Number(row.id);
+        }
+    }
+    const phone = calendarPhoneKey(p.phone);
+    if (phone) {
+        const row = workshopDb.prepare('SELECT * FROM customers ORDER BY id').all()
+            .filter(c => calendarPhoneKey(c.phone) === phone)
+            .find(c => !email || !String(c.email || '').trim() || String(c.email).trim().toLowerCase() === email);
+        if (row) {
+            if (!row.email && email) workshopDb.prepare('UPDATE customers SET email=?, updatedAt=? WHERE id=?').run(email, now, row.id);
+            return Number(row.id);
+        }
+    }
+    const parts = (p.name || 'Calendar customer').split(/\s+/);
+    const firstName = parts.shift() || 'Calendar customer';
+    const lastName = parts.join(' ');
+    return Number(workshopDb.prepare(
+        "INSERT INTO customers (firstName,lastName,phone,email,address,city,state,zipCode,bikeDonor,createdAt,updatedAt) VALUES (?,?,?,?,'','','','',0,?,?)"
+    ).run(firstName, lastName, p.phone || '', email || null, now, now).lastInsertRowid);
+}
+
+function calendarAppointmentLabel(iso) {
+    return new Date(iso).toLocaleString('en-US', {
+        timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric',
+        year: 'numeric', hour: 'numeric', minute: '2-digit'
+    }) + ' ET';
+}
+
+function calendarSafeJobText(text) {
+    return String(text || '')
+        .replace(/\[\/?Calendar booking\]/ig, '')
+        .replace(/bike\s*donation/ig, 'donation of a cycle')
+        .replace(/donat(?:e|ed)\s+a\s+bike/ig, 'offered a cycle')
+        .replace(/jubilee-invoice-/ig, 'jubilee invoice ');
+}
+
+function calendarMergeNotes(existing, oldBlock, newBlock) {
+    const notes = String(existing || '');
+    if (oldBlock && notes.includes(oldBlock)) return notes.replace(oldBlock, () => newBlock);
+    const start = notes.indexOf(CALENDAR_SYNC_START);
+    const end = start >= 0 ? notes.indexOf(CALENDAR_SYNC_END, start) : -1;
+    if (start >= 0 && end >= 0) return notes.slice(0, start) + newBlock + notes.slice(end + CALENDAR_SYNC_END.length);
+    return [notes.trim(), newBlock].filter(Boolean).join('\n\n');
+}
+
+function calendarRequireSecret(req, res, next) {
+    const expected = process.env.CALENDAR_SYNC_SECRET || '';
+    if (!expected) return res.status(503).json({ error: 'Calendar sync is not configured.' });
+    const supplied = req.get('X-Calendar-Sync-Secret') || '';
+    const a = crypto.createHash('sha256').update(String(supplied)).digest();
+    const b = crypto.createHash('sha256').update(expected).digest();
+    if (!crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: 'Unauthorized.' });
+    if (!workshopDb) return res.status(503).json({ error: 'Database unavailable.' });
+    next();
+}
+
+function calendarSaveMapping(m) {
+    const cols = Object.keys(m);
+    const sql = 'INSERT INTO calendar_bookings (' + cols.join(',') + ') VALUES (' + cols.map(() => '?').join(',') + ')'
+        + ' ON CONFLICT(eventId) DO UPDATE SET ' + cols.filter(c => c !== 'eventId').map(c => c + '=excluded.' + c).join(',');
+    workshopDb.prepare(sql).run(...cols.map(c => m[c] ?? null));
+}
+
+const CALENDAR_EXCLUDED_DONATION_SQL = `NOT EXISTS (
+    SELECT 1 FROM calendar_bookings cb
+    WHERE (cb.donationJobId = jobs.id OR cb.repairJobId = jobs.id)
+      AND (cb.activeJobId IS NOT jobs.id OR cb.kind <> 'donation'
+           OR (cb.status = 'cancelled' AND cb.retainedAfterCancel = 0))
+)`;
+
+function calendarRefreshDonor(customerId) {
+    if (!customerId) return;
+    const baseline = workshopDb.prepare('SELECT previouslyDonor FROM calendar_sync_donors WHERE customerId=?').get(customerId);
+    if (!baseline) return;
+    const active = workshopDb.prepare(
+        "SELECT 1 FROM jobs WHERE customerId=? AND (lower(COALESCE(title,'')) LIKE '%bike donation%' OR lower(COALESCE(notes,'')) LIKE '%bike donation%') AND "
+        + CALENDAR_EXCLUDED_DONATION_SQL + ' LIMIT 1'
+    ).get(customerId);
+    workshopDb.prepare('UPDATE customers SET bikeDonor=? WHERE id=?')
+        .run(baseline.previouslyDonor || active ? 1 : 0, customerId);
+}
+
+function calendarSetBuildCancelled(buildId, cancelled, now) {
+    if (!buildId) return;
+    const b = workshopDb.prepare('SELECT * FROM builds WHERE id=?').get(buildId);
+    if (!b) return;
+    let name = String(b.name || '');
+    if (cancelled && !name.startsWith('[Cancelled] ')) name = '[Cancelled] ' + name;
+    if (!cancelled && name.startsWith('[Cancelled] ')) name = name.slice('[Cancelled] '.length);
+    workshopDb.prepare('UPDATE builds SET name=?,donationCancelled=?,updatedAt=? WHERE id=?')
+        .run(name, cancelled ? 1 : 0, now, buildId);
+}
+
+function calendarDeactivate(m, now, preserveProgress) {
+    let retained = false;
+    if (m.activeJobId) {
+        const job = workshopDb.prepare('SELECT * FROM jobs WHERE id=?').get(m.activeJobId);
+        if (job) {
+            const progressed = m.kind === 'donation'
+                ? job.stage !== 'Intake'
+                : ['Inspection', 'Approval', 'Awaiting for parts', 'Service', 'Testing', 'Waiting for pickup', 'Waiting for pickup/deliver', 'Complete'].includes(job.stage);
+            if (preserveProgress && progressed && job.stage !== 'Cancelled') {
+                retained = true;
+                m.reviewReason = 'Calendar appointment was cancelled after workshop work began. Check whether the bike is still here or should remain recorded.';
+            } else if (job.stage !== 'Cancelled') {
+                if (m.kind === 'donation') m.previousDonationStage = job.stage;
+                else m.previousRepairStage = job.stage;
+                workshopDb.prepare("UPDATE jobs SET stage='Cancelled',updatedAt=? WHERE id=?").run(now, job.id);
+            }
+        }
+        if (m.kind === 'donation' && !retained) calendarSetBuildCancelled(m.buildId, true, now);
+    }
+    m.retainedAfterCancel = retained ? 1 : 0;
+}
+
+function calendarUpsertJob(m, kind, p, block, now, warnings) {
+    const key = kind === 'donation' ? 'donationJobId' : 'repairJobId';
+    const previousKey = kind === 'donation' ? 'previousDonationStage' : 'previousRepairStage';
+    let id = m[key];
+    if (id) {
+        const job = workshopDb.prepare('SELECT * FROM jobs WHERE id=?').get(id);
+        if (!job) {
+            warnings.push('A linked workshop record was deleted manually and was not recreated.');
+            return id;
+        }
+        const notes = calendarMergeNotes(job.notes, m.calendarBlock, block);
+        let stage = job.stage;
+        if (stage === 'Cancelled') stage = m[previousKey] || 'Intake';
+        workshopDb.prepare('UPDATE jobs SET notes=?,stage=?,updatedAt=? WHERE id=?').run(notes, stage, now, id);
+        m[previousKey] = null;
+        return id;
+    }
+    const title = kind === 'donation' ? 'Bike Donation' : 'Calendar repair booking';
+    const bikeModel = kind === 'donation' ? 'Bike' : 'Customer Bike';
+    id = Number(workshopDb.prepare(
+        "INSERT INTO jobs (customerId,title,stage,bikeModel,estimatedCost,notes,createdAt,updatedAt) VALUES (?,?, 'Intake',?,'',?,?,?)"
+    ).run(m.customerId, title, bikeModel, block, now, now).lastInsertRowid);
+    if (kind === 'repair') {
+        workshopDb.prepare('UPDATE jobs SET trackingCode=? WHERE id=?').run(generateJobTrackingCode(), id);
+    }
+    m[key] = id;
+    return id;
+}
+
+function calendarAttachPickupNote(m, block, now) {
+    const open = workshopDb.prepare(`
+        SELECT * FROM jobs
+        WHERE customerId=? AND stage NOT IN ('Cancelled', 'Complete')
+          AND lower(COALESCE(title, '')) NOT LIKE '%bike donation%'
+        ORDER BY id DESC LIMIT 1
+    `).get(m.customerId);
+    if (!open) return null;
+    const notes = calendarMergeNotes(open.notes, m.calendarBlock, block);
+    workshopDb.prepare('UPDATE jobs SET notes=?,updatedAt=? WHERE id=?').run(notes, now, open.id);
+    m.repairJobId = open.id;
+    return open.id;
+}
+
+function calendarUpsertBuild(m, block, now, warnings) {
+    if (m.buildId) {
+        const b = workshopDb.prepare('SELECT * FROM builds WHERE id=?').get(m.buildId);
+        if (!b) {
+            warnings.push('The linked build was deleted manually and was not recreated.');
+            return;
+        }
+        workshopDb.prepare('UPDATE builds SET description=?,isDonated=1,updatedAt=? WHERE id=?')
+            .run(calendarMergeNotes(b.description, m.calendarBlock, block), now, m.buildId);
+        calendarSetBuildCancelled(m.buildId, false, now);
+        return;
+    }
+    const id = Number(workshopDb.prepare(
+        'INSERT INTO builds (name,description,customerId,createdAt,updatedAt,isDonated,donationCancelled) VALUES (?,?,?,?,?,1,0)'
+    ).run('Donated bike', block, m.customerId, now, now).lastInsertRowid);
+    workshopDb.prepare('UPDATE builds SET name=? WHERE id=?').run('Donated bike #' + id, id);
+    const insert = workshopDb.prepare(
+        "INSERT INTO components (buildId,type,name,imageUrls,price,description,notes,sourceUrl,status) VALUES (?,?,'Stock / Existing','[]','0.00','','','','installed')"
+    );
+    for (const type of BUILD_COMPONENT_TYPES) insert.run(id, type);
+    m.buildId = id;
+}
+
+app.get('/api/calendar-sync/known', calendarRequireSecret, (_req, res) => {
+    try {
+        const rows = workshopDb.prepare('SELECT eventId,status FROM calendar_bookings').all();
+        res.json({ events: rows });
+    } catch (err) {
+        console.error('Calendar sync lookup failed:', err.message);
+        res.status(500).json({ error: 'Calendar sync lookup failed.' });
+    }
+});
+
+app.post('/api/calendar-sync', calendarRequireSecret, (req, res) => {
+    const e = req.body || {};
+    if (typeof e.eventId !== 'string' || !/^[A-Za-z0-9_@.-]{1,1024}$/.test(e.eventId)
+        || !['confirmed', 'tentative', 'cancelled'].includes(e.status)) {
+        return res.status(400).json({ error: 'Invalid calendar event.' });
+    }
+    const cancelled = e.status === 'cancelled';
+    let start = null, end = null;
+    if (!cancelled) {
+        start = Date.parse(e.start);
+        end = Date.parse(e.end);
+        if (!Number.isFinite(start) || !Number.isFinite(end) || end < start
+            || typeof e.title !== 'string' || (e.description != null && typeof e.description !== 'string')) {
+            return res.status(400).json({ error: 'Invalid calendar booking details.' });
+        }
+    }
+    for (const field of ['title', 'description', 'name', 'email', 'updated']) {
+        if (e[field] != null && (typeof e[field] !== 'string' || e[field].length > 30000)) {
+            return res.status(400).json({ error: 'Invalid calendar field: ' + field });
+        }
+    }
+    const updated = e.updated ? Date.parse(e.updated) : 0;
+    if (!Number.isFinite(updated)) return res.status(400).json({ error: 'Invalid updated timestamp.' });
+
+    try {
+        const result = workshopDb.transaction(() => {
+            const existing = workshopDb.prepare('SELECT * FROM calendar_bookings WHERE eventId=?').get(e.eventId);
+            const now = new Date().toISOString();
+            if (existing && updated && existing.eventUpdated && updated < existing.eventUpdated) {
+                return { result: 'stale' };
+            }
+            const m = existing ? { ...existing } : {
+                eventId: e.eventId, customerId: null, kind: 'review', status: 'active',
+                repairJobId: null, donationJobId: null, buildId: null, activeJobId: null,
+                startAt: null, endAt: null, eventUpdated: 0, payloadHash: null,
+                reviewReason: '', retainedAfterCancel: 0, calendarBlock: null,
+                previousRepairStage: null, previousDonationStage: null,
+                createdAt: now, updatedAt: now
+            };
+
+            if (cancelled) {
+                if (existing && existing.status === 'cancelled') {
+                    if (updated > existing.eventUpdated) {
+                        workshopDb.prepare('UPDATE calendar_bookings SET eventUpdated=? WHERE eventId=?').run(updated, e.eventId);
+                    }
+                    return { result: 'unchanged', kind: m.kind };
+                }
+                m.reviewReason = '';
+                calendarDeactivate(m, now, true);
+                m.status = 'cancelled';
+                m.eventUpdated = updated || m.eventUpdated;
+                m.payloadHash = 'cancelled';
+                m.updatedAt = now;
+                calendarSaveMapping(m);
+                calendarRefreshDonor(m.customerId);
+                return { result: 'cancelled', kind: m.kind, retained: !!m.retainedAfterCancel };
+            }
+
+            const p = parseCalendarBooking(e);
+            const classification = classifyCalendarBooking(p);
+            const normalized = {
+                kind: classification.kind, review: classification.review, p,
+                start: new Date(start).toISOString(), end: new Date(end).toISOString()
+            };
+            const hash = crypto.createHash('sha256').update(JSON.stringify(normalized)).digest('hex');
+            if (existing && existing.status === 'active' && existing.payloadHash === hash) {
+                if (updated > existing.eventUpdated) {
+                    workshopDb.prepare('UPDATE calendar_bookings SET eventUpdated=? WHERE eventId=?').run(updated, e.eventId);
+                }
+                return { result: 'unchanged', kind: m.kind };
+            }
+
+            const warnings = classification.review ? [classification.review] : [];
+            if (existing && existing.activeJobId && existing.kind !== classification.kind
+                && (existing.status === 'active' || existing.retainedAfterCancel)) {
+                calendarDeactivate(m, now, false);
+            }
+
+            m.retainedAfterCancel = 0;
+            m.customerId = findCalendarCustomer(p, m.customerId);
+            const block = [
+                CALENDAR_SYNC_START,
+                'Google Calendar intake.',
+                'Appointment: ' + calendarAppointmentLabel(normalized.start),
+                classification.kind === 'donation' ? 'Type: Donation' : 'Type: ' + classification.kind,
+                'Issue described: ' + calendarSafeJobText(p.answer || p.visit || 'Not provided'),
+                CALENDAR_SYNC_END
+            ].join('\n');
+
+            m.activeJobId = null;
+            if (classification.kind === 'repair') {
+                m.activeJobId = calendarUpsertJob(m, 'repair', p, block, now, warnings);
+            } else if (classification.kind === 'donation') {
+                workshopDb.prepare(
+                    "INSERT OR IGNORE INTO calendar_sync_donors (customerId,previouslyDonor) SELECT id,COALESCE(bikeDonor,0) FROM customers WHERE id=?"
+                ).run(m.customerId);
+                m.activeJobId = calendarUpsertJob(m, 'donation', p, block, now, warnings);
+                calendarUpsertBuild(m, block, now, warnings);
+            } else if (classification.kind === 'pickup') {
+                calendarAttachPickupNote(m, block, now);
+            }
+
+            m.kind = classification.kind;
+            m.status = 'active';
+            m.startAt = normalized.start;
+            m.endAt = normalized.end;
+            m.eventUpdated = updated || m.eventUpdated;
+            m.payloadHash = hash;
+            m.calendarBlock = block;
+            m.reviewReason = [...new Set(warnings)].join(' ');
+            m.updatedAt = now;
+            calendarSaveMapping(m);
+            calendarRefreshDonor(m.customerId);
+            return {
+                result: existing ? 'updated' : 'created',
+                kind: m.kind,
+                customerId: m.customerId,
+                jobId: m.activeJobId,
+                buildId: m.kind === 'donation' ? m.buildId : null,
+                needsReview: !!m.reviewReason
+            };
+        }).immediate();
+
+        res.json({ ok: true, ...result });
+    } catch (err) {
+        console.error('Calendar sync failed:', err.message);
+        res.status(500).json({ error: 'Calendar sync failed.' });
+    }
+});
+
+app.get('/api/calendar-bookings', requireMechanicAuth, (_req, res) => {
+    try {
+        const rows = workshopDb.prepare(`
+            SELECT cb.eventId, cb.kind, cb.status, cb.startAt, cb.endAt, cb.activeJobId,
+                   cb.buildId, cb.reviewReason, cb.customerId,
+                   c.firstName, c.lastName, j.stage
+            FROM calendar_bookings cb
+            LEFT JOIN customers c ON c.id=cb.customerId
+            LEFT JOIN jobs j ON j.id=cb.activeJobId
+            WHERE cb.customerId IS NOT NULL
+            ORDER BY cb.startAt DESC
+            LIMIT 200
+        `).all();
+        res.json(rows);
+    } catch (err) {
+        res.status(500).json({ error: 'Could not load calendar bookings.' });
+    }
+});
+
+app.post('/api/calendar-bookings/:eventId/review', requireMechanicAuth, (req, res) => {
+    try {
+        workshopDb.prepare("UPDATE calendar_bookings SET reviewReason='' WHERE eventId=?").run(req.params.eventId);
+        res.json({ ok: true });
+    } catch (err) {
+        res.status(500).json({ error: 'Could not update review.' });
+    }
 });
 
 // Serve static files from root (for public site assets)
