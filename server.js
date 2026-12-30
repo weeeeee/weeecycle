@@ -1358,56 +1358,12 @@ function upsertPublicCustomer({ firstName, lastName, phone, email, address, city
     return { customerId: info.lastInsertRowid, isNewCustomer: true };
 }
 
-app.post('/api/public/signup', (req, res) => {
-    const { firstName, lastName, phone, email, address, city, state, zipCode, requestedService, bikeModel, description } = req.body;
-    if (!firstName || !lastName || !phone) {
-        return res.status(400).json({ error: 'First Name, Last Name, and Phone Number are required.' });
-    }
-    const now = new Date().toISOString();
-    try {
-        const isBikeDonation = isBikeDonationText(requestedService, description);
-        const { customerId, isNewCustomer } = upsertPublicCustomer({ firstName, lastName, phone, email, address, city, state, zipCode, bikeDonor: isBikeDonation });
-        let jobId = null;
-        const serviceNotes = ['Customer self-service intake request.', description ? `Issue described: ${description.trim()}` : ''].filter(Boolean).join(' ');
-        if (requestedService && requestedService.trim() !== '') {
-            const jobInfo = workshopDb.prepare(`INSERT INTO jobs (customerId,title,stage,bikeModel,estimatedCost,notes,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?)`)
-                .run(customerId, requestedService.trim(), 'Intake', bikeModel || 'Customer Bike', '', serviceNotes, now, now);
-            jobId = jobInfo.lastInsertRowid;
-        }
-        // Send shop notification email
-        if (transporter) {
-            transporter.sendMail({
-                from: process.env.SMTP_FROM || '"Weeecycle" <steve@weeecycle.net>',
-                to: process.env.ADMIN_EMAIL || process.env.SMTP_USER,
-                subject: `🚲 New Booking: ${firstName.trim()} ${lastName.trim()} — ${requestedService || 'Contact Request'}`,
-                html: `
-                    <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
-                        <div style="background:#FF8000;padding:20px;border-radius:8px 8px 0 0;">
-                            <h2 style="color:#fff;margin:0;font-size:20px;">🚲 New Service Booking</h2>
-                            <p style="color:#fff;margin:6px 0 0;font-size:13px;opacity:0.85;">Auto-added to Customer CMS</p>
-                        </div>
-                        <div style="background:#fff;padding:24px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 8px 8px;">
-                            <table style="width:100%;border-collapse:collapse;font-size:14px;">
-                                <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;width:40%;">Customer</td><td style="padding:8px 4px;font-weight:bold;">${firstName.trim()} ${lastName.trim()}</td></tr>
-                                <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Phone</td><td style="padding:8px 4px;">${phone.trim()}</td></tr>
-                                <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Email</td><td style="padding:8px 4px;">${email?.trim() || '—'}</td></tr>
-                                <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Address</td><td style="padding:8px 4px;">${[address, city, state, zipCode].filter(Boolean).join(', ') || '—'}</td></tr>
-                                <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Service</td><td style="padding:8px 4px;font-weight:bold;color:#FF8000;">${requestedService || '—'}</td></tr>
-                                <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Bike</td><td style="padding:8px 4px;">${bikeModel || '—'}</td></tr>
-                                <tr><td style="padding:8px 4px;color:#64748b;">Issue Description</td><td style="padding:8px 4px;">${description?.trim() || '—'}</td></tr>
-                            </table>
-                            <div style="margin-top:20px;padding:12px;background:#f8fafc;border-radius:6px;font-size:12px;color:#64748b;">
-                                ${isNewCustomer ? '🆕 <strong>New customer</strong> — added to CMS.' : '🔄 <strong>Returning customer</strong> — CMS record updated.'}
-                                ${jobId ? ` Job #${jobId} created.` : ''}
-                            </div>
-                        </div>
-                    </div>
-                `
-            }, (err) => { if (err) console.error('Booking notification email failed:', err); });
-        }
-        res.json({ success: true, customerId, jobId, isNewCustomer });
-    } catch (err) { res.status(500).json({ error: err.message }); }
-});
+const CALENDAR_BOOKING_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ3x6SwQu0mqha83rJVX_iWqzLIz2XDzxFz01k9106CX66tHPRbispkzi-2oZc-gdBV1BngHI9bY';
+function calendarBookingGone(_req, res) {
+    res.status(410).json({ error: 'Online booking moved to our calendar', bookingUrl: CALENDAR_BOOKING_URL });
+}
+
+app.post('/api/public/signup', calendarBookingGone);
 
 app.post('/api/public/donate', (req, res) => {
     const { fullname, address, phone, email, bikeType } = req.body;
@@ -1537,125 +1493,9 @@ function bookingRateLimited(ip) {
     return recent.length > 8;
 }
 
-app.get('/api/public/availability', (_req, res) => {
-    try { res.json({ capacity: BOOKING_CAPACITY, days: bookingAvailability() }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
+app.get('/api/public/availability', calendarBookingGone);
 
-app.post('/api/public/book', async (req, res) => {
-    const { firstName, lastName, phone, email, address, city, state, zipCode, bikeModel, notes, date, window, services, website } = req.body || {};
-    if (website) return res.json({ success: true }); // honeypot: silently drop bots
-    const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.ip;
-    if (bookingRateLimited(ip)) return res.status(429).json({ error: 'Too many booking attempts. Please call or text 859-423-1806.' });
-    if (!firstName?.trim() || !lastName?.trim() || !phone?.trim() || !email?.trim()) {
-        return res.status(400).json({ error: 'Name, phone, and email are required.' });
-    }
-
-    let priced;
-    try { priced = priceBookingItems(services); }
-    catch (err) { return res.status(400).json({ error: err.message }); }
-
-    const day = bookingAvailability().find(d => d.date === date);
-    const slot = day?.windows.find(w => w.id === window);
-    if (!slot) return res.status(400).json({ error: 'Please choose an available drop-off day and time.' });
-
-    const now = new Date().toISOString();
-    const dateLabel = bookingDateLabel(date);
-    const windowLabel = BOOKING_WINDOW_LABELS[window];
-    const serviceSummary = priced.items.map(i => i.qty > 1 ? `${i.name} ×${i.qty}` : i.name).join(' + ');
-
-    let booking;
-    try {
-        // Check capacity and insert in one transaction so two people can't grab the last spot.
-        booking = workshopDb.transaction(() => {
-            if (bookingSlotCount(date, window) >= BOOKING_CAPACITY) throw Object.assign(new Error('Sorry, that drop-off time just filled up. Please pick another.'), { status: 409 });
-            const { customerId, isNewCustomer } = upsertPublicCustomer({ firstName, lastName, phone, email, address, city, state, zipCode });
-            const shortDate = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'numeric', day: 'numeric' });
-            const jobNotes = [
-                `Online booking: drop-off ${dateLabel}, ${windowLabel}.`,
-                `Estimate: $${priced.estimate.toFixed(2)}${priced.needsQuote ? ' + Dream Build quote' : ''}.`,
-                notes?.trim() ? `Customer notes: ${notes.trim()}` : '',
-            ].filter(Boolean).join(' ');
-            const trackingCode = generateJobTrackingCode();
-            const jobId = workshopDb.prepare(`INSERT INTO jobs (customerId,title,stage,bikeModel,estimatedCost,notes,trackingCode,publicNote,estimatedReady,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
-                .run(customerId, `Drop-off ${shortDate} ${windowLabel}: ${serviceSummary}`, 'In the shop', bikeModel?.trim() || 'Customer Bike',
-                    priced.estimate ? priced.estimate.toFixed(2) : '', jobNotes, trackingCode, '', '', now, now).lastInsertRowid;
-            const id = workshopDb.prepare(`INSERT INTO bookings (customerId,jobId,date,dropWindow,items,estimate,needsQuote,bikeModel,notes,createdAt) VALUES (?,?,?,?,?,?,?,?,?,?)`)
-                .run(customerId, jobId, date, window, JSON.stringify(priced.items), priced.estimate, priced.needsQuote ? 1 : 0, bikeModel?.trim() || '', notes?.trim() || '', now).lastInsertRowid;
-            return { id, customerId, jobId, trackingCode, isNewCustomer };
-        })();
-    } catch (err) {
-        return res.status(err.status || 500).json({ error: err.message });
-    }
-
-    // Emails: shop notification to Steve, confirmation to the customer.
-    const fullName = `${firstName.trim()} ${lastName.trim()}`;
-    const totalText = `$${priced.estimate.toFixed(2)}${priced.needsQuote ? ' + Dream Build (quoted separately)' : ''}`;
-    const itemRows = priced.items.map(i => `<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;">${escapeHtml(i.name)}${i.qty > 1 ? ` ×${i.qty}` : ''}</td><td style="padding:8px 4px;text-align:right;">${i.lineTotal == null ? 'Quote' : `$${i.lineTotal.toFixed(2)}`}</td></tr>`).join('');
-    const itemsTable = `<table style="width:100%;border-collapse:collapse;font-size:14px;">${itemRows}<tr><td style="padding:10px 4px;font-weight:bold;">Estimated total</td><td style="padding:10px 4px;text-align:right;font-weight:bold;color:#FF8000;">${escapeHtml(totalText)}</td></tr></table>`;
-    const trackUrl = `https://weeecycle.net/repair-status.html?code=${encodeURIComponent(booking.trackingCode)}`;
-    const from = process.env.SMTP_FROM || '"Weeecycle" <steve@weeecycle.net>';
-
-    if (transporter) {
-        transporter.sendMail({
-            from,
-            to: process.env.ADMIN_EMAIL || 'steve@weeecycle.net',
-            replyTo: email.trim(),
-            subject: `📅 Booking Confirmed: ${fullName}, ${dateLabel} (${windowLabel}) [${booking.trackingCode}]`,
-            html: `
-                <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
-                    <div style="background:#FF8000;padding:20px;border-radius:8px 8px 0 0;">
-                        <h2 style="color:#fff;margin:0;font-size:20px;">📅 New Online Booking</h2>
-                        <p style="color:#fff;margin:6px 0 0;font-size:15px;font-weight:bold;">${escapeHtml(dateLabel)}, ${windowLabel} drop-off · Code: ${escapeHtml(booking.trackingCode)}</p>
-                    </div>
-                    <div style="background:#fff;padding:24px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 8px 8px;">
-                        <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px;">
-                            <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;width:40%;">Customer</td><td style="padding:8px 4px;font-weight:bold;">${escapeHtml(fullName)}</td></tr>
-                            <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Phone</td><td style="padding:8px 4px;">${escapeHtml(phone.trim())}</td></tr>
-                            <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Email</td><td style="padding:8px 4px;">${escapeHtml(email.trim())}</td></tr>
-                            <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Address</td><td style="padding:8px 4px;">${escapeHtml([address, city, state, zipCode].filter(Boolean).join(', ') || '—')}</td></tr>
-                            <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Bike</td><td style="padding:8px 4px;">${escapeHtml(bikeModel?.trim() || '—')}</td></tr>
-                            <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 4px;color:#64748b;">Tracking Code</td><td style="padding:8px 4px;font-weight:bold;color:#FF8000;">${escapeHtml(booking.trackingCode)}</td></tr>
-                            <tr><td style="padding:8px 4px;color:#64748b;">Notes</td><td style="padding:8px 4px;">${escapeHtml(notes?.trim() || '—')}</td></tr>
-                        </table>
-                        ${itemsTable}
-                        <div style="margin-top:20px;padding:12px;background:#f8fafc;border-radius:6px;font-size:12px;color:#64748b;">
-                            ${booking.isNewCustomer ? '🆕 <strong>New customer</strong> added to CMS.' : '🔄 <strong>Returning customer</strong>, CMS record updated.'}
-                            Job #${booking.jobId} (${escapeHtml(booking.trackingCode)}) is on the Service Board. Delete the job to cancel and free the slot.
-                        </div>
-                    </div>
-                </div>`
-        }).catch(err => console.error('Booking shop email failed:', err.message));
-
-        transporter.sendMail({
-            from,
-            to: email.trim(),
-            replyTo: 'steve@weeecycle.net',
-            subject: `You're booked: ${dateLabel} (${windowLabel} drop-off) | Code ${booking.trackingCode} | Weeecycle`,
-            html: `
-                <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
-                    <div style="background:#050511;padding:20px;border-radius:8px 8px 0 0;">
-                        <h2 style="color:#FF8000;margin:0;font-size:22px;">You're booked, ${escapeHtml(firstName.trim())}!</h2>
-                        <p style="color:#fff;margin:6px 0 0;font-size:15px;">Drop-off: <strong>${escapeHtml(dateLabel)}, ${windowLabel}</strong></p>
-                    </div>
-                    <div style="background:#fff;padding:24px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 8px 8px;">
-                        <div style="background:#050511;color:#fff;padding:16px 20px;border-radius:8px;margin-bottom:18px;text-align:center;">
-                            <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#94a3b8;">Your Live Repair Tracking Code</div>
-                            <div style="font-size:28px;font-weight:bold;letter-spacing:3px;color:#FF8000;margin:4px 0;">${escapeHtml(booking.trackingCode)}</div>
-                            <a href="${trackUrl}" style="display:inline-block;margin-top:8px;background:#FF8000;color:#fff;text-decoration:none;font-weight:bold;font-size:13px;padding:8px 18px;border-radius:6px;">Check Live Repair Status →</a>
-                        </div>
-                        <p style="font-size:14px;margin-top:0;">Thank you for booking online with us. I look forward to servicing your bike. If you need to arrange a pick-up of your bike, it can be picked up for free from Lexington and the surrounding counties, including Richmond, Lawrenceburg and Frankfort.</p>
-                        ${itemsTable}
-                        <p style="font-size:13px;color:#64748b;margin-top:16px;">The service price is an estimate. Parts are extra (inner tubes, tires, etc.) in the final quote. We will check with you before doing any work beyond what you booked.${priced.needsQuote ? ' We\'ll reach out to talk through your Dream Build and send a quote.' : ''}</p>
-                        <p style="font-size:14px;margin-top:16px;">Need to reschedule or have any additional questions? Call or text me at <a href="tel:859-423-1806" style="color:#FF8000;">859-423-1806</a>.</p>
-                        <p style="font-size:14px;margin-top:16px;">See you soon,<br><strong>Steve @ Weeecycle</strong></p>
-                    </div>
-                </div>`
-        }).catch(err => console.error('Booking customer email failed:', err.message));
-    }
-
-    res.json({ success: true, bookingId: booking.id, trackingCode: booking.trackingCode, dateLabel, windowLabel, items: priced.items, estimate: priced.estimate, needsQuote: priced.needsQuote });
-});
+app.post('/api/public/book', calendarBookingGone);
 
 // ─── Public Live Repair Status Lookup ──────────────────────────────────────────
 
